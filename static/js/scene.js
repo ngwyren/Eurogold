@@ -157,23 +157,22 @@
   var leds = L(214,211,486,211,'ledl') + L(774,211,1156,211,'ledl');
 
   /* ── Điểm chạm: [x, y, nhãn, danh mục, khung vùng của món (x, y, rộng, cao)] ──
+     Danh mục theo menu của eurogold.com.vn. Lò nướng và dải đèn dưới tủ trên chỉ là hình vẽ: web không bán hai món này.
      Khung vùng tính theo vị trí khi tủ đóng (giá nâng hạ đo ở chỗ chưa hạ). Hai tủ trên cao 178 chứ không 180:
-     dải đèn ngay dưới (y=211) thuộc điểm Đèn led tủ, không sáng theo giá bát hay giá gia vị. */
+     dải đèn ngay dưới (y=211) không sáng theo giá bát hay giá gia vị. */
   var spots = [
-    [145,150,'Tủ đồ khô','tu-do-kho-tu-do-kho-eurogold',[80,30,130,480]],
-    [350,150,'Giá bát nâng hạ','gia-bat-dia-nang-ha',[210,30,280,178]],
-    [910,96,'Giá gia vị nâng hạ','gia-nang-ha-gia-vi',[770,30,280,178]],
-    [1105,240,'Đèn led tủ','den-led-tu',[206,206,958,10]],
-    [330,432,'Giá để xoong nồi','gia-de-xoong-noi',[210,340,240,170]],
-    [490,432,'Giá gia vị, chai lọ','gia-gia-vi-chai-lo',[450,340,80,170]],
-    [770,432,'Giá dao thớt','gia-dao-thot',[730,340,80,170]],
+    [145,150,'Tủ đồ khô','ke-tu-kho',[80,30,130,480]],
+    [350,150,'Giá bát nâng hạ','gia-de-bat-dia',[210,30,280,178]],
+    [910,96,'Giá gia vị nâng hạ','gia-dao-thot-gia-vi',[770,30,280,178]],
+    [330,432,'Giá để xoong nồi','gia-xoong-noi-bat-dia',[210,340,240,170]],
+    [490,432,'Giá gia vị, chai lọ','gia-dao-thot-gia-vi',[450,340,80,170]],
+    [770,432,'Giá dao thớt','gia-dao-thot-gia-vi',[730,340,80,170]],
     [1105,452,'Thùng rác','thung-rac',[1050,340,110,170]],
-    [630,96,'Máy hút mùi','hut-mui',[522,30,216,144]],
-    [686,318,'Bếp từ','bep-tu',[556,270,148,62]],
-    [630,440,'Lò nướng','lo-nuong',[530,340,200,170]],
-    [947,312,'Chậu và vòi rửa','chau-voi',[908,274,66,58]],
+    [630,96,'Máy hút mùi','may-hut-mui-bep',[522,30,216,144]],
+    [686,318,'Bếp từ','bep-dien-tu',[556,270,148,62]],
+    [947,312,'Chậu và vòi rửa','chau-voi-bep',[908,274,66,58]],
     [870,440,'Máy rửa bát','may-rua-bat',[810,340,120,170]],
-    [990,432,'Giá chai lọ tẩy rửa','gia-dao-thot-chai-lo-gia-vi-gia-dung-chai-lo-tay-rua',[930,340,120,170]]
+    [990,432,'Giá chai lọ tẩy rửa','gia-dung-chai-lo-tay-rua',[930,340,120,170]]
   ];
   var base = document.documentElement.getAttribute('data-base') || '';   // bản xem thử tĩnh nằm trong thư mục con
   var hs = '<g class="spots">';
