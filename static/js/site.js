@@ -850,6 +850,11 @@ EG.feature("reveal", function () {
     clearTimeout(timers.get(el));
     el.classList.add("rv", "rv-pre");
   }
+  function reveal(el, i) {
+    el.style.setProperty("--i", i);
+    el.classList.remove("rv-pre");
+    settle(el);
+  }
   var observer = new IntersectionObserver(function (entries) {
     var batch = [];
     entries.forEach(function (e) {
@@ -865,13 +870,21 @@ EG.feature("reveal", function () {
     });
     // So le theo đường chéo: hàng r, cột c chờ (r + c) nhịp. Cuộn nhanh làm nhiều hàng cùng lọt vào thì hàng nào
     // cũng chạy từ trái sang, không dồn cả hàng sau về cùng một nhịp.
-    var row = -1, col = 0, rowTop = null;
+    var row = -1, col = 0, rowTop = null, shown = [];
     batch.forEach(function (e) {
       var top = e.boundingClientRect.top;
       if (rowTop === null || Math.abs(top - rowTop) > 8) { row++; col = 0; rowTop = top; } else col++;
-      e.target.style.setProperty("--i", Math.min(row + col, MAX_STAGGER));
-      e.target.classList.remove("rv-pre");
-      settle(e.target);
+      reveal(e.target, Math.min(row + col, MAX_STAGGER));
+      shown.push(e.target);
+    });
+    // Băng chuyền (.rail): thẻ khuất bên phải chỉ lọt vào màn hình khi cuộn ngang, nếu hiện riêng thì lúc bấm ›
+    // thẻ vừa trượt theo hàng vừa trượt và mờ dần, trông khựng; thẻ lấp ló ở mép thì không bao giờ hiện.
+    // Nên cả hàng hiện cùng lúc với thẻ đầu tiên lọt vào màn hình; thẻ khuất xếp nối tiếp nhịp so le.
+    shown.forEach(function (el) {
+      var rail = el.parentElement;
+      if (!rail || !rail.classList.contains("rail")) return;
+      var k = EG.$$(".rv:not(.rv-pre)", rail).length;
+      EG.$$(".rv-pre", rail).forEach(function (card) { reveal(card, Math.min(k++, MAX_STAGGER)); });
     });
   }, { rootMargin: "0px 0px -5% 0px" });
 

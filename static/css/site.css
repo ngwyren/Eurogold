@@ -623,10 +623,11 @@ html.drawer-open{overflow:hidden}                                  /* khoá cu�
 .promise p{font-size:14.5px;color:var(--muted)}
 @media (max-width:860px){.promise{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* ── Showroom: khung trắng bo lớn. Nhãn, tiêu đề, nút căn giữa như các tiêu đề mục; bên dưới ba cột bằng nhau
-   (hai showroom, hẹn giờ) ngăn bằng vạch dọc. Hẹp hơn 820px: xếp chồng, ngăn bằng vạch ngang. ── */
-.visit-in{background:var(--surface);border-radius:var(--r-lg);corner-shape:var(--smooth);padding:clamp(28px,5.5vw,72px);display:grid;
-  gap:clamp(32px,4.5vw,56px)}
+/* ── Liên hệ: dải trắng tràn hết chiều ngang màn hình, chữ vẫn nằm trong khung nội dung (.wrap). Cuộn tới thì dải mở
+   từ khung bo góc rộng bằng nội dung ra sát hai mép (motion.css, boxIn). Nhãn, tiêu đề, nút căn giữa như các tiêu đề
+   mục; bên dưới ba cột bằng nhau (hai chi nhánh, tổng đài) ngăn bằng vạch dọc. Hẹp hơn 820px: xếp chồng, vạch ngang. ── */
+.visit-in{background:var(--surface);padding-block:clamp(48px,7vw,96px)}
+.visit-body{display:grid;gap:clamp(32px,4.5vw,56px)}
 .visit-head{display:grid;gap:18px;justify-items:center;text-align:center}
 .visit-list{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .vrow{display:grid;align-content:start;justify-items:center;text-align:center;gap:10px;padding-inline:clamp(16px,2.5vw,36px);border-left:1px solid var(--line)}
@@ -1138,8 +1139,11 @@ html.drawer-open{overflow:hidden}                                  /* khoá cu�
       .stage-clip{transform-origin:50% 0;animation:stageIn linear both;animation-timeline:scroll(root);animation-range:0 60vh}
     }
     @keyframes stageIn{from{transform:scale(.94)}to{transform:none}}
-    .visit-in{animation:boxIn linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
-    @keyframes boxIn{from{transform:scale(.9);opacity:.4}to{transform:none;opacity:1}}
+    /* Dải liên hệ: bắt đầu là khung bo góc đúng bằng bề rộng nội dung (.wrap), mở ra sát hai mép màn hình */
+    .visit-in{animation:boxIn linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
+    @keyframes boxIn{
+      from{clip-path:inset(0 max(var(--gutter),calc((100% - var(--wrap)) / 2 + var(--gutter))) round var(--r-lg));opacity:.5}
+      to{clip-path:inset(0 0 round 0);opacity:1}}
     .ftr-mark{view-timeline:--mark}
     .ftr-mark i{animation:letterUp linear both;animation-timeline:--mark;
       animation-range:entry calc(var(--k) * 6%) entry calc(55% + var(--k) * 6%)}
