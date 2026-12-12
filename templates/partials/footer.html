@@ -1,4 +1,4 @@
-{# Chân trang: thông tin showroom, liên kết, chữ EUROGOLD lớn.
+{# Chân trang: thông tin công ty và chi nhánh, liên kết, chữ EUROGOLD lớn.
    CSS: assets/css/components/footer.css. -#}
 <footer class="ftr">
   <div class="wrap">
@@ -6,19 +6,19 @@
       <div>
         <a class="brand" href="{{ url_for('shop.home') }}">EUROGOLD</a>
         <address>
-          {% for city, addr in cfg.SHOWROOMS %}<span><b>Showroom {{ city }}:</b> {{ addr }}</span>{% endfor %}
-          <span>Di động {{ cfg.HOTLINE }} · Cố định {{ cfg.TEL }}</span>
-          <span>{{ cfg.EMAIL }}</span>
+          <span><b>{{ cfg.COMPANY }}</b></span>
+          {% for b in cfg.BRANCHES %}<span><b>Chi nhánh {{ b.city }}:</b> {{ b.address }} · {{ b.phone }}</span>{% endfor %}
+          <span>Tổng đài {{ cfg.HOTLINE }} · {{ cfg.EMAIL }}</span>
         </address>
       </div>
       <div><h2>Mua sắm</h2><ul>
         {% for g in MENU[:5] %}<li><a href="{{ url_for('shop.category', slug=g.slug) }}">{{ g.label }}</a></li>{% endfor %}
-        <li><a href="{{ url_for('shop.on_sale') }}">Khuyến mãi</a></li>
+        {% if has_sale %}<li><a href="{{ url_for('shop.on_sale') }}">Khuyến mãi</a></li>{% endif %}
       </ul></div>
       <div><h2>Hỗ trợ khách hàng</h2><ul>
         {% if not cfg.STATIC_SITE %}<li><a href="{{ url_for('orders.lookup') }}">Tra cứu đơn hàng</a></li>{% endif %}
         {% for s, t in PAGE_LINKS if s.startswith('huong-dan') %}<li><a href="{{ url_for('content.page', slug=s) }}">{{ t }}</a></li>{% endfor %}
-        <li><a href="{{ url_for('content.contact') }}">Showroom và catalogue</a></li>
+        <li><a href="{{ url_for('content.contact') }}">Liên hệ và catalogue</a></li>
         <li><a href="{{ url_for('content.news') }}">Tin tức</a></li>
       </ul></div>
       <div><h2>Chính sách</h2><ul>
@@ -26,7 +26,7 @@
         <li><a href="{{ url_for('content.page', slug='gioi-thieu') }}">Về Eurogold</a></li>
       </ul></div>
     </div>
-    <div class="legal"><span>© {{ year }} Công ty Big House</span><span>Phụ kiện Eurogold chính hãng</span></div>
+    <div class="legal"><span>© {{ year }} {{ cfg.COMPANY }}</span><span>Phụ kiện Eurogold chính hãng</span></div>
   </div>
   <div class="ftr-mark" aria-hidden="true"><span class="mark"><i style="--k:0">E</i><i style="--k:1">U</i><i style="--k:2">R</i><i style="--k:3">O</i><i style="--k:4">G</i><i style="--k:5">O</i><i style="--k:6">L</i><i style="--k:7">D</i></span>
   </div>

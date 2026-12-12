@@ -23,10 +23,13 @@ def home():
         if n:
             tiles.append({"slug": group["slug"], "label": group["label"], "count": n,
                           "image": top[0]["image"] if top else group.get("image")})
+    # Ba lưới 10 thẻ (.grid.rows: 5 cột x 2 hàng, 4 cột bớt còn 8, 2 cột x 5 hàng). Thiếu thẻ thì ẩn cả mục
+    # thay vì để hàng cuối lửng.
+    def ten(items):
+        items = catalog.one_per_family(items, 10)
+        return items if len(items) == 10 else []
     return render_template("shop/home.html", tiles=tiles, posts=content.get().posts[:3],
-                           featured=catalog.one_per_family(featured, 12),
-                           sale=catalog.one_per_family(sale, 10),
-                           newest=catalog.one_per_family(newest, 8))
+                           featured=ten(featured), sale=ten(sale), newest=ten(newest))
 
 
 def _listing(title, query, default_sort, **ctx):
@@ -40,14 +43,13 @@ def _listing(title, query, default_sort, **ctx):
     ctx.setdefault("cat", None)
     ctx.setdefault("parent", None)
     ctx.setdefault("siblings", [])
+    sorts = catalog.SORTS if catalog.pricing()[0] else {k: catalog.SORTS[k] for k in ("noi-bat", "moi")}
     return render_template("shop/listing.html", title=title, products=products, total=total, page=page, pages=pages,
-                           sort=sort, sorts=catalog.SORTS, **ctx)
+                           sort=sort, sorts=sorts, **ctx)
 
 
 @bp.route("/danh-muc/<slug>")
 def category(slug):
-    if slug in catalog.MERGED:   # danh mục trùng đã gộp: chuyển hẳn sang mục chính
-        return redirect(url_for("shop.category", slug=catalog.MERGED[slug]), 301)
     cats = catalog.all_categories()
     c = cats.get(slug)
     if not c:
@@ -87,6 +89,8 @@ def suggest():
 def product(slug):
     p = catalog.get_product(slug)
     if not p:
+        if slug in catalog.aliases():   # sản phẩm đăng trùng trên eurogold.com.vn: về bản giữ lại
+            return redirect(url_for("shop.product", slug=catalog.aliases()[slug]), 301)
         abort(404)
     family = catalog.family(p)
     family_ids = {x["id"] for x in family}

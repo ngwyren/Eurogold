@@ -39,6 +39,7 @@ h1,h2,h3,.h2{font-family:var(--display);font-weight:600;letter-spacing:-.025em;t
 /* Biến thể: khung hẹp cho trang một cột; phần nối liền phần trên/dưới (bỏ khoảng đệm phía đó) */
 .wrap.narrow{max-width:860px}
 .wrap.slim{max-width:560px}
+.wrap.wide{max-width:none;padding-inline:max(clamp(20px,4vw,72px),env(safe-area-inset-left,0px))}                    /* trang chủ: lưới sản phẩm, danh mục, tin tức trải hết bề ngang trình duyệt */
 .sec.flush-top{padding-top:0}
 .sec.flush-bottom{padding-bottom:0}
 

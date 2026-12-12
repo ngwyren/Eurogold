@@ -104,6 +104,13 @@
     });
   }
 
+  /* Phần tử đã ẩn khỏi trình đọc màn hình (aria-hidden) nhưng vẫn bấm được bằng chuột: ảnh trong thẻ sản phẩm (trùng
+     link tên), nút ‹ › của hàng cuộn. Bấm chuột không đưa tiêu điểm vào chúng, vì phần tử có tiêu điểm mà bị ẩn khỏi
+     trình đọc màn hình thì trình duyệt chặn aria-hidden và báo lỗi. Link vẫn mở, nút vẫn chạy như thường. */
+  document.addEventListener("mousedown", function (e) {
+    if (e.button === 0 && e.target.closest && e.target.closest('[aria-hidden="true"][tabindex="-1"]')) e.preventDefault();
+  });
+
   function feature(name, fn) {
     try { fn(); } catch (err) {
       if (window.console) console.error("[Eurogold] Tính năng \"" + name + "\" bị lỗi:", err);
@@ -204,6 +211,10 @@ EG.feature("drawer", function () {
 /* ── assets/js/features/search.js ── */
 /* ═════ Gợi ý tìm kiếm ═════
    Gõ từ 2 ký tự: sau 160ms hỏi /api/goi-y, hiện tối đa vài sản phẩm và link "Xem tất cả".
+   Danh mục có tên khớp chữ gõ (tối đa 3) đứng đầu hộp gợi ý và đầu trang kết quả: gõ "giá góc" thì có ngay danh mục
+   Giá góc, dù tên từng sản phẩm trong đó là "Mâm xoay…". Danh sách danh mục đọc từ ngăn kéo menu (#drawer) có sẵn
+   trong mọi trang, nên không cần hỏi máy chủ. Gõ có dấu thì so có dấu ("tủ bếp" không khớp "Bếp điện từ"),
+   gõ không dấu thì so bỏ dấu; mỗi từ gõ phải là đầu một từ trong tên danh mục.
    Yêu cầu cũ bị huỷ khi gõ tiếp hoặc xoá ô, nên gợi ý không bao giờ thuộc về chữ đã xoá.
    Hộp hiện ra và thu lại có hiệu ứng (EG.show). Bàn phím: ↑ ↓ chọn, Enter mở, Esc đóng. Theo mẫu combobox của WAI-ARIA (aria-expanded, aria-activedescendant).
    Bản xem thử tĩnh (EG.isStatic): không có /api/goi-y, nên đọc search.json (tools/export_static.py) một lần
@@ -223,6 +234,30 @@ EG.feature("drawer", function () {
     return String(text || "").replace(/[đĐ]/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .toLowerCase().replace(/\s+/g, " ").trim();
   }
+  var cats;
+  function categories() {
+    if (cats) return cats;
+    cats = [];
+    var seen = {};
+    EG.$$('#drawer a[href*="/danh-muc/"]').forEach(function (a) {
+      var href = a.getAttribute("href"), text = a.textContent.trim(), group = a.closest("details");
+      if (seen[href]) return;
+      seen[href] = true;
+      if (group && /^Tất cả /.test(text)) text = EG.$("summary", group).textContent.trim();   // link "Tất cả …" của nhóm
+      cats.push({ name: text, url: href, folded: fold(text), lower: text.toLowerCase().normalize("NFC") });
+    });
+    return cats;
+  }
+  EG.findCategories = function (q) {
+    var lower = String(q || "").toLowerCase().normalize("NFC").replace(/\s+/g, " ").trim();
+    var marked = lower !== fold(lower);                    // khách gõ có dấu
+    var words = (marked ? lower : fold(lower)).split(" ").filter(Boolean);
+    if (!words.length) return [];
+    return categories().filter(function (c) {
+      var names = (marked ? c.lower : c.folded).split(/[\s,]+/);
+      return words.every(function (w) { return names.some(function (n) { return n.indexOf(w) === 0; }); });
+    }).slice(0, 3);
+  };
   /* Mọi từ của q đều phải có trong chữ tìm của sản phẩm, như list_products(q=...). Giữ thứ tự "nổi bật" của file. */
   EG.findProducts = function (q) {
     var words = fold(q).split(" ").filter(Boolean);
@@ -266,13 +301,21 @@ EG.feature("search", function () {
   }
   var status = EG.$("#sgStatus");
   function say(text) { if (status && status.textContent !== text) status.textContent = text; }
+  var GRID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' +
+             '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/>' +
+             '<rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>';
   function render(d, q) {
-    if (!d.items || !d.items.length) {
+    var found = EG.findCategories(q), items = d.items || [];
+    if (!items.length && !found.length) {
       say("Không có sản phẩm phù hợp.");
       return show('<p class="muted none">Không có sản phẩm phù hợp.</p>');
     }
-    say(d.total + " sản phẩm phù hợp. Dùng phím mũi tên để chọn.");
-    var html = d.items.map(function (it, k) {
+    say((found.length ? found.length + " danh mục, " : "") + d.total + " sản phẩm phù hợp. Dùng phím mũi tên để chọn.");
+    var html = found.map(function (c, k) {
+      return '<a id="sg-c' + k + '" role="option" aria-selected="false" class="cat" href="' + EG.esc(c.url) + '">' +
+        '<span class="ic">' + GRID + '</span><span class="nm">' + EG.esc(c.name) + '</span><span class="pr">Danh mục</span></a>';
+    }).join("");
+    html += items.map(function (it, k) {
       return '<a id="sg-' + k + '" role="option" aria-selected="false" href="' + EG.esc(it.url) + '">' +
         '<img src="' + EG.esc(it.image) + '" alt=""><span class="nm">' + EG.esc(it.name) + "</span>" +
         '<span class="pr">' + EG.esc(it.price) + "</span></a>";
@@ -332,6 +375,21 @@ EG.feature("search", function () {
   });
 });
 
+/* Trang kết quả tìm kiếm (cả bản Flask lẫn bản tĩnh): danh mục khớp chữ tìm hiện thành hàng chip dưới tiêu đề. */
+EG.searchCategories = function (q) {
+  var head = EG.$(".list-head");
+  if (!q || !head || !EG.findCategories || EG.$(".sr-cats")) return;
+  var found = EG.findCategories(q);
+  if (!found.length) return;
+  head.insertAdjacentHTML("afterend", '<nav class="sr-cats" aria-label="Danh mục phù hợp">' + found.map(function (c) {
+    return '<a class="chip" href="' + EG.esc(c.url) + '">' + EG.esc(c.name) + "</a>";
+  }).join("") + "</nav>");
+};
+EG.feature("search-categories", function () {
+  if (location.pathname !== EG.base + "/tim-kiem" || EG.isStatic) return;   // bản tĩnh: search-page gọi sau khi đọc q
+  EG.searchCategories((new URLSearchParams(location.search).get("q") || "").trim().slice(0, 80));
+});
+
 /* Trang /tim-kiem của bản xem thử tĩnh: đọc ?q=, vẽ thẻ sản phẩm giống macro card (templates/macros.html),
    mỗi lần 40 thẻ (đủ hàng 5, 4, 2 cột), nút "Xem thêm" vẽ tiếp. */
 EG.feature("search-page", function () {
@@ -346,6 +404,7 @@ EG.feature("search-page", function () {
     title.textContent = "Kết quả cho “" + q + "”";
     document.title = title.textContent + " · Eurogold Việt Nam";
   }
+  EG.searchCategories(q);
   function card(it) {
     var plate = '<a class="plate" href="' + esc(it.u) + '" tabindex="-1" aria-hidden="true">' +
       (it.d ? '<span class="off">−' + it.d + "%</span>" : "") +
@@ -655,13 +714,33 @@ EG.feature("forms", function () {
 /* ── assets/js/features/scrollers.js ── */
 /* ═════ Hàng cuộn ngang ═════
    .scroller ([data-dir] ‹ ›): hàng chip danh mục con, cùng dòng sản phẩm. Nút chỉ hiện với chuột (CSS);
-     ở đầu/cuối hàng thì nút bên đó bị khoá. Mục đang chọn (.on) được cuộn vào giữa khi tải trang.
-   [data-rail]: băng chuyền sản phẩm ở trang chủ, hai nút mũi tên đặt ngoài hàng.
+     ở đầu/cuối hàng thì nút bên đó bị khoá.
+     Vị trí cuộn: bấm sang tab khác (hoặc Quay lại) thì trang mới giữ nguyên vị trí cuộn của hàng như trang cũ,
+     chỉ cuộn thêm vừa đủ nếu tab đang chọn bị khuất; nhờ vậy khi chuyển trang chữ các tab đứng yên, chỉ viên nền
+     trượt sang (assets/css/motion.css). Vào thẳng từ nơi khác thì tab đang chọn được cuộn vào giữa.
    CSS: assets/css/components/scroller.css. */
 EG.feature("scrollers", function () {
   var page = function (list, dir) {
     list.scrollBy({ left: dir * list.clientWidth * 0.8, behavior: EG.behavior });
   };
+  var KEY = "eg-row";
+  // Hai trang có "cùng một hàng" khi hàng có cùng nhãn và cùng link đầu, link cuối (các tab anh em, các mẫu cùng dòng)
+  function rowId(list) {
+    var links = EG.$$("a[href]", list);
+    return links.length ? (list.getAttribute("aria-label") || "") + "|" + links[0].getAttribute("href") + "|" +
+                          links[links.length - 1].getAttribute("href") : "";
+  }
+  function cameFrom() {                      // trang vừa rời: Chrome có navigation.activation, trình duyệt khác dùng referrer
+    try {
+      var a = window.navigation && navigation.activation;
+      var from = a && a.from ? a.from.url : document.referrer;
+      return from ? new URL(from).pathname : "";
+    } catch (e) { return ""; }
+  }
+  var saved = {};
+  try { saved = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { /* chế độ riêng tư: bỏ qua */ }
+  var restore = saved.path && saved.path === cameFrom() ? saved.rows || {} : {};
+  var rows = [];
 
   EG.$$(".scroller").forEach(function (wrap) {
     var list = EG.$(".scroller-list", wrap), btns = EG.$$(".scroller-btn", wrap);
@@ -671,8 +750,17 @@ EG.feature("scrollers", function () {
       btns.forEach(function (b) { b.disabled = b.dataset.dir === "-1" ? list.scrollLeft < 4 : list.scrollLeft > max - 4; });
     };
     btns.forEach(function (b) { b.addEventListener("click", function () { page(list, +b.dataset.dir); }); });
-    var current = EG.$(".on", list);
-    if (current) {
+    var id = rowId(list), current = EG.$(".on", list);
+    rows.push({ id: id, list: list });
+    if (id && typeof restore[id] === "number") {
+      list.scrollLeft = restore[id];
+      if (current) {                         // tab đang chọn khuất dưới mép mờ: cuộn vừa đủ, không căn giữa lại
+        var pad = parseFloat(getComputedStyle(list).scrollPaddingInlineStart) || 0;
+        var lb = list.getBoundingClientRect(), cb = current.getBoundingClientRect();
+        if (cb.left < lb.left + pad) list.scrollLeft -= lb.left + pad - cb.left;
+        else if (cb.right > lb.right - pad) list.scrollLeft += cb.right - (lb.right - pad);
+      }
+    } else if (current) {
       var l = list.getBoundingClientRect(), c = current.getBoundingClientRect();
       list.scrollLeft += c.left + c.width / 2 - (l.left + l.width / 2);
     }
@@ -680,19 +768,18 @@ EG.feature("scrollers", function () {
     window.addEventListener("resize", sync);
     sync();
   });
-
-  EG.$$("[data-rail]").forEach(function (wrap) {
-    var rail = document.getElementById(wrap.dataset.rail), btns = EG.$$("button", wrap);
-    if (!rail || btns.length < 2) return;
-    var sync = function () {
-      btns[0].disabled = rail.scrollLeft < 8;
-      btns[1].disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8;
-    };
-    btns.forEach(function (b) { b.addEventListener("click", function () { page(rail, +b.dataset.dir); }); });
-    rail.addEventListener("scroll", sync, { passive: true });
-    window.addEventListener("resize", sync);
-    sync();
-  });
+  // Rời trang: ghi vị trí cuộn của từng hàng cho trang kế tiếp. Ghi ngay lúc bấm link (trước khi trang mới chạy),
+  // lúc pageswap (Chrome, cả khi Quay lại) và lúc pagehide (mọi trình duyệt).
+  function save() {
+    var data = { path: location.pathname, rows: {} };
+    rows.forEach(function (r) { if (r.id) data.rows[r.id] = r.list.scrollLeft; });
+    try { sessionStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* bộ nhớ đầy, chế độ riêng tư */ }
+  }
+  if (rows.length) {
+    document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a[href]")) save(); }, true);
+    window.addEventListener("pageswap", save);
+    window.addEventListener("pagehide", save);
+  }
 });
 
 /* ── assets/js/features/reveal.js ── */
@@ -749,6 +836,11 @@ EG.feature("reveal", function () {
     clearTimeout(timers.get(el));
     el.classList.add("rv", "rv-pre");
   }
+  function reveal(el, i) {
+    el.style.setProperty("--i", i);
+    el.classList.remove("rv-pre");
+    settle(el);
+  }
   var observer = new IntersectionObserver(function (entries) {
     var batch = [];
     entries.forEach(function (e) {
@@ -768,9 +860,7 @@ EG.feature("reveal", function () {
     batch.forEach(function (e) {
       var top = e.boundingClientRect.top;
       if (rowTop === null || Math.abs(top - rowTop) > 8) { row++; col = 0; rowTop = top; } else col++;
-      e.target.style.setProperty("--i", Math.min(row + col, MAX_STAGGER));
-      e.target.classList.remove("rv-pre");
-      settle(e.target);
+      reveal(e.target, Math.min(row + col, MAX_STAGGER));
     });
   }, { rootMargin: "0px 0px -5% 0px" });
 
@@ -792,8 +882,20 @@ EG.feature("page-transition", function () {
   var isProduct = function (path) { return path.indexOf(EG.base + "/sp/") === 0; };
   var onProductPage = !!EG.$(".g-main");
 
+  // Một sản phẩm có thể có hai thẻ trên cùng trang (băng chuyền và lưới, "Có thể bạn cần"). Ảnh bay đi từ thẻ vừa bấm;
+  // khi Quay lại thì bay về thẻ đang nằm trong màn hình, không bay về một thẻ khuất ở chỗ khác.
+  var clicked = null;
+  document.addEventListener("click", function (e) { clicked = e.target.closest ? e.target.closest(".card") : null; }, true);
   function cardImage(path) {
-    var link = EG.$('.card a.plate[href="' + path + '"]');
+    var sel = 'a.plate[href="' + path + '"]';
+    var link = clicked && EG.$(sel, clicked);
+    if (!link) {
+      var links = EG.$$(".card " + sel);
+      link = links.filter(function (a) {
+        var r = a.getBoundingClientRect();
+        return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+      })[0] || links[0];
+    }
     return link ? EG.$("img", link) : null;
   }
   // Trình duyệt có thể huỷ hiệu ứng giữa chừng (trang đã hiện trước khi kịp chụp, máy chậm, tab không được vẽ).
@@ -804,10 +906,12 @@ EG.feature("page-transition", function () {
       if (p) p.catch(noop);
     });
   }
-  function tag(img, transition) {
+  // Ảnh thẻ được chụp vuông góc (.vt-sq), khung bay bo góc thay (motion.css); xong thì trả lại góc bo. Ảnh lớn ở trang
+  // chi tiết vốn không tự bo góc (khung .g-main cắt góc), nên chụp ra đã vuông.
+  function tag(img, transition, cls) {
     if (!img) return;
-    var done = function () { img.classList.remove("vt-photo"); };
-    img.classList.add("vt-photo");
+    var done = function () { img.classList.remove(cls, "vt-sq"); };
+    img.classList.add(cls, "vt-sq");
     transition.finished.then(done, done);
   }
 
@@ -816,7 +920,7 @@ EG.feature("page-transition", function () {
     quiet(e.viewTransition);
     if (onProductPage || !e.activation || !e.activation.entry) return;
     var to = new URL(e.activation.entry.url);
-    if (isProduct(to.pathname)) tag(cardImage(to.pathname), e.viewTransition);
+    if (isProduct(to.pathname)) tag(cardImage(to.pathname), e.viewTransition, "vt-photo");
   });
   window.addEventListener("pagereveal", function (e) {
     if (!e.viewTransition) return;
@@ -824,6 +928,170 @@ EG.feature("page-transition", function () {
     var nav = window.navigation;
     if (onProductPage || !nav || !nav.activation || !nav.activation.from) return;
     var from = new URL(nav.activation.from.url);
-    if (isProduct(from.pathname)) tag(cardImage(from.pathname), e.viewTransition);
+    if (isProduct(from.pathname)) tag(cardImage(from.pathname), e.viewTransition, "vt-photo");
+  });
+});
+
+/* ── assets/js/features/prefetch.js ── */
+/* ═════ Tải trước trang: bấm link là trang mở gần như ngay ═════
+   Chạy bằng Flask thì máy chủ đã gửi header Speculation-Rules (store/views/seo.py), file này không làm gì.
+   Bản tĩnh trên GitHub Pages không gửi được header, và mỗi trang phải chờ GitHub 0,3–0,9 giây, nên:
+   - Chrome, Edge (có Speculation Rules): khách rê chuột vào link khoảng 0,2 giây, hoặc chạm vào link trên điện thoại,
+     thì trình duyệt dựng sẵn trang đó (prerender); bấm là hiện ngay, hiệu ứng chuyển trang vẫn chạy.
+     Trang chủ chỉ tải trước, không dựng sẵn, để hình bếp bắt đầu vẽ đúng lúc khách nhìn thấy.
+   - Mọi trình duyệt (cách duy nhất ở Safari, Firefox; dự phòng ở bản Chrome tắt prerender, như trình duyệt nhúng):
+     rê chuột 65ms hoặc chạm vào link thì tải trước HTML vào bộ nhớ đệm (GitHub cho giữ 10 phút); bấm vào là trang
+     lấy từ bộ nhớ đệm, không chờ mạng. Mỗi trang tải trước một lần.
+   Bỏ qua khi khách bật tiết kiệm dữ liệu hoặc mạng 2G, link mở tab mới, link tải file và file trong /static/. */
+EG.feature("prefetch", function () {
+  if (!EG.isStatic) return;
+  var conn = navigator.connection;
+  if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ""))) return;
+  var base = EG.base, home = base + "/";
+  var skip = { not: { selector_matches: "[rel~=nofollow], [download], [target=_blank]" } };
+  var files = { not: { href_matches: base + "/static/*" } };
+
+  if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules")) {
+    var rules = {
+      prerender: [{ where: { and: [{ href_matches: base + "/*" }, files, { not: { href_matches: home } }, skip] }, eagerness: "moderate" }],
+      prefetch: [{ where: { and: [{ href_matches: home }, skip] }, eagerness: "moderate" }]
+    };
+    var s = document.createElement("script");
+    s.type = "speculationrules";
+    s.textContent = JSON.stringify(rules);
+    document.head.appendChild(s);
+  }
+
+  var done = {}, timer;
+  function warm(a) {
+    if (!a || a.target === "_blank" || a.hasAttribute("download") || a.origin !== location.origin) return;
+    if (a.pathname.indexOf(base + "/static/") === 0 || a.pathname === location.pathname) return;
+    var url = a.origin + a.pathname + a.search;
+    if (done[url]) return;
+    done[url] = true;
+    fetch(url, { credentials: "same-origin" }).catch(function () { done[url] = false; });
+  }
+  var link = function (e) { return e.target.closest ? e.target.closest("a[href]") : null; };
+  document.addEventListener("touchstart", function (e) { warm(link(e)); }, { passive: true, capture: true });
+  document.addEventListener("mouseover", function (e) {
+    var a = link(e);
+    clearTimeout(timer);
+    if (a) timer = setTimeout(function () { warm(a); }, 65);
+  }, { passive: true });
+});
+
+/* ── assets/js/features/glass.js ── */
+/* ═════ Kính lỏng: vệt sáng theo con trỏ và mép kính bẻ cong ánh sáng ═════
+   CSS: assets/css/components/glass.css.
+   1. Vệt sáng: rê chuột trên thanh đầu trang thì vệt sáng trong kính đi theo con trỏ (--gx, --gy).
+   2. Thấu kính: gần mép, những gì nằm sau kính bị kéo vào giữa và phóng to, giữa kính vẫn trong. Độ bẻ tăng từ 0 ở
+      ngay mép, lớn nhất ở giữa dải mép rồi về 0 trước khi tới giữa, không bao giờ gập lại, nên nội dung trượt vào dưới
+      kính không bị che, nhân đôi hay giật: nó giãn ra khi vào rồi ổn định. Mỗi tấm kính có một bản đồ (đỏ: đẩy ngang,
+      xanh lá: đẩy dọc), vẽ lại khi tấm kính đổi cỡ. Chỉ Chromium bẻ được thứ nằm sau một phần tử, và chỉ bật trên máy
+      có chuột: điện thoại giữ kính mờ thường cho nhẹ máy. */
+EG.feature("glass", function () {
+  var panes = EG.$$(".glass");
+  if (!panes.length) return;
+  var fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var plain = matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more)").matches;
+
+  // 1. Vệt sáng theo con trỏ
+  if (fine && !EG.reduce) {
+    EG.$$(".hdr-in.glass").forEach(function (el) {
+      var raf = 0, x = 0, y = 0;
+      el.addEventListener("pointermove", function (e) {
+        var r = el.getBoundingClientRect();
+        x = e.clientX - r.left; y = e.clientY - r.top;
+        if (!raf) raf = requestAnimationFrame(function () {
+          raf = 0;
+          el.style.setProperty("--gx", x + "px");
+          el.style.setProperty("--gy", y + "px");
+        });
+      });
+      el.addEventListener("pointerleave", function () {
+        el.style.removeProperty("--gx");
+        el.style.removeProperty("--gy");
+      });
+    });
+  }
+
+  // 2. Thấu kính
+  if (!fine || plain || !window.chrome || !CSS.supports("backdrop-filter", "url(#a) blur(1px)")) return;
+  var K = 4;                                             // độ bẻ: mép phóng tới khoảng 4 lần; quá 5,2 sẽ gập
+  var maps = new Map();
+  var LE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+
+  // Bản đồ chỉ tính dọc các mép (giữa kính không dịch), mỗi cỡ một lần, rồi đổi thành ảnh ngoài luồng chính
+  function lensMap(w, h, rad, band) {
+    var key = w + "x" + h + "x" + rad + "x" + band;
+    if (maps.has(key)) return maps.get(key);
+    var c = document.createElement("canvas"); c.width = w; c.height = h;
+    var g = c.getContext("2d"), img = g.createImageData(w, h), d = img.data;
+    var hw = w / 2, hh = h / 2, r = Math.min(rad, hw, hh);
+    new Uint32Array(d.buffer).fill(LE ? 0xff808080 : 0x808080ff);   // xám giữa: không dịch
+    var e = Math.ceil(Math.max(band, r)) + 1, skip = w - e > e;
+    for (var y = 0; y < h; y++) {
+      var mid = skip && y >= e && y < h - e;
+      for (var x = 0; x < w; x++) {
+        if (mid && x === e) { x = w - e - 1; continue; }              // bỏ qua giữa hàng
+        var px = x + .5 - hw, py = y + .5 - hh, qx = Math.abs(px) - (hw - r), qy = Math.abs(py) - (hh - r);
+        var nx, ny, dist;                                              // hướng ra mép gần nhất, và độ sâu tính từ mép
+        if (qx > 0 && qy > 0) { var l = Math.hypot(qx, qy) || 1; nx = qx / l; ny = qy / l; dist = r - l; }
+        else if (qx > qy) { nx = 1; ny = 0; dist = r - qx; } else { nx = 0; ny = 1; dist = r - qy; }
+        nx *= Math.sign(px) || 1; ny *= Math.sign(py) || 1;
+        var u = clamp(dist / band, 0, 1), a = 16 * u * u * (1 - u) * (1 - u), o = (y * w + x) * 4;
+        d[o] = 128 + nx * a * 127; d[o + 1] = 128 + ny * a * 127; d[o + 2] = 128; d[o + 3] = 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+    var p = new Promise(function (res) {
+      var now = function () { res(c.toDataURL()); };
+      c.toBlob(function (b) {
+        if (!b) return now();
+        var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = now; fr.readAsDataURL(b);
+      });
+    });
+    if (maps.size >= 24) maps.delete(maps.keys().next().value);
+    maps.set(key, p);
+    return p;
+  }
+
+  var NS = "http://www.w3.org/2000/svg", defs = document.createElementNS(NS, "svg");
+  defs.setAttribute("width", "0"); defs.setAttribute("height", "0"); defs.setAttribute("aria-hidden", "true");
+  defs.style.position = "absolute";
+  document.body.appendChild(defs);
+  var fx = getComputedStyle(document.documentElement).getPropertyValue("--glass-fx").trim() || "saturate(190%) brightness(1.06)";
+
+  panes.forEach(function (el, n) {
+    var id = "eg-lens" + n, f = document.createElementNS(NS, "filter"), im = document.createElementNS(NS, "feImage");
+    var dm = document.createElementNS(NS, "feDisplacementMap"), fl = document.createElementNS(NS, "feFlood");
+    var mg = document.createElementNS(NS, "feMerge"), mA = document.createElementNS(NS, "feMergeNode"), mB = document.createElementNS(NS, "feMergeNode");
+    f.id = id; f.setAttribute("color-interpolation-filters", "sRGB"); f.setAttribute("filterUnits", "userSpaceOnUse");
+    f.setAttribute("x", "0"); f.setAttribute("y", "0");
+    fl.setAttribute("flood-color", "rgb(128, 128, 128)"); fl.setAttribute("result", "still");
+    im.setAttribute("x", "0"); im.setAttribute("y", "0"); im.setAttribute("result", "bend"); im.setAttribute("preserveAspectRatio", "none");
+    mA.setAttribute("in", "still"); mB.setAttribute("in", "bend"); mg.setAttribute("result", "map"); mg.appendChild(mA); mg.appendChild(mB);
+    dm.setAttribute("in", "SourceGraphic"); dm.setAttribute("in2", "map");
+    dm.setAttribute("xChannelSelector", "R"); dm.setAttribute("yChannelSelector", "G");
+    f.appendChild(fl); f.appendChild(im); f.appendChild(mg); f.appendChild(dm); defs.appendChild(f);
+
+    var last = "", on = false;
+    var blur = getComputedStyle(el).getPropertyValue("--glass-blur").trim() || "18px";
+    var draw = function () {
+      var w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight), key = w + "x" + h;
+      if (!w || !h || key === last) return;
+      last = key;
+      var rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, band = Math.min(22, h / 2);
+      f.setAttribute("width", w); f.setAttribute("height", h); im.setAttribute("width", w); im.setAttribute("height", h);
+      dm.setAttribute("scale", (band * K / 8).toFixed(2));
+      lensMap(w, h, rad, band).then(function (url) {
+        if (last !== key) return;                       // đã đổi cỡ lần nữa trong lúc chờ
+        im.setAttribute("href", url);
+        if (!on) { on = true; el.style.backdropFilter = "url(#" + id + ") blur(" + blur + ") " + fx; }
+      });
+    };
+    new ResizeObserver(draw).observe(el);
+    draw();
   });
 });

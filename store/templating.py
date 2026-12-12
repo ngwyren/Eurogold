@@ -13,7 +13,7 @@ from urllib.parse import quote, urlencode
 from flask import current_app, request, url_for
 from markupsafe import Markup
 
-from . import cart, catalog, orders, richtext
+from . import cart, catalog, orders, richtext, shopinfo
 from .format import shipping_label, vnd, vndate
 
 
@@ -158,7 +158,8 @@ class ImageShape:
 def init_app(app):
     env = app.jinja_env
     # |rich: in HTML của mô tả, trang, bài viết sau khi lọc (không dùng |safe cho nội dung)
-    env.filters.update(vnd=vnd, vndate=vndate, abs_url=abs_url, rich=lambda s: Markup(richtext.clean(s)))
+    env.filters.update(vnd=vnd, vndate=vndate, abs_url=abs_url, rich=lambda s: Markup(richtext.clean(s)),
+                       tel=shopinfo.tel_href)   # |tel: '1900 0125' -> 'tel:19000125'
     env.globals.update(
         qs=qs, abs_url=abs_url, breadcrumb_ld=breadcrumb_ld, product_description=product_description,
         thumb=catalog.thumb, fill=ImageFill(os.path.join(app.config["DATA_DIR"], "img_bars.json")),
@@ -170,4 +171,5 @@ def init_app(app):
     @app.context_processor
     def shared():
         """Biến có sẵn trong mọi template."""
-        return {"MENU": catalog.menu(), "cart_count": cart.count(), "cfg": app.config, "year": datetime.now().year}
+        return {"MENU": catalog.menu(), "cart_count": cart.count(), "cfg": app.config, "year": datetime.now().year,
+                "has_sale": catalog.pricing()[1]}

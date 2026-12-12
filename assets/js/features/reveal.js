@@ -51,6 +51,11 @@ EG.feature("reveal", function () {
     clearTimeout(timers.get(el));
     el.classList.add("rv", "rv-pre");
   }
+  function reveal(el, i) {
+    el.style.setProperty("--i", i);
+    el.classList.remove("rv-pre");
+    settle(el);
+  }
   var observer = new IntersectionObserver(function (entries) {
     var batch = [];
     entries.forEach(function (e) {
@@ -70,9 +75,7 @@ EG.feature("reveal", function () {
     batch.forEach(function (e) {
       var top = e.boundingClientRect.top;
       if (rowTop === null || Math.abs(top - rowTop) > 8) { row++; col = 0; rowTop = top; } else col++;
-      e.target.style.setProperty("--i", Math.min(row + col, MAX_STAGGER));
-      e.target.classList.remove("rv-pre");
-      settle(e.target);
+      reveal(e.target, Math.min(row + col, MAX_STAGGER));
     });
   }, { rootMargin: "0px 0px -5% 0px" });
 

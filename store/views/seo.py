@@ -29,7 +29,7 @@ def robots():
 @bp.route("/sitemap.xml")
 def sitemap():
     site = content.get()
-    urls = [url_for("shop.home"), url_for("shop.on_sale"), url_for("content.contact")]
+    urls = [url_for("shop.home")] + ([url_for("shop.on_sale")] if catalog.pricing()[1] else []) + [url_for("content.contact")]
     urls += [url_for("shop.category", slug=s) for s in sorted({s for g, kids in catalog.MENU for s in [g] + kids})]
     urls += [url_for("content.page", slug=s) for s in site.pages]
     urls += [url_for("content.news")] + [url_for("content.post", slug=p["slug"]) for p in site.posts]
@@ -66,7 +66,7 @@ def speculation_rules():
     return resp
 
 
-# ───── Link cũ của eurogold.vn ─────
+# ───── Link cũ: eurogold.vn (/sp/, /pc/, /<trang>/) và eurogold.com.vn (/<sản phẩm>, /<danh mục>/page/N) ─────
 OLD_PAGES = {"gioi-thieu", "huong-dan-mua-hang", "huong-dan-thanh-toan", "chinh-sach-van-chuyen",
              "chinh-sach-bao-hanh", "chinh-sach-doi-tra", "chinh-sach-bao-mat"}
 
@@ -80,8 +80,6 @@ def old_product(slug):
 @bp.route("/pc/<slug>")
 @bp.route("/pc/<slug>/page/<int:n>/", strict_slashes=False)
 def old_category(slug, n=1):
-    if slug in catalog.MERGED:   # mục đã gộp: đi thẳng tới mục chính, không chuyển hai lần
-        return redirect(url_for("shop.category", slug=catalog.MERGED[slug]), 301)
     return redirect(url_for("shop.category", slug=slug, trang=n if n > 1 else None), 301)
 
 
@@ -96,10 +94,27 @@ def old_news(n=1):
     return redirect(url_for("content.news"), 301)
 
 
+COMVN_PAGES = {"gioi-thieu-chung-ve-cong-ty-co-phan-dau-tu-hoang-gia-chau-au-euroking": "gioi-thieu",
+               "huong-dan": "huong-dan-mua-hang"}
+
+
+@bp.route("/<slug>/page/<int:n>", strict_slashes=False)
+def comvn_listing(slug, n):
+    if slug in catalog.all_categories():
+        return redirect(url_for("shop.category", slug=slug, trang=n if n > 1 else None), 301)
+    if slug == "tin-tuc":
+        return redirect(url_for("content.news"), 301)
+    abort(404)
+
+
 @bp.route("/<slug>/", strict_slashes=False)
 def old_page(slug):
-    if slug in OLD_PAGES:
-        return redirect(url_for("content.page", slug=slug), 301)
+    if slug in OLD_PAGES or slug in COMVN_PAGES:
+        return redirect(url_for("content.page", slug=COMVN_PAGES.get(slug, slug)), 301)
+    if slug in catalog.all_categories():
+        return redirect(url_for("shop.category", slug=slug), 301)
+    if catalog.get_product(slug) or slug in catalog.aliases():
+        return redirect(url_for("shop.product", slug=catalog.aliases().get(slug, slug)), 301)
     if slug in ("lien-he", "catalogue"):
         return redirect(url_for("content.contact"), 301)
     if slug in ("cart", "gio-hang"):

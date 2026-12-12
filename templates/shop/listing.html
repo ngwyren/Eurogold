@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import card, pager %}
 {% block title %}{{ title }}{% if page > 1 %} · Trang {{ page }}{% endif %} · Eurogold Việt Nam{% endblock %}
-{% block description %}{% if page > 1 %}Trang {{ page }}. {% endif %}{% if cat %}Mua {{ title|lower }} Eurogold chính hãng: {{ total }} sản phẩm, giá niêm yết rõ ràng. Miễn phí vận chuyển cho đơn từ {{ cfg.FREE_SHIPPING_FROM|vnd }}, giao toàn quốc.{% elif q is not defined %}{{ total }} sản phẩm Eurogold chính hãng đang giảm giá: phụ kiện tủ bếp, tủ áo, thiết bị bếp. Miễn phí vận chuyển cho đơn từ {{ cfg.FREE_SHIPPING_FROM|vnd }}.{% else %}{{ super() }}{% endif %}{% endblock %}
+{% block description %}{% if page > 1 %}Trang {{ page }}. {% endif %}{% if cat %}Mua {{ title|lower }} Eurogold chính hãng: {{ total }} sản phẩm. Miễn phí vận chuyển cho đơn từ {{ cfg.FREE_SHIPPING_FROM|vnd }}, giao toàn quốc.{% elif q is not defined %}{{ total }} sản phẩm Eurogold chính hãng đang giảm giá: phụ kiện tủ bếp, tủ áo, chậu vòi, bếp từ. Miễn phí vận chuyển cho đơn từ {{ cfg.FREE_SHIPPING_FROM|vnd }}.{% else %}{{ super() }}{% endif %}{% endblock %}
 {% block robots %}{% if q is defined or not products %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
 {% block canonical_href %}{{ abs_url(request.path) }}{% if page > 1 %}?trang={{ page }}{% endif %}{% endblock %}
 {% block head %}

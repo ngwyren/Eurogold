@@ -51,7 +51,7 @@ def validate(data):
     if len(form["name"]) < 2:
         errors["name"] = "Nhập họ tên người nhận."
     if not PHONE_RE.match(form["phone"]):
-        errors["phone"] = "Số điện thoại chưa đúng. Ví dụ: 0936996226."
+        errors["phone"] = "Số điện thoại chưa đúng. Ví dụ: 0912345678."
     if form["email"] and not EMAIL_RE.match(form["email"]):
         errors["email"] = "Email chưa đúng định dạng."
     if form["province"] not in PROVINCES:

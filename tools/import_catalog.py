@@ -1,6 +1,11 @@
-"""Lấy toàn bộ dữ liệu sản phẩm từ eurogold.vn (WooCommerce Store API công khai).
+"""Lấy dữ liệu từ eurogold.vn, web của một đại lý (WooCommerce Store API công khai).
 
-Chạy:  python3 tools/import_catalog.py [--skip-images]
+Từ 12/12/2026 sản phẩm lấy theo eurogold.com.vn (tools/import_comvn.py). Công cụ này chỉ còn lấy trang chính sách,
+hướng dẫn và tin tức; sản phẩm của eurogold.vn chỉ lấy khi thêm --products (ghi đè data/catalog.json).
+Chú ý: chạy lại thì data/pages.json bị ghi đè, mất trang Giới thiệu và Hướng dẫn thanh toán đã viết lại theo
+eurogold.com.vn (12/12/2026).
+
+Chạy:  python3 tools/import_catalog.py [--skip-images] [--products]
 
 Kết quả:
   data/raw/products-*.json, categories.json, variations.json  (dữ liệu gốc)
@@ -310,6 +315,8 @@ def main():
     os.makedirs(RAW, exist_ok=True)
     fetch_pages()
     fetch_posts(skip_images="--skip-images" in sys.argv)
+    if "--products" not in sys.argv:
+        return
     products = fetch_products()
     categories = fetch_categories()
     print(f"sản phẩm: {len(products)}, danh mục: {len(categories)}")

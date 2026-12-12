@@ -1,0 +1,32 @@
+/* ═════ Kính lỏng (liquid glass), kiểu Apple ═════
+   Một tấm kính trong: làm mờ, tươi và sáng hơn những gì nằm sau; một viền mảnh bắt sáng ở mép trên rồi nhạt dần dọc
+   hai bên; bóng đổ mềm; một vệt sáng lặng gần góc trên, đi theo con trỏ trên thanh đầu trang (--gx, --gy). Không có
+   đường viền ngoài: viền sáng là mép duy nhất của kính.
+   Trên máy tính dùng Chrome, Edge: mép kính còn bẻ cong ánh sáng như thấu kính (assets/js/features/glass.js).
+   Dùng cho khối nổi trên nội dung: thanh đầu trang, menu Sản phẩm, thông báo giỏ hàng, thanh mua nhanh (điện thoại).
+   Hộp gợi ý tìm kiếm nằm trong thanh đầu trang (kính lồng trong kính không làm mờ được nữa) nên giữ nền trắng.
+   Nạp sau các file khối và trang (store/assets.py) để đè nền, bóng của chúng. */
+:root{--glass-fx:saturate(190%) brightness(1.06)}
+.glass{--glass-blur:18px;--glass-a:.34;--glass-b:.2;isolation:isolate;
+  background:linear-gradient(180deg,rgba(255,255,255,var(--glass-a)),rgba(255,255,255,var(--glass-b)));
+  -webkit-backdrop-filter:blur(var(--glass-blur)) var(--glass-fx);backdrop-filter:blur(var(--glass-blur)) var(--glass-fx);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.5),inset 0 0 14px rgba(255,255,255,.45),
+    inset 0 -6px 12px -8px rgba(21,23,28,.1),0 10px 30px -10px rgba(21,23,28,.2),0 2px 6px -2px rgba(21,23,28,.06)}
+.glass::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;corner-shape:inherit;pointer-events:none;
+  background:radial-gradient(220px circle at var(--gx,18%) var(--gy,0%),rgba(255,255,255,.5),rgba(255,255,255,0) 70%)}
+.glass::after{content:"";position:absolute;inset:-1px;border-radius:inherit;corner-shape:inherit;padding:1px;pointer-events:none;   /* viền sáng */
+  background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.35) 35%,rgba(255,255,255,.15) 65%,rgba(255,255,255,.6));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+
+/* Khối nhiều chữ (menu, thông báo): kính đục hơn cho dễ đọc */
+.glass.frost{--glass-blur:28px;--glass-a:.8;--glass-b:.68}
+/* Thanh đầu trang: trong hơn, nhưng chữ và biểu tượng vẫn rõ khi trôi qua ảnh tối */
+.hdr-in.glass{--glass-a:.56;--glass-b:.4}
+
+/* Trình duyệt không làm mờ được, hoặc người dùng tắt hiệu ứng trong suốt / cần tương phản cao: nền trắng đặc */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--surface)}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .glass::before{display:none}
+}

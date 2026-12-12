@@ -32,7 +32,7 @@ BUNDLES = {
         "css/components/drawer.css",       # ngăn kéo menu (điện thoại)
         "css/components/toast.css",        # thông báo
         "css/components/card.css",         # thẻ sản phẩm, lưới thẻ
-        "css/components/scroller.css",     # hàng cuộn ngang, băng chuyền
+        "css/components/scroller.css",     # hàng cuộn ngang
         "css/components/form.css",         # ô nhập, chọn, tăng giảm số lượng
         "css/components/navigation.css",   # đường dẫn, thanh sắp xếp, phân trang, trạng thái trống
         "css/components/prose.css",        # văn bản dài từ web cũ
@@ -46,6 +46,7 @@ BUNDLES = {
         "css/pages/cart.css",
         "css/pages/order.css",
         "css/pages/content.css",
+        "css/components/glass.css",        # kính lỏng: đè nền, bóng của các khối nổi ở trên
         # Chuyển động: đứng cuối để trạng thái ẩn/hiện đè được kiểu của thành phần
         "css/motion.css",
     ],
@@ -62,9 +63,11 @@ BUNDLES = {
         "js/features/cart.js",             # thêm vào giỏ, huy hiệu, thông báo
         "js/features/cart-page.js",        # sửa số lượng trên trang giỏ hàng
         "js/features/forms.js",            # tăng giảm số lượng, sao chép, sắp xếp, đặt hàng
-        "js/features/scrollers.js",        # hàng cuộn ngang, băng chuyền
+        "js/features/scrollers.js",        # hàng cuộn ngang
         "js/features/reveal.js",           # hiện dần khi cuộn tới
         "js/features/page-transition.js",  # ảnh bay giữa các trang
+        "js/features/prefetch.js",         # tải trước trang khi rê chuột, chạm (bản tĩnh)
+        "js/features/glass.js",            # kính lỏng: vệt sáng theo con trỏ, mép thấu kính
     ],
     # Chỉ trang sản phẩm (templates/shop/product.html), nạp sau site.js.
     "js/product.js": [

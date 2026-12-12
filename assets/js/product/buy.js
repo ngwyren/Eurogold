@@ -50,7 +50,15 @@ EG.feature("buy", function () {
                  EG.gallery && EG.gallery.currentImage(), buttons);
   }
   form.addEventListener("submit", function (e) { e.preventDefault(); if (addBtn) submit(); });
-  if (!addBtn) return;                                 // bản xem thử tĩnh: không có nút mua, thanh mua nhanh
+  // Không có nút mua (chưa có giá, hết hàng, bản tĩnh): thanh gọi và Zalo dính đáy hiện khi nút gọi đã cuộn khuất
+  var stickyCall = EG.$("#stickyCall"), callBtn = EG.$("#callBtn");
+  if (stickyCall && callBtn && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      var e = entries[0];
+      stickyCall.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top < 0);
+    }, { rootMargin: "0px 0px 10000% 0px" }).observe(callBtn);
+  }
+  if (!addBtn) return;
 
   /* Thanh mua dính hiện khi nút "Thêm vào giỏ" đã trôi lên trên khung nhìn.
      Vùng quan sát kéo dài xuống rất xa, nên nút chỉ "ra khỏi vùng" khi nó nằm phía trên;

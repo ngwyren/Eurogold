@@ -16,6 +16,8 @@ Bản đồ mã nguồn (sửa gì thì mở file nào):
 """
 import logging
 
+import click
+
 from flask import Flask
 
 from . import assets, config, content, security, templating, views
@@ -49,10 +51,11 @@ def create_app(overrides=None):
     app.register_blueprint(admin_bp)
 
     @app.cli.command("seed")
-    def seed_cmd():
+    @click.option("--reset", is_flag=True, help="Xoá danh mục, sản phẩm đang có trước khi nạp (đổi nguồn dữ liệu).")
+    def seed_cmd(reset):
         """Nạp data/catalog.json vào cơ sở dữ liệu."""
         with app.app_context():
-            n = seed(get_db(), f"{ROOT}/data/catalog.json")
+            n = seed(get_db(), f"{ROOT}/data/catalog.json", reset=reset)
         print(f"Đã nạp {n[0]} danh mục, {n[1]} sản phẩm.")
 
     return app

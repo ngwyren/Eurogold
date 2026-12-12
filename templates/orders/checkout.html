@@ -51,7 +51,7 @@
           <label><input type="radio" name="payment" value="cod" {% if form.get('payment', 'cod') == 'cod' %}checked{% endif %}>
             <span><b>Thanh toán khi nhận hàng (COD)</b><small>Kiểm hàng rồi mới trả tiền.</small></span></label>
           <label><input type="radio" name="payment" value="chuyen-khoan" {% if form.get('payment') == 'chuyen-khoan' %}checked{% endif %}>
-            <span><b>Chuyển khoản ngân hàng</b><small>Số tài khoản hiện ở bước sau.</small></span></label>
+            <span><b>Chuyển khoản ngân hàng</b><small>{% if cfg.BANK_ACCOUNT %}Số tài khoản hiện ở bước sau.{% else %}Nhân viên gửi số tài khoản khi gọi xác nhận.{% endif %}</small></span></label>
         </div>
       </fieldset>
     </div>

@@ -6,7 +6,7 @@
     <div class="drawer-head"><span class="brand">EUROGOLD</span>
       <button class="icon-btn" type="button" data-close aria-label="Đóng menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
-    <a class="plain sale-link" href="{{ url_for('shop.on_sale') }}">Khuyến mãi</a>
+    {% if has_sale %}<a class="plain sale-link" href="{{ url_for('shop.on_sale') }}">Khuyến mãi</a>{% endif %}
     {% for g in MENU %}
       {% if g.children %}
       <details><summary>{{ g.label }}</summary><ul>
@@ -17,6 +17,6 @@
     {% endfor %}
     <a class="plain" href="{{ url_for('content.news') }}">Tin tức</a>
     {% if not cfg.STATIC_SITE %}<a class="plain" href="{{ url_for('orders.lookup') }}">Tra cứu đơn hàng</a>{% endif %}
-    <a class="plain" href="{{ url_for('content.contact') }}">Showroom và liên hệ</a>
+    <a class="plain" href="{{ url_for('content.contact') }}">Liên hệ</a>
   </nav>
 </div>

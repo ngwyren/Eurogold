@@ -8,79 +8,30 @@ from flask import current_app, g
 
 from .db import fold, get_db
 
-# Menu chính: thứ tự nhóm lớn và các danh mục con, theo menu của web cũ.
+# Menu chính: thứ tự nhóm lớn và các danh mục con, theo menu "Sản phẩm" của eurogold.com.vn (12/12/2026).
 MENU = [
-    ("phu-kien-tu-bep-tren", ["gia-bat-dia-nang-ha", "gia-nang-ha-gia-vi", "gia-bat-co-dinh-tu-tren", "gia-nang-ha-dien",
-                              "ke-gia-vi-dien", "tay-nang-blum", "gia-treo-ngoai", "den-led-tu"]),
-    ("phu-kien-tu-bep-duoi", ["gia-dao-thot", "gia-de-xoong-noi", "gia-gia-vi-chai-lo",
-                              "gia-dao-thot-chai-lo-gia-vi-gia-dung-chai-lo-tay-rua", "thung-rac", "thung-gao",
-                              "he-gia-goc-mam-xoay-tu-duoi-khay-chia-thia-dia", "ngan-keo-gia-vi-tu-duoi"]),
-    ("phu-kien-goc-tu-bep", ["he-gia-goc-mam-xoay-tu-duoi-ke-goc-lien-hoan", "mam-xoay-tu-bep", "ke-goc-tu-bep"]),
-    ("tu-do-kho-tu-do-kho-eurogold", []),
-    ("phu-kien-tu-ao", ["suot-treo-quan-ao", "cau-la-am-tu", "guong-treo-am-tu", "gia-de-do-gap", "gia-treo-quan-au",
-                        "gia-de-do-trang-suc", "gia-treo-caravat-that-lung", "gia-xoay-goc-tu-ao", "gia-de-giay-thong-minh",
-                        "gio-de-do-giat", "den-led-tu"]),   # đèn tủ dùng cho cả tủ bếp trên và tủ áo
-    ("thiet-bi-bep", ["bep-tu", "hut-mui", "lo-vi-song", "lo-nuong", "may-rua-bat"]),
-    ("chau-voi", ["chau-rua-bat", "voi-rua-bat"]),
-    ("ray-ban-le", ["ban-le-ray-truot-ngan-keo-ray-truot-ngan-keo-ray-truot-eurogold", "ban-le-tu-bep", "ray-cua-lua",
-                    "phu-kien-lap-tu"]),
-    ("tay-nam-tu", ["num-dong", "num-tu-hop-kim", "tay-nam-dong", "tay-nam-tu-hop-kim"]),
-    ("phu-kien-cua-di", ["khoa-cua-thong-minh", "khoa-cua", "khoa-thong-phong", "khoa-cua-giau-khuon",
-                         "tay-nam-tron", "chot-cua", "ban-le-cua"]),
+    ("phu-kien-tu-bep", ["gia-de-bat-dia", "gia-dao-thot-gia-vi", "gia-treo-ngoai-treo-ly", "gia-xoong-noi-bat-dia",
+                         "gia-goc", "gia-dung-chai-lo-tay-rua", "ke-tu-kho", "khay-chia-thia-nia", "ray-truot-ban-le",
+                         "thung-gao", "thung-rac"]),
+    ("phu-kien-tu-ao", ["gia-mac-quan-ao", "ke-de-do-tu-ao", "gia-vat-quan-au", "gia-de-do-trang-suc", "cau-la-quan-ao",
+                        "gio-de-do-quan-ao"]),
+    ("chau-voi-bep", ["chau-rua-bat", "voi-rua-bat"]),
+    ("bep-tu-hut-mui-bep", ["bep-dien-tu", "may-hut-mui-bep"]),
+    ("may-rua-bat", []),
 ]
 
-# Tên gọn hơn cho menu (tên gốc trên web cũ dài hoặc trùng lặp).
+# Tên trên menu: viết hoa chữ đầu như mọi tiêu đề khác của web, dấu phẩy thay "&" và gạch ngang.
 SHORT_NAMES = {
-    "tu-do-kho-tu-do-kho-eurogold": "Tủ đồ khô",
-    "ray-ban-le": "Ray, bản lề",
-    "phu-kien-goc-tu-bep": "Phụ kiện góc tủ bếp",
-    "ban-le-ray-truot-ngan-keo-ray-truot-ngan-keo-ray-truot-eurogold": "Ray trượt",
-    "khoa-cua-thong-minh": "Khóa điện tử",
-    "khoa-cua": "Khóa cửa",
-    "gia-dao-thot-chai-lo-gia-vi-gia-dung-chai-lo-tay-rua": "Giá đựng chai lọ tẩy rửa",
-    "he-gia-goc-mam-xoay-tu-duoi-khay-chia-thia-dia": "Khay chia thìa dĩa",
-    "he-gia-goc-mam-xoay-tu-duoi-ke-goc-lien-hoan": "Kệ góc liên hoàn",
-    "gia-gia-vi-chai-lo": "Giá gia vị, chai lọ",
-}
-
-# Danh mục trùng của web cũ, đã gộp vào mục chính (quyết định của chủ shop, 11/12/2026):
-#   "Khóa cửa vệ sinh" có đúng 17 sản phẩm của "Khóa thông phòng" (đều là khóa cửa đi thông phòng);
-#   "Suốt treo quần áo" trong nhóm Ray, bản lề là 35 trên 47 sản phẩm của "Suốt treo quần áo" ở Phụ kiện tủ áo.
-# Link mục phụ chuyển 301 sang mục chính; mục phụ không có trong menu, sitemap, và không tính vào trang nhóm.
-MERGED = {"khoa-cua-ve-sinh": "khoa-thong-phong", "suot-treo-quan-ao-ray-ban-le": "suot-treo-quan-ao"}
-
-# Hàng web cũ chỉ có nhãn hãng "Phụ kiện Eurogold", không thuộc danh mục nào trên menu (không có đường dẫn danh mục,
-# không có hàng liên quan). Xếp theo tên và ảnh sản phẩm, 11/12/2026. db.place_products() áp bảng này khi khởi động
-# và sau mỗi lần seed, nên nạp lại dữ liệu web cũ không làm mất.
-# Danh mục mới: (id, slug, tên, nhóm cha). id từ 100001 để không trùng id danh mục của web cũ.
-NEW_CATEGORIES = [
-    (100001, "den-led-tu", "Đèn led tủ", "phu-kien-tu-bep-tren"),   # MENU còn liệt kê ở Phụ kiện tủ áo
-    (100002, "ray-cua-lua", "Ray cửa lùa", "ray-ban-le"),
-    (100003, "phu-kien-lap-tu", "Phụ kiện lắp tủ", "ray-ban-le"),
-]
-# Danh mục → slug sản phẩm.
-PLACEMENT = {
-    "den-led-tu": [   # 13 đèn và 3 bộ nguồn
-        "den-led-tu-eud1704-eurogold", "den-led-tu-eud2501-eurogold", "den-led-tu-eud3560-eurogold",
-        "den-led-tu-eud3590-eurogold", "den-led-tu-eud6560-eurogold", "den-led-tu-eud6570-eurogold",
-        "den-led-tu-eud6580-eurogold", "den-led-tu-eud6590-eurogold", "den-led-tu-eud7550-eurogold",
-        "den-led-tu-eud7560-eurogold", "den-led-tu-eud7570-eurogold", "den-led-tu-eud7580-eurogold",
-        "den-led-tu-eud7590-eurogold", "nguon-cap-den-led-eud8805-eurogold", "nguon-cap-den-led-eud8818-eurogold",
-        "nguon-cap-den-led-eud8830-eurogold"],
-    "phu-kien-lap-tu": [   # chân nhựa, diềm chân tủ dưới, nẹp nhôm, bát treo tủ trên
-        "chan-nhua-tang-chinh-cn1cn2-eurogold", "diem-chan-n90-eurogold", "diem-chan-n180-eurogold",
-        "diem-chan-t2-eurogold", "khoa-nep-t11-eurogold", "nep-bo-canh-t-mau-nhom-eurogold",
-        "nep-bo-canh-t-mau-crom-eurogold", "bat-treo-tu-b05-eurogold"],
-    "ray-cua-lua": [   # bánh xe và ray cửa lùa tủ áo
-        "banh-xe-cua-lua-a331-eurogold", "banh-xe-cua-lua-a332-eurogold", "ray-cua-lua-tu-ao-a333-eurogold"],
-    "suot-treo-quan-ao": [   # bát đỡ thanh suốt và thanh suốt
-        "bat-treo-hong-eb1-eurogold", "bat-treo-giua-eb2-eurogold", "bat-treo-cao-cap-bs01-eurogold",
-        "suot-ao-etube-eurogold"],
-    "tay-nam-tu-hop-kim": [   # tay âm rãnh nhôm và nắp che của nó
-        "tay-am-ranh-co-nap-che-el1-mau-nhom-eurogold", "nap-che-el11-mau-crom-eurogold"],
-    "gia-treo-ngoai": ["gia-treo-da-nang-e0990-eurogold"],   # cùng dòng với E0970 đã có ở đây
-    "khoa-cua-thong-minh": ["khoa-cua-the-tu-kitos-kc-a31"],   # khoá thẻ từ Kitos
-    "khoa-thong-phong": ["tay-nam-cua-thong-phong-hop-kim-cao-cap-bhbr7-78"],   # tay gạt cửa phòng
+    "gia-dao-thot-gia-vi": "Giá dao thớt, gia vị",
+    "gia-treo-ngoai-treo-ly": "Giá treo ngoài, treo ly",
+    "gia-xoong-noi-bat-dia": "Giá xoong nồi, bát đĩa",
+    "gia-goc": "Giá góc",
+    "ke-tu-kho": "Tủ kho, kệ đồ",
+    "ray-truot-ban-le": "Ray trượt, bản lề",
+    "chau-voi-bep": "Chậu, vòi bếp",
+    "bep-tu-hut-mui-bep": "Bếp từ, hút mùi",
+    "bep-dien-tu": "Bếp điện từ",
+    "may-hut-mui-bep": "Máy hút mùi",
 }
 
 # Khóa → (nhãn, ORDER BY). Khóa không bao giờ rỗng: lựa chọn của khách luôn nằm trên URL và giữ qua các trang.
@@ -200,6 +151,16 @@ def family(p, limit=16):
     return out
 
 
+def pricing():
+    """(có sản phẩm mang giá, có sản phẩm đang giảm giá). eurogold.com.vn không ghi giá: khi chủ shop chưa nhập giá ở
+    /quan-tri thì web ẩn sắp xếp theo giá và link Khuyến mãi. Tính một lần cho mỗi yêu cầu."""
+    if "pricing" not in g:
+        r = get_db().execute("SELECT MAX(price > 0), MAX(price > 0 AND regular_price > price) FROM products "
+                             "WHERE visible=1").fetchone()
+        g.pricing = (bool(r[0]), bool(r[1]))
+    return g.pricing
+
+
 def all_categories():
     """slug → danh mục. Đọc một lần cho mỗi yêu cầu."""
     if "categories" not in g:
@@ -236,13 +197,15 @@ def category_ids(cat):
     for slug, kids in MENU:
         if slug == cat["slug"]:
             ids |= {cats[k]["id"] for k in kids if k in cats}
-    merged = {cats[s]["id"] for s in MERGED if s in cats}
-    if ids & merged:
-        # Web cũ gắn sản phẩm của mục con vào cả nhóm cha, nên nhãn nhóm cũng kéo theo sản phẩm của mục đã gộp
-        # (suốt treo vẫn hiện ở "Ray, bản lề"). Nhóm như vậy chỉ lấy theo các mục con còn lại.
-        # Đã kiểm tra trên dữ liệu 11/12/2026: không sản phẩm nào chỉ gắn vào nhóm cha mà thiếu mục con.
-        ids.discard(cat["id"])
-    return ids - merged
+    return ids
+
+
+@lru_cache(maxsize=1)
+def aliases():
+    """Sản phẩm eurogold.com.vn đăng hai lần: đường dẫn bản bỏ → bản giữ ("aliases" trong data/catalog.json)."""
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "catalog.json")
+    with open(path, encoding="utf-8") as f:
+        return json.load(f).get("aliases", {})
 
 
 def like_escape(word):

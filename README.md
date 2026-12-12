@@ -1,7 +1,12 @@
 # Eurogold Store
 
-Web bán hàng mới cho Eurogold Việt Nam, dùng toàn bộ dữ liệu lấy từ eurogold.vn:
-782 sản phẩm, 232 phân loại có giá riêng, 66 danh mục, 1.865 ảnh, 7 trang chính sách và hướng dẫn, 2 file catalogue PDF.
+Web bán hàng mới cho Eurogold Việt Nam. Sản phẩm và danh mục theo eurogold.com.vn, web chính thức của Eurogold
+(lấy ngày 12/12/2026): 220 sản phẩm, 5 nhóm và 21 danh mục con theo menu của web đó, khoảng 700 ảnh.
+Web đó không ghi giá, nên sản phẩm hiện "Liên hệ báo giá" và nút gọi; chủ shop nhập giá ở `/quan-tri` thì sản phẩm
+bán được qua giỏ hàng, sắp xếp theo giá và trang Khuyến mãi tự hiện.
+Thông tin công ty (tên, chi nhánh, tổng đài, email, trang Giới thiệu) cũng theo eurogold.com.vn, ở `store/shopinfo.py`.
+7 trang chính sách, hướng dẫn, 15 bài tin tức và 2 file catalogue PDF vẫn lấy từ eurogold.vn (web của một đại lý);
+số điện thoại, email, địa chỉ của đại lý trong đó được tự thay bằng thông tin công ty khi nạp dữ liệu và khi khởi động.
 
 Viết bằng Python (Flask) với cơ sở dữ liệu SQLite, không cần máy chủ cơ sở dữ liệu riêng.
 
@@ -41,7 +46,7 @@ Lần chạy đầu, mật khẩu quản trị được tạo ngẫu nhiên và 
 | `SECRET_KEY` | tạo ngẫu nhiên | Khóa ký phiên đăng nhập và giỏ hàng |
 | `SHIPPING_FEE` | trống | Phí ship cho đơn dưới ngưỡng. Để trống thì hiện "Báo sau", nhân viên báo khi gọi xác nhận |
 | `FREE_SHIPPING_FROM` | `5000000` | Ngưỡng miễn phí vận chuyển |
-| `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER` | lấy từ trang "Hướng dẫn thanh toán" của web cũ | Tài khoản nhận chuyển khoản |
+| `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER` | trống | Tài khoản nhận chuyển khoản. Chưa đặt thì đơn chuyển khoản báo "nhân viên gửi số tài khoản khi gọi xác nhận" |
 | `SESSION_COOKIE_SECURE` | theo `SITE_URL` | Tự bật khi `SITE_URL` là `https://` (kèm header HSTS); `1` bật, `0` tắt |
 | `SITE_URL` | lấy theo request | Địa chỉ chính thức, ví dụ `https://www.eurogold.vn`, dùng cho canonical, sitemap, dữ liệu cấu trúc |
 | `TRUST_PROXY` | trống | Đặt `1` khi chạy sau Nginx, để giới hạn số lần thử tính đúng theo IP khách |
@@ -53,9 +58,11 @@ Lần chạy đầu, mật khẩu quản trị được tạo ngẫu nhiên và 
 - Mọi form có mã chống giả mạo (CSRF); cookie `HttpOnly`, `SameSite=Lax`; phiên quản trị tự hết hạn sau 3 ngày
 - Giới hạn số lần thử: đăng nhập quản trị 8 lần / 10 phút, đặt hàng 10 đơn / 10 phút, tra cứu đơn 15 lần / 10 phút (theo IP)
 - Trang giỏ hàng, đặt hàng, đơn hàng, quản trị không lưu cache và không cho Google lập chỉ mục
-- `robots.txt`, `sitemap.xml` (khoảng 850 link), `/.well-known/security.txt`
+- `robots.txt`, `sitemap.xml` (khoảng 270 link), `/.well-known/security.txt`
 - Canonical cho mọi trang; dữ liệu cấu trúc Product/Offer (giá VND, còn hàng), BreadcrumbList, thông tin cửa hàng
 - Link cũ của eurogold.vn chuyển hướng 301 sang link mới: `/sp/...`, `/pc/...` (danh mục), các trang chính sách, liên hệ, catalogue
+- Link của eurogold.com.vn cũng vậy (khi tên miền đó trỏ về web này): `/<sản phẩm>`, `/<danh mục>`, `/<danh mục>/page/N`,
+  trang giới thiệu; sản phẩm web đó đăng hai lần thì về bản giữ lại (`aliases` trong `data/catalog.json`)
 - Link "bỏ qua đến nội dung", menu điện thoại giữ và trả con trỏ bàn phím đúng chỗ, nút bấm đủ cỡ 24px, độ tương phản chữ đạt 4,5:1
 
 Tin tức: cả 15 bài của web cũ ở `/tin-tuc`, kèm ảnh. Link cũ `eurogold.vn/<tên-bài>/` và `/category/tin-tuc/` chuyển hướng 301 sang trang mới.
@@ -64,11 +71,9 @@ Mỗi bài có dữ liệu cấu trúc BlogPosting và có trong sitemap. Dữ l
 Giới hạn số lần thử được đếm riêng trong từng tiến trình. Chạy 3 tiến trình gunicorn thì con số thực tế cao hơn tối đa 3 lần.
 Nếu cần chặt hơn, đặt thêm `limit_req` ở Nginx.
 
-## Cho khách xem thử
+## Link chính và link tạm
 
-Hai cách:
-
-**Link cố định trên GitHub Pages** (không cần bật máy): https://ngwyren.github.io/Eurogold/
+**Link chính trên GitHub Pages** (không cần bật máy): https://ngwyren.github.io/Eurogold/
 
 ```bash
 ./tools/publish_pages.sh
@@ -78,8 +83,11 @@ Xuất mọi trang thành file tĩnh (`tools/export_static.py`) vào `../Eurogol
 `ngwyren/Eurogold`; khoảng 1 phút sau link có bản mới. Chạy lại sau mỗi lần sửa web hoặc sửa sản phẩm.
 Bản tĩnh không có máy chủ (cấu hình `STATIC_SITE`): không có giỏ hàng, đặt hàng, tra cứu đơn, quản trị, catalogue PDF;
 khách gọi hotline để đặt. Tìm kiếm lọc `search.json` ngay trên trình duyệt; trang 2 trở đi của danh sách là file
-`<đường dẫn>-trang-2`. Ảnh đổi sang JPEG nền trắng và thu nhỏ (`tools/jpeg.swift`, cần macOS): khoảng 285 MB thay vì 1,1 GB.
-Trang có thẻ `noindex` để Google không lập chỉ mục bản xem thử.
+`<đường dẫn>-trang-2`. Ảnh đổi sang JPEG nền trắng và thu nhỏ (`tools/jpeg.swift`, cần macOS): khoảng 70 MB.
+Trang có thẻ `noindex`: Google chưa lập chỉ mục link này.
+GitHub trả mỗi trang sau 0,3–0,9 giây, nên bản tĩnh tải trước trang khi khách rê chuột hoặc chạm vào link
+(`js/features/prefetch.js`): Chrome dựng sẵn cả trang, mọi trình duyệt (cả Safari) giữ sẵn HTML trong bộ nhớ đệm.
+Bản Flask làm việc này bằng header `Speculation-Rules`.
 
 **Link tạm có đủ giỏ hàng, đặt hàng** (máy phải bật):
 
@@ -97,7 +105,7 @@ Mã nguồn: https://github.com/ngwyren/Eurogold-source (kho riêng tư; tên `E
 - `instance/`: dữ liệu chạy thật, đơn hàng, mật khẩu quản trị, khoá ký phiên. Chỉ nằm trên máy chủ, sao lưu riêng.
 - `static/media/`, `static/thumbs/`: ảnh sản phẩm, ảnh thu nhỏ, catalogue PDF (~1,1 GB). Chép thẳng lên máy chủ:
   `rsync -a static/media static/thumbs <user>@<máy-chủ>:/srv/eurogold/static/`
-- `data/raw/`: dữ liệu thô lấy từ web cũ (`tools/import_catalog.py` tạo lại được).
+- `data/raw/`: dữ liệu thô đã tải (`tools/import_comvn.py`, `tools/import_catalog.py` tạo lại được).
 
 Cập nhật mã: sửa ở máy, chạy kiểm thử, `git push`; trên máy chủ `git pull` rồi khởi động lại gunicorn.
 Không chép `instance/store.db` từ máy mình đè lên máy chủ: mất đơn hàng.
@@ -128,24 +136,29 @@ location / {
 Sao lưu định kỳ file `instance/store.db`: đây là nơi lưu đơn hàng.
 
 Trước khi chạy thật:
-- **Đặt `SITE_URL=https://www.eurogold.vn`.** Thiếu biến này, canonical, sitemap và dữ liệu cấu trúc lấy tên miền theo
+- **Đặt `SITE_URL`** (địa chỉ chính thức, ví dụ `https://eurogold.com.vn`). Thiếu biến này, canonical, sitemap và dữ liệu cấu trúc lấy tên miền theo
   từng yêu cầu; sau Nginx có thể thành `http://127.0.0.1:8000`, Google sẽ lập chỉ mục sai địa chỉ.
 - Đặt `TRUST_PROXY=1` (chạy sau Nginx). Cookie chỉ gửi qua HTTPS và header HSTS tự bật khi `SITE_URL` là https.
 - Chạy `.venv/bin/flask --app app assets` để gộp CSS và JS mới nhất vào `static/`. Máy chủ cũng tự gộp khi khởi động
   nếu có thư mục `assets/` và được quyền ghi `static/`; không có thì phục vụ nguyên bản đã gộp.
 - Chạy kiểm thử (xem mục Kiểm thử): có một kiểm thử báo lỗi nếu `static/` cũ hơn `assets/`.
 
-## Cập nhật dữ liệu từ web cũ
+## Cập nhật sản phẩm từ eurogold.com.vn
 
 ```bash
-python3 tools/import_catalog.py      # lấy lại sản phẩm, giá, ảnh mới, ghi data/catalog.json
-python3 tools/make_thumbs.py         # tạo ảnh thu nhỏ cho ảnh mới
-.venv/bin/flask --app app seed       # nạp vào cơ sở dữ liệu
+rm -r data/raw/comvn                 # bỏ bản trang đã tải, để lấy bản mới nhất
+python3 tools/import_comvn.py        # danh mục, sản phẩm, ảnh; ghi data/catalog.json
+python3 tools/make_thumbs.py         # ảnh thu nhỏ cho ảnh mới
+.venv/bin/flask --app app seed       # nạp vào cơ sở dữ liệu (thêm --reset khi đổi nguồn: xoá hàng không còn)
+python3 tools/measure_bars.py        # đo ảnh có viền sẵn
 ```
 
-Lưu ý: `seed` ghi đè giá và thông tin sản phẩm bằng dữ liệu từ web cũ (đơn hàng không bị ảnh hưởng).
-Hàng web cũ để ngoài menu được xếp lại theo `PLACEMENT` sau mỗi lần nạp; sản phẩm mới chưa có danh mục thì thêm vào đó.
-Sau khi bắt đầu sửa giá trong trang quản trị thì không nên chạy lại bước này.
+Công cụ lấy danh mục theo menu "Sản phẩm" của web đó, sản phẩm theo từng trang danh mục; mục "Sản phẩm bán chạy" thành
+hàng nổi bật. Hàng không nằm trong menu bị bỏ, hàng đăng hai lần (cùng tên) được gộp. Tên viết hoa được đổi về chữ
+thường (giữ mã hàng); tab Thông số chép lại phần Chi tiết thì bỏ; video YouTube thành link.
+
+Lưu ý: `seed` ghi đè giá và thông tin sản phẩm bằng dữ liệu tải về, mà web đó không có giá: chạy lại sau khi chủ shop
+đã nhập giá ở trang quản trị thì mất giá. Đơn hàng không bị ảnh hưởng.
 
 ## Cấu trúc thư mục
 
@@ -154,6 +167,7 @@ app.py                        điểm chạy (flask --app app …, gunicorn app:
 store/                        mã Python
   __init__.py                 tạo ứng dụng, lệnh seed
   config.py                   cấu hình từ biến môi trường
+  shopinfo.py                 thông tin công ty (theo eurogold.com.vn), thay thông tin liên hệ cũ trong dữ liệu
   db.py                       SQLite: lược đồ, kết nối, nạp dữ liệu
   catalog.py                  danh mục, sản phẩm, tìm kiếm (chỉ đọc)
   cart.py                     giỏ hàng, lưu trong cookie phiên đã ký
@@ -184,9 +198,9 @@ assets/                       MÃ NGUỒN giao diện: sửa ở đây
 static/                       file trình duyệt tải
   css/*.css, js/*.js          TỰ SINH từ assets/: đừng sửa, sẽ bị ghi đè
   fonts/ media/ thumbs/       font, ảnh gốc và catalogue PDF, ảnh thu nhỏ 520px
-data/                         dữ liệu đã chuẩn hóa từ web cũ: catalog.json, pages.json, posts.json
+data/                         dữ liệu đã chuẩn hóa: catalog.json (eurogold.com.vn), pages.json, posts.json (eurogold.vn)
 tests/                        kiểm thử tự động
-tools/                        script lấy dữ liệu, tạo ảnh thu nhỏ, cho khách xem thử (share.sh, publish_pages.sh)
+tools/                        script lấy dữ liệu, tạo ảnh thu nhỏ, cập nhật link chính (publish_pages.sh), link tạm (share.sh)
 index.html                    bản concept trang chủ (một file) làm ở bước trước
 ```
 
@@ -200,14 +214,18 @@ trong `store/assets.py` (lệnh `flask --app app assets` và kiểm thử đều
 |---|---|
 | Màu, góc bo, đường cong chuyển động của cả web | `assets/css/tokens.css` |
 | Đầu trang, ô tìm kiếm, huy hiệu giỏ | `templates/partials/header.html`, `css/components/header.css`, `js/features/search.js`, `js/features/cart.js` |
-| Nhóm và danh mục con trong menu, tên gọn, danh mục trùng đã gộp, danh mục tự thêm và hàng xếp tay | `MENU`, `SHORT_NAMES`, `MERGED`, `NEW_CATEGORIES`, `PLACEMENT` trong `store/catalog.py` |
+| Nhóm và danh mục con trong menu (theo eurogold.com.vn), tên gọn | `MENU`, `SHORT_NAMES` trong `store/catalog.py` |
+| Điểm bấm của hình bếp ở trang chủ (món → danh mục) | `spots` trong `assets/js/scene.js` |
 | Menu sản phẩm (máy tính) | `templates/partials/header.html`, `css/components/mega.css`, `js/features/menu.js` |
 | Ngăn kéo menu (điện thoại) | `templates/partials/drawer.html`, `css/components/drawer.css`, `js/features/drawer.js` |
 | Thẻ sản phẩm, lưới thẻ (5 / 4 / 2 cột, 40 thẻ mỗi trang: `PER_PAGE`) | `templates/macros.html`, `css/components/card.css` |
 | Trang sản phẩm; ảnh lệch khung (`loose()`) và ảnh có viền sẵn (`fill()`) | `templates/shop/product.html`, `css/pages/product.css`, `js/product/`, `store/templating.py` |
 | Giỏ hàng, đặt hàng | `templates/cart/`, `templates/orders/`, `css/pages/cart.css`, `css/pages/order.css`, `js/features/cart-page.js` |
 | Hình bếp ở trang chủ, điểm chạm dẫn tới danh mục (mảng `spots`) | `templates/shop/home.html`, `css/pages/scene.css`, `js/scene.js` |
-| Hiện dần khi cuộn, chuyển trang, viên nền trượt khi đổi tab danh mục | `css/motion.css`, `js/features/reveal.js`, `js/features/page-transition.js`, `css/pages/listing.css` |
+| Hiện dần khi cuộn, chuyển trang, viên nền trượt khi đổi tab danh mục (hàng tab giữ vị trí cuộn) | `css/motion.css`, `js/features/reveal.js`, `js/features/page-transition.js`, `js/features/scrollers.js`, `css/pages/listing.css` |
+| Kính lỏng (liquid glass): thanh đầu trang, menu Sản phẩm, thông báo giỏ hàng, thanh mua nhanh trên điện thoại; mép thấu kính chỉ bật trên máy tính dùng Chrome, Edge | `css/components/glass.css`, `js/features/glass.js` |
+| Gợi ý tìm kiếm (danh mục khớp chữ gõ đứng đầu, đọc từ ngăn kéo menu) | `js/features/search.js`, `css/components/header.css` |
+| Thanh dính đáy trên điện thoại: "Thêm vào giỏ", hoặc Gọi và Zalo khi không mua được | `templates/shop/product.html`, `js/product/buy.js`, `css/pages/product.css` |
 | Chữ lớn tô xanh (cam kết, mã lỗi, "Cảm ơn") | macro `mark()` trong `templates/macros.html`, `css/components/mark.css` |
 
 Đầu mỗi file CSS, JS và template đều ghi file đó làm gì và đi cùng những file nào.

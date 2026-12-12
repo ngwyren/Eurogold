@@ -23,6 +23,7 @@
   {% if o.payment == 'chuyen-khoan' and o.status in ('moi', 'xac-nhan') %}
   <section class="bank">
     <h2>Thông tin chuyển khoản</h2>
+    {% if cfg.BANK_ACCOUNT %}
     <dl>
       <dt>Ngân hàng</dt><dd>{{ cfg.BANK_NAME }}</dd><span></span>
       <dt>Số tài khoản</dt><dd id="bankAcc">{{ cfg.BANK_ACCOUNT }}</dd><button class="copy" type="button" data-copy="{{ cfg.BANK_ACCOUNT }}">Sao chép</button>
@@ -30,6 +31,9 @@
       <dt>Số tiền</dt><dd>{{ o.total|vnd }}</dd><button class="copy" type="button" data-copy="{{ o.total }}">Sao chép</button>
       <dt>Nội dung</dt><dd>{{ o.code }} {{ o.phone }}</dd><button class="copy" type="button" data-copy="{{ o.code }} {{ o.phone }}">Sao chép</button>
     </dl>
+    {% else %}
+    <p class="note">Nhân viên Eurogold gọi xác nhận đơn và gửi số tài khoản của công ty. Nội dung chuyển khoản: {{ o.code }} {{ o.phone }}.</p>
+    {% endif %}
     <p class="note">Eurogold gọi xác nhận trong 12 giờ sau khi nhận tiền.{% if shipping_text(o) == 'Báo sau' %} Phí giao báo sau.{% endif %}</p>
   </section>
   {% endif %}

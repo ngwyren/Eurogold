@@ -7,7 +7,7 @@ import unicodedata
 
 from flask import current_app, g
 
-from . import richtext
+from . import richtext, shopinfo
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS categories (
@@ -119,11 +119,6 @@ def sanitize(html_text):
     return richtext.clean(html_text or "")
 
 
-# Sản phẩm được web cũ đặt ở mục "Bán chạy" và "Combo khuyến mãi" trên trang chủ.
-FEATURED_CODES = ["EVI160G", "EVI170G", "EVI180G", "EVI190G", "EUI304190", "EPV2040F", "EPV2035F",
-                  "ERO30440", "EP40F", "EKL23560", "EKL23260", "EP80460", "EPL80460", "EKM25560"]
-
-
 def seed(db, catalog_path, reset=False):
     with open(catalog_path, encoding="utf-8") as f:
         data = json.load(f)
@@ -135,7 +130,7 @@ def seed(db, catalog_path, reset=False):
     known = {c["id"] for c in data["categories"]}
     for pos, p in enumerate(data["products"]):
         name = clean_name(p["name"])
-        featured = int(any(code in p["name"] for code in FEATURED_CODES))
+        featured = int(bool(p.get("featured")))   # mục "Sản phẩm bán chạy" của eurogold.com.vn
         db.execute(
             """INSERT OR REPLACE INTO products(id,slug,name,sku,type,price,regular_price,short_description,description,
                images,in_stock,visible,featured,search,position) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
@@ -152,25 +147,22 @@ def seed(db, catalog_path, reset=False):
                           VALUES (?,?,?,?,?,?,?,?,?)""",
                        (v["id"], p["id"], v["sku"], v["label"], v["price"], max(v["regular_price"], v["price"]),
                         v["image"], int(v["in_stock"]), vpos))
-    place_products(db)   # gắn lại hàng mà web cũ để ngoài menu (seed vừa xoá rồi ghi lại danh mục của từng sản phẩm)
+    fix_old_contacts(db)
     return len(data["categories"]), len(data["products"])
 
 
-def place_products(db):
-    """Thêm danh mục mới và xếp hàng chưa có danh mục (catalog.NEW_CATEGORIES, catalog.PLACEMENT).
+def fix_old_contacts(db):
+    """Thay số điện thoại, email, địa chỉ của web cũ trong mô tả sản phẩm, danh mục (shopinfo.fix_contacts).
 
-    Chạy lại bao nhiêu lần cũng cho cùng kết quả. CSDL còn trống (chưa seed) thì chỉ tạo danh mục.
+    Chạy khi nạp dữ liệu và mỗi lần khởi động; chỉ ghi dòng thật sự đổi, chạy lại không đổi gì thêm.
     """
-    from .catalog import NEW_CATEGORIES, PLACEMENT   # catalog dùng db, nên nhập lúc gọi
-    for cid, slug, name, parent in NEW_CATEGORIES:
-        row = db.execute("SELECT id FROM categories WHERE slug=?", (parent,)).fetchone() if parent else None
-        db.execute("""INSERT INTO categories(id,parent,slug,name) VALUES (?,?,?,?)
-                      ON CONFLICT(id) DO UPDATE SET parent=excluded.parent, slug=excluded.slug, name=excluded.name""",
-                   (cid, row[0] if row else 0, slug, name))
-    for cat, slugs in PLACEMENT.items():
-        db.execute(f"""INSERT OR IGNORE INTO product_categories(product_id, category_id)
-                       SELECT p.id, c.id FROM products p, categories c
-                       WHERE c.slug=? AND p.slug IN ({','.join('?' * len(slugs))})""", [cat] + slugs)
+    for table, col in (("products", "short_description"), ("products", "description"), ("categories", "description")):
+        where = " OR ".join(f"{col} LIKE ?" for _ in shopinfo.OLD_MARKERS)
+        rows = db.execute(f"SELECT id, {col} FROM {table} WHERE {where}", [f"%{m}%" for m in shopinfo.OLD_MARKERS])
+        for rid, text in rows.fetchall():
+            new = shopinfo.fix_contacts(text)
+            if new != text:
+                db.execute(f"UPDATE {table} SET {col}=? WHERE id=?", (new, rid))
     db.commit()
 
 
@@ -181,7 +173,7 @@ def init_app(app):
     try:
         db.executescript(SCHEMA)
         migrate(db)
-        place_products(db)
+        fix_old_contacts(db)
     finally:
         db.close()
     try:

@@ -5,8 +5,20 @@ EG.feature("page-transition", function () {
   var isProduct = function (path) { return path.indexOf(EG.base + "/sp/") === 0; };
   var onProductPage = !!EG.$(".g-main");
 
+  // Một sản phẩm có thể có hai thẻ trên cùng trang (băng chuyền và lưới, "Có thể bạn cần"). Ảnh bay đi từ thẻ vừa bấm;
+  // khi Quay lại thì bay về thẻ đang nằm trong màn hình, không bay về một thẻ khuất ở chỗ khác.
+  var clicked = null;
+  document.addEventListener("click", function (e) { clicked = e.target.closest ? e.target.closest(".card") : null; }, true);
   function cardImage(path) {
-    var link = EG.$('.card a.plate[href="' + path + '"]');
+    var sel = 'a.plate[href="' + path + '"]';
+    var link = clicked && EG.$(sel, clicked);
+    if (!link) {
+      var links = EG.$$(".card " + sel);
+      link = links.filter(function (a) {
+        var r = a.getBoundingClientRect();
+        return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+      })[0] || links[0];
+    }
     return link ? EG.$("img", link) : null;
   }
   // Trình duyệt có thể huỷ hiệu ứng giữa chừng (trang đã hiện trước khi kịp chụp, máy chậm, tab không được vẽ).
@@ -17,10 +29,12 @@ EG.feature("page-transition", function () {
       if (p) p.catch(noop);
     });
   }
-  function tag(img, transition) {
+  // Ảnh thẻ được chụp vuông góc (.vt-sq), khung bay bo góc thay (motion.css); xong thì trả lại góc bo. Ảnh lớn ở trang
+  // chi tiết vốn không tự bo góc (khung .g-main cắt góc), nên chụp ra đã vuông.
+  function tag(img, transition, cls) {
     if (!img) return;
-    var done = function () { img.classList.remove("vt-photo"); };
-    img.classList.add("vt-photo");
+    var done = function () { img.classList.remove(cls, "vt-sq"); };
+    img.classList.add(cls, "vt-sq");
     transition.finished.then(done, done);
   }
 
@@ -29,7 +43,7 @@ EG.feature("page-transition", function () {
     quiet(e.viewTransition);
     if (onProductPage || !e.activation || !e.activation.entry) return;
     var to = new URL(e.activation.entry.url);
-    if (isProduct(to.pathname)) tag(cardImage(to.pathname), e.viewTransition);
+    if (isProduct(to.pathname)) tag(cardImage(to.pathname), e.viewTransition, "vt-photo");
   });
   window.addEventListener("pagereveal", function (e) {
     if (!e.viewTransition) return;
@@ -37,6 +51,6 @@ EG.feature("page-transition", function () {
     var nav = window.navigation;
     if (onProductPage || !nav || !nav.activation || !nav.activation.from) return;
     var from = new URL(nav.activation.from.url);
-    if (isProduct(from.pathname)) tag(cardImage(from.pathname), e.viewTransition);
+    if (isProduct(from.pathname)) tag(cardImage(from.pathname), e.viewTransition, "vt-photo");
   });
 });

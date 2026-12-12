@@ -1,23 +1,25 @@
 {% extends "base.html" %}
-{% block title %}Showroom và liên hệ · Eurogold Việt Nam{% endblock %}
-{% block description %}Showroom Eurogold tại Hà Nội (Trần Quang Diệu, Đống Đa) và TP. Hồ Chí Minh (Gò Vấp). Hotline {{ cfg.HOTLINE }}, xem catalogue phụ kiện tủ bếp.{% endblock %}
+{% block title %}Liên hệ · Eurogold Việt Nam{% endblock %}
+{% block description %}{{ cfg.COMPANY }}: chi nhánh Hà Nội và TP. Hồ Chí Minh. Tổng đài {{ cfg.HOTLINE }}, email {{ cfg.EMAIL }}.{% endblock %}
 {% block main %}
 <div class="wrap">
-  <h1 class="page-title">Showroom và liên hệ</h1>
+  <h1 class="page-title">Liên hệ</h1>
   <div class="contact">
     <div class="contact-col">
-      {% for city, addr in cfg.SHOWROOMS %}
-      <div class="fieldset"><span class="muted kicker">Showroom {{ city }}</span>
-        <b class="addr">{{ addr }}</b>
-        <span class="muted">Có chỗ để ô tô</span>
-        <a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query={{ (addr ~ ', ' ~ city)|urlencode }}">Chỉ đường</a></div>
+      {% for b in cfg.BRANCHES %}
+      <div class="fieldset"><span class="muted kicker">Chi nhánh {{ b.city }}{% if b.kind %} · {{ b.kind }}{% endif %}</span>
+        <b class="addr">{{ b.address }}, {{ b.city }}</b>
+        <a href="{{ b.phone|tel }}">{{ b.phone }}</a>
+        <a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query={{ (b.address ~ ', ' ~ b.city)|urlencode }}">Chỉ đường</a></div>
       {% endfor %}
     </div>
     <div class="contact-col">
       <div class="fieldset">
-        <span class="muted kicker">Gọi mua hàng</span>
-        <a href="tel:+84{{ (cfg.HOTLINE|replace(' ', ''))[1:] }}" class="hotline">{{ cfg.HOTLINE }}</a>
-        <span>Cố định: {{ cfg.TEL }}</span><span>Email: {{ cfg.EMAIL }}</span>
+        <span class="muted kicker">Tổng đài</span>
+        <a href="{{ cfg.HOTLINE|tel }}" class="hotline">{{ cfg.HOTLINE }}</a>
+        <span>Email: <a href="mailto:{{ cfg.EMAIL }}">{{ cfg.EMAIL }}</a></span>
+        <span>Zalo: <a href="https://zalo.me/{{ cfg.ZALO|replace(' ', '') }}" target="_blank" rel="noopener">{{ cfg.ZALO }}</a></span>
+        <a class="link" href="{{ cfg.FACEBOOK }}" target="_blank" rel="noopener">Facebook Eurogold Vietnam</a>
       </div>
       {% if catalogues and not cfg.STATIC_SITE %}
       <div class="fieldset"><b class="box-title">Catalogue</b>

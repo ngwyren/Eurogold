@@ -7,7 +7,6 @@
 .rv{transition:opacity .7s var(--spring),transform 1s var(--spring),filter .7s var(--spring);transition-delay:calc(var(--i,0) * 70ms)}
 .rv-pre{opacity:0;transform:translateY(36px) scale(.97);filter:blur(6px)}
 .card.rv-pre,.cat-tile.rv-pre,.post-card.rv-pre{filter:none}          /* khối có ảnh: chỉ mờ và trồi, nhẹ máy */
-.rail .card.rv-pre{transform:translateX(64px)}                       /* hàng cuộn ngang: thẻ trượt vào từ phải */
 .rv-pre:has(.w){opacity:1;transform:none;filter:none}               /* tiêu đề đã tách chữ: để từng chữ tự hiện */
 /* Tiêu đề: chữ hiện lần lượt, từ mờ sang rõ */
 .w{display:inline-block;transition:opacity .6s var(--ease-out),filter .6s var(--ease-out),transform .6s var(--ease-out);
@@ -25,14 +24,25 @@
    Viên thuốc đầu trang đứng yên; nội dung cũ lui nhanh, nội dung mới trồi lên.
    Ảnh sản phẩm bay từ thẻ sang ảnh lớn ở trang chi tiết (và ngược lại khi Quay lại). */
 @view-transition{navigation:auto}
-.hdr{view-transition-name:hdr}
+.hdr-in{view-transition-name:hdr}   /* đặt trên viên thuốc, không trên .hdr: phần tử có tên này chặn kính bên trong nhìn xuyên ra trang */
 .g-main figure:first-child img:not(.g-bg),.vt-photo{view-transition-name:pimg}   /* .vt-photo: ảnh thẻ được bấm (page-transition.js) */
 ::view-transition-group(hdr),::view-transition-old(hdr),::view-transition-new(hdr){animation:none}
 ::view-transition-old(root){animation:vt-out .16s ease-in both}
 ::view-transition-new(root){animation:vt-in .38s var(--ease-out) .06s both}
 @keyframes vt-out{to{opacity:0;transform:translateY(-8px)}}
 @keyframes vt-in{from{opacity:0;transform:translateY(14px)}}
-::view-transition-group(pimg){animation-duration:.5s;animation-timing-function:var(--ease-out);z-index:2}
+/* Góc bo của ảnh bay: hai ảnh chụp (thẻ nhỏ, ảnh lớn) được chụp vuông góc (.vt-sq) và khung bay tự bo góc. Nếu chụp
+   kèm góc bo thì góc phóng to, thu nhỏ theo ảnh: ảnh thẻ phóng 2,5 lần thành góc 55px, ảnh lớn thu lại còn góc 9px,
+   hai ảnh mờ chồng lên nhau thành bốn góc lệch nhau. */
+.vt-sq{border-radius:0!important}
+/* Nửa giây đầu khi trang chi tiết mở (đúng lúc ảnh từ thẻ bay tới), khung ảnh lớn chưa có nền trắng và số trang
+   (1 / 5): không lộ một khung trống chờ ảnh tới. Không dùng :active-view-transition: Chrome huỷ luôn hiệu ứng. */
+.g-main{animation:gm-in .5s step-end}
+.g-main::after,.g-count{animation:gm-fade .7s var(--ease-out)}
+@keyframes gm-in{from{background-color:transparent}}
+@keyframes gm-fade{0%,70%{opacity:0}}
+::view-transition-group(pimg){animation-duration:.5s;animation-timing-function:var(--ease-out);z-index:2;
+  border-radius:var(--r);corner-shape:var(--smooth);overflow:clip}
 ::view-transition-old(pimg),::view-transition-new(pimg){height:100%;object-fit:cover;animation-duration:.5s}
 /* Tab danh mục (listing.html): chữ từng tab đứng yên tại chỗ, viên nền trượt sang tab mới chọn */
 .chip-pill{view-transition-name:chip-pill}
@@ -64,10 +74,15 @@
   @media (prefers-reduced-motion:no-preference){
     .hero-copy{animation:heroOut linear both;animation-timeline:scroll(root);animation-range:0 70vh}
     @keyframes heroOut{to{opacity:0;transform:translateY(-48px) scale(.94)}}
-    .stage-clip{transform-origin:50% 0;animation:stageIn linear both;animation-timeline:scroll(root);animation-range:0 60vh}
+    @media (min-width:721px){   /* điện thoại: hình bếp là ảnh vuốt ngang; phóng khung theo cuộn làm iPhone vẽ lại cả hình mỗi khung hình */
+      .stage-clip{transform-origin:50% 0;animation:stageIn linear both;animation-timeline:scroll(root);animation-range:0 60vh}
+    }
     @keyframes stageIn{from{transform:scale(.94)}to{transform:none}}
-    .visit-in{animation:boxIn linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
-    @keyframes boxIn{from{transform:scale(.9);opacity:.4}to{transform:none;opacity:1}}
+    /* Dải liên hệ: bắt đầu là khung bo góc đúng bằng bề rộng nội dung (.wrap), mở ra sát hai mép màn hình */
+    .visit-in{animation:boxIn linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
+    @keyframes boxIn{
+      from{clip-path:inset(0 max(var(--gutter),calc((100% - var(--wrap)) / 2 + var(--gutter))) round var(--r-lg));opacity:.5}
+      to{clip-path:inset(0 0 round 0);opacity:1}}
     .ftr-mark{view-timeline:--mark}
     .ftr-mark i{animation:letterUp linear both;animation-timeline:--mark;
       animation-range:entry calc(var(--k) * 6%) entry calc(55% + var(--k) * 6%)}

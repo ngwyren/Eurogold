@@ -29,26 +29,28 @@ class StaticSiteTest(StoreTest):
 
     def test_no_server_features(self):
         p = self.simple_product()
-        for path in ("/", "/danh-muc/phu-kien-tu-ao", f"/sp/{p['slug']}", "/lien-he", "/tim-kiem"):
+        for path in ("/", "/danh-muc/phu-kien-tu-bep", f"/sp/{p['slug']}", "/lien-he", "/tim-kiem"):
             html = self.get(path)
             self.assertIsNone(SERVER_ONLY.search(html), path)
             self.assertNotIn('name="csrf"', html, path)
             self.assertNotIn("data-add=", html, path)
             self.assertIn('<html lang="vi" data-static data-base="/x">', html, path)
             self.assertIn('<meta name="robots" content="noindex">', html, path)
-        self.assertNotIn('id="addBtn"', self.get(f"/sp/{p['slug']}"))
-        self.assertNotIn('id="sort"', self.get("/danh-muc/phu-kien-tu-ao"))
+        product = self.get(f"/sp/{p['slug']}")
+        self.assertNotIn('id="addBtn"', product)
+        self.assertIn('id="stickyCall"', product)                 # có giá nhưng không mua được: thanh gọi, Zalo
+        self.assertNotIn('id="sort"', self.get("/danh-muc/phu-kien-tu-bep"))
         self.assertIn('id="srGrid"', self.get("/tim-kiem"))
 
     def test_pager_links_to_separate_files(self):
-        html = self.get("/danh-muc/phu-kien-tu-ao?trang=2")
+        html = self.get("/danh-muc/phu-kien-tu-bep?trang=2")
         pager = re.search(r'<nav class="pager".*?</nav>', html, re.S).group(0)
-        self.assertIn('href="/danh-muc/phu-kien-tu-ao"', pager)            # trang 1: không có đuôi
-        self.assertIn('href="/danh-muc/phu-kien-tu-ao-trang-3"', pager)
+        self.assertIn('href="/danh-muc/phu-kien-tu-bep"', pager)            # trang 1: không có đuôi
+        self.assertIn('href="/danh-muc/phu-kien-tu-bep-trang-3"', pager)
         self.assertNotIn("?trang=", pager)
 
     def test_normal_site_unchanged(self):
-        html = self.client.get("/danh-muc/phu-kien-tu-ao").get_data(as_text=True)
+        html = self.client.get("/danh-muc/phu-kien-tu-bep").get_data(as_text=True)
         self.assertIn('name="csrf"', html)
         self.assertIn("?trang=2", html)
         self.assertNotIn("data-static", html)

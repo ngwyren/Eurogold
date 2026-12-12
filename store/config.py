@@ -1,10 +1,12 @@
 """Cấu hình ứng dụng: đọc từ biến môi trường, có giá trị mặc định để chạy thử ngay trên máy.
 
-Thông tin cửa hàng (hotline, showroom, tài khoản ngân hàng…) cũng nằm ở đây:
-sửa một chỗ, mọi trang dùng giá trị mới.
+Thông tin công ty (tổng đài, chi nhánh, email…) nằm ở store/shopinfo.py, được đưa vào đây để template dùng
+qua cfg; tài khoản nhận chuyển khoản đặt bằng biến môi trường.
 """
 import os
 import secrets
+
+from . import shopinfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INSTANCE = os.path.join(ROOT, "instance")
@@ -70,14 +72,16 @@ def load(env=os.environ):
         "FREE_SHIPPING_FROM": max(1, int(env.get("FREE_SHIPPING_FROM", 5_000_000))),
         "SHIPPING_FEE": int(fee) if fee not in (None, "") else None,  # None: nhân viên báo phí khi gọi xác nhận
 
-        # Thông tin cửa hàng
-        "HOTLINE": "0936 996 226",
-        "TEL": "02432 008 846",
-        "EMAIL": "phukieneurogold.eu@gmail.com",
-        "SHOWROOMS": [("Hà Nội", "Số 9, Ngõ 8, Trần Quang Diệu, Đống Đa"),
-                      ("TP. Hồ Chí Minh", "001 Lô B, Hẻm 193, Đường Số 20, Phường 5, Gò Vấp")],
-        # Mặc định lấy từ trang "Hướng dẫn thanh toán" của web cũ. Xác nhận lại với khách trước khi mở bán.
-        "BANK_NAME": env.get("BANK_NAME", "Techcombank"),
-        "BANK_ACCOUNT": env.get("BANK_ACCOUNT", "19033829007017"),
-        "BANK_HOLDER": env.get("BANK_HOLDER", "Hoàng Thị Thu Trang"),
+        # Thông tin công ty (store/shopinfo.py, theo eurogold.com.vn)
+        "COMPANY": shopinfo.COMPANY,
+        "HOTLINE": shopinfo.HOTLINE,
+        "EMAIL": shopinfo.EMAIL,
+        "BRANCHES": shopinfo.BRANCHES,
+        "ZALO": shopinfo.ZALO,
+        "FACEBOOK": shopinfo.FACEBOOK,
+        # Tài khoản nhận chuyển khoản: eurogold.com.vn không ghi, nên chưa có mặc định. Chưa đặt thì đơn chọn
+        # chuyển khoản báo "nhân viên gửi số tài khoản khi gọi xác nhận".
+        "BANK_NAME": env.get("BANK_NAME", ""),
+        "BANK_ACCOUNT": env.get("BANK_ACCOUNT", ""),
+        "BANK_HOLDER": env.get("BANK_HOLDER", ""),
     }

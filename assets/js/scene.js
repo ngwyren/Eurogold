@@ -5,6 +5,7 @@
    2. .open     JS bật tắt theo nhịp: cánh tủ mở và mờ đi, đồ bên trong nảy lên, giỏ kéo ra, giá bát hạ xuống;
                 tắt thì mọi thứ về chỗ theo thứ tự ngược lại.
    3. Kể chuyện: lần lượt từng món sáng xanh kèm nhãn (.lit, .on); rê chuột hay Tab vào điểm chạm thì dừng ở món đó.
+   4. Điện thoại: ảnh toàn cảnh vuốt ngang; kể chuyện đi từ trái sang phải và tự lướt tới món đang sáng.
    Ra khỏi màn hình thì dừng hết (.idle). Cảnh đứng yên với con trỏ (chủ shop không muốn khung lung lay theo chuột).
    Người dùng bật "giảm chuyển động": hiện sẵn tủ mở, không chạy gì.
    Món nào shop có bán mà đã vẽ thì phải có điểm chạm (mảng spots).
@@ -153,28 +154,29 @@
   var leds = L(214,211,486,211,'ledl') + L(774,211,1156,211,'ledl');
 
   /* ── Điểm chạm: [x, y, nhãn, danh mục, khung vùng của món (x, y, rộng, cao)] ──
+     Danh mục theo menu của eurogold.com.vn. Lò nướng và dải đèn dưới tủ trên chỉ là hình vẽ: web không bán hai món này.
      Khung vùng tính theo vị trí khi tủ đóng (giá nâng hạ đo ở chỗ chưa hạ). Hai tủ trên cao 178 chứ không 180:
-     dải đèn ngay dưới (y=211) thuộc điểm Đèn led tủ, không sáng theo giá bát hay giá gia vị. */
+     dải đèn ngay dưới (y=211) không sáng theo giá bát hay giá gia vị. */
   var spots = [
-    [145,150,'Tủ đồ khô','tu-do-kho-tu-do-kho-eurogold',[80,30,130,480]],
-    [350,150,'Giá bát nâng hạ','gia-bat-dia-nang-ha',[210,30,280,178]],
-    [910,96,'Giá gia vị nâng hạ','gia-nang-ha-gia-vi',[770,30,280,178]],
-    [1105,240,'Đèn led tủ','den-led-tu',[206,206,958,10]],
-    [330,432,'Giá để xoong nồi','gia-de-xoong-noi',[210,340,240,170]],
-    [490,432,'Giá gia vị, chai lọ','gia-gia-vi-chai-lo',[450,340,80,170]],
-    [770,432,'Giá dao thớt','gia-dao-thot',[730,340,80,170]],
+    [145,150,'Tủ đồ khô','ke-tu-kho',[80,30,130,480]],
+    [350,150,'Giá bát nâng hạ','gia-de-bat-dia',[210,30,280,178]],
+    [910,96,'Giá gia vị nâng hạ','gia-dao-thot-gia-vi',[770,30,280,178]],
+    [330,432,'Giá để xoong nồi','gia-xoong-noi-bat-dia',[210,340,240,170]],
+    [490,432,'Giá gia vị, chai lọ','gia-dao-thot-gia-vi',[450,340,80,170]],
+    [770,432,'Giá dao thớt','gia-dao-thot-gia-vi',[730,340,80,170]],
     [1105,452,'Thùng rác','thung-rac',[1050,340,110,170]],
-    [630,96,'Máy hút mùi','hut-mui',[522,30,216,144]],
-    [686,318,'Bếp từ','bep-tu',[556,270,148,62]],
-    [630,440,'Lò nướng','lo-nuong',[530,340,200,170]],
-    [947,312,'Chậu và vòi rửa','chau-voi',[908,274,66,58]],
+    [630,96,'Máy hút mùi','may-hut-mui-bep',[522,30,216,144]],
+    [686,318,'Bếp từ','bep-dien-tu',[556,270,148,62]],
+    [947,312,'Chậu và vòi rửa','chau-voi-bep',[908,274,66,58]],
     [870,440,'Máy rửa bát','may-rua-bat',[810,340,120,170]],
-    [990,432,'Giá chai lọ tẩy rửa','gia-dao-thot-chai-lo-gia-vi-gia-dung-chai-lo-tay-rua',[930,340,120,170]]
+    [990,432,'Giá chai lọ tẩy rửa','gia-dung-chai-lo-tay-rua',[930,340,120,170]]
   ];
   var base = document.documentElement.getAttribute('data-base') || '';   // bản xem thử tĩnh nằm trong thư mục con
   var hs = '<g class="spots">';
   spots.forEach(function(p,n){
+    var z = p[4];
     hs += '<a class="hs" href="'+base+'/danh-muc/'+p[3]+'" data-i="'+n+'">'
+      + '<rect class="hs-zone" x="'+z[0]+'" y="'+z[1]+'" width="'+z[2]+'" height="'+z[3]+'"/>'   // chỉ bấm được trên màn cảm ứng
       + '<circle class="hs-hit" cx="'+p[0]+'" cy="'+p[1]+'" r="30"/>'
       + '<circle class="hs-ring" cx="'+p[0]+'" cy="'+p[1]+'" r="13"/>'
       + '<circle class="hs-dot" cx="'+p[0]+'" cy="'+p[1]+'" r="6"/>'
@@ -185,18 +187,21 @@
 
   svg.innerHTML = defs + bg + leds + '<g class="art" aria-hidden="true">' + s + '</g>' + doors + '<g class="fxl" aria-hidden="true">' + fx + '</g>' + hs;
 
-  // Ô nhãn rộng theo chữ. Đo lại khi font tải xong và khi cỡ chữ nhãn đổi ở 720px (xoay máy, đổi cỡ cửa sổ)
+  // Ô nhãn rộng theo chữ; --k = bề rộng viewBox chia bề rộng đang hiện, để bù độ dày nét lúc vẽ (scene.css).
+  // Đo lại khi font tải xong và mỗi khi hình đổi cỡ: Safari có khi chạy tệp này trước khi CSS nạp xong (hình lúc đó
+  // chưa đúng cỡ, nhãn chưa đúng cỡ chữ), rồi xoay máy, đổi cỡ cửa sổ, qua lại mốc 720px.
   var measure = function(){
     [].forEach.call(svg.querySelectorAll('.hs'), function(a){
-      var t = a.querySelector('text'), r = a.querySelector('rect');
+      var t = a.querySelector('text'), r = a.querySelector('.hs-tag rect');
       var w = t.getComputedTextLength() + 24, cx = +t.getAttribute('x');
       r.setAttribute('x', cx - w/2); r.setAttribute('width', w);
     });
   };
-  measure();
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  var fit = function(){ measure(); svg.style.setProperty('--k', (W / (svg.clientWidth || W)).toFixed(3)); };
+  fit();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  if('ResizeObserver' in window) new ResizeObserver(fit).observe(svg); else addEventListener('resize', fit);
   var narrow = matchMedia('(max-width: 720px)');
-  if(narrow.addEventListener) narrow.addEventListener('change', measure); else narrow.addListener(measure);
   var box = function(el){ try { return el.getBBox(); } catch(e){ return null; } };
   // Đồ vật nảy, giỏ kéo ra, nắp thùng rác bật lần lượt từ trái sang phải (--s)
   [].forEach.call(svg.querySelectorAll('.art .i, .art .bkt, .art .tlid'), function(el){
@@ -240,15 +245,42 @@
     lit.forEach(function(el){ el.classList.add('lit'); });
   };
   var running = function(){ return started && !still() && !reduce; };
+
+  /* ── 4. Điện thoại (≤720px): hình là ảnh toàn cảnh vuốt ngang (.stage-clip cuộn ngang, xem scene.css).
+     Kể chuyện đi lần lượt từ trái sang phải và tự lướt tới món đang sáng. Khách vừa chạm hay vuốt hình thì
+     để yên PAN_REST_MS rồi mới lướt tiếp. ── */
+  var clip = svg.parentNode, touchedAt = 0, PAN_REST_MS = 6000;
+  ['touchstart', 'pointerdown', 'wheel'].forEach(function(t){
+    clip.addEventListener(t, function(){ touchedAt = Date.now(); }, { passive: true });
+  });
+  var order = spots.map(function(p, n){ return n; });
+  var byX = order.slice().sort(function(a, b){ return spots[a][0] - spots[b][0] || spots[a][1] - spots[b][1]; });
+  var seq = function(){ return narrow.matches ? byX : order; };
+  var pan = function(n){
+    var room = clip.scrollWidth - clip.clientWidth;
+    if(!narrow.matches || room <= 0 || Date.now() - touchedAt < PAN_REST_MS) return;
+    var k = (svg.clientWidth || W) / W;
+    var left = Math.max(0, Math.min(room, spots[n][0] * k - clip.clientWidth / 2));
+    if(Math.abs(left - clip.scrollLeft) > 2) clip.scrollTo({ left: left, behavior: 'smooth' });
+  };
+  var next = function(){
+    var q = seq(), n = q[(q.indexOf(cur) + 1) % q.length];
+    select(n); pan(n);
+  };
+
   var story = function(){
     clearInterval(storyT); storyT = null;
-    if(running()) storyT = setInterval(function(){ if(!hold) select((cur + 1) % list.length); }, STORY_MS);
+    if(running()) storyT = setInterval(function(){ if(!hold) next(); }, STORY_MS);
   };
   [].forEach.call(list, function(a, n){
     var on = function(){ hold = true; select(n); story(); };
     var off = function(){ hold = false; if(running()) story(); else select(-1); };   // đang kể thì để món này thêm một nhịp
-    a.addEventListener('mouseenter', on); a.addEventListener('focus', on);
-    a.addEventListener('mouseleave', off); a.addEventListener('blur', off);
+    // Chỉ chuột mới "rê vào". Chạm trên điện thoại thì mở danh mục luôn: nếu lúc chạm mà nhãn hiện ra, iPhone coi
+    // lần chạm đầu là rê chuột và không mở link.
+    var mouse = function(fn){ return function(e){ if(e.pointerType === 'mouse') fn(); }; };
+    if(window.PointerEvent){ a.addEventListener('pointerenter', mouse(on)); a.addEventListener('pointerleave', mouse(off)); }
+    else { a.addEventListener('mouseenter', on); a.addEventListener('mouseleave', off); }
+    a.addEventListener('focus', on); a.addEventListener('blur', off);
   });
 
   // Ra khỏi màn hình: dừng mọi chuyển động (đỡ vẽ lại liên tục khi đang xem phần dưới trang)
@@ -283,6 +315,6 @@
     svg.classList.remove('drawing');
     started = true;
     schedule(FIRST_OPEN_MS);
-    setTimeout(function(){ if(!hold && cur < 0) select(0); story(); }, FIRST_OPEN_MS + 1200);
+    setTimeout(function(){ if(!hold && cur < 0) next(); story(); }, FIRST_OPEN_MS + 1200);
   }, (last + DRAW_S) * 1000 + 50);
 })();

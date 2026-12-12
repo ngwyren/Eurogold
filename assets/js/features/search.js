@@ -1,5 +1,9 @@
 /* ═════ Gợi ý tìm kiếm ═════
    Gõ từ 2 ký tự: sau 160ms hỏi /api/goi-y, hiện tối đa vài sản phẩm và link "Xem tất cả".
+   Danh mục có tên khớp chữ gõ (tối đa 3) đứng đầu hộp gợi ý và đầu trang kết quả: gõ "giá góc" thì có ngay danh mục
+   Giá góc, dù tên từng sản phẩm trong đó là "Mâm xoay…". Danh sách danh mục đọc từ ngăn kéo menu (#drawer) có sẵn
+   trong mọi trang, nên không cần hỏi máy chủ. Gõ có dấu thì so có dấu ("tủ bếp" không khớp "Bếp điện từ"),
+   gõ không dấu thì so bỏ dấu; mỗi từ gõ phải là đầu một từ trong tên danh mục.
    Yêu cầu cũ bị huỷ khi gõ tiếp hoặc xoá ô, nên gợi ý không bao giờ thuộc về chữ đã xoá.
    Hộp hiện ra và thu lại có hiệu ứng (EG.show). Bàn phím: ↑ ↓ chọn, Enter mở, Esc đóng. Theo mẫu combobox của WAI-ARIA (aria-expanded, aria-activedescendant).
    Bản xem thử tĩnh (EG.isStatic): không có /api/goi-y, nên đọc search.json (tools/export_static.py) một lần
@@ -19,6 +23,30 @@
     return String(text || "").replace(/[đĐ]/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .toLowerCase().replace(/\s+/g, " ").trim();
   }
+  var cats;
+  function categories() {
+    if (cats) return cats;
+    cats = [];
+    var seen = {};
+    EG.$$('#drawer a[href*="/danh-muc/"]').forEach(function (a) {
+      var href = a.getAttribute("href"), text = a.textContent.trim(), group = a.closest("details");
+      if (seen[href]) return;
+      seen[href] = true;
+      if (group && /^Tất cả /.test(text)) text = EG.$("summary", group).textContent.trim();   // link "Tất cả …" của nhóm
+      cats.push({ name: text, url: href, folded: fold(text), lower: text.toLowerCase().normalize("NFC") });
+    });
+    return cats;
+  }
+  EG.findCategories = function (q) {
+    var lower = String(q || "").toLowerCase().normalize("NFC").replace(/\s+/g, " ").trim();
+    var marked = lower !== fold(lower);                    // khách gõ có dấu
+    var words = (marked ? lower : fold(lower)).split(" ").filter(Boolean);
+    if (!words.length) return [];
+    return categories().filter(function (c) {
+      var names = (marked ? c.lower : c.folded).split(/[\s,]+/);
+      return words.every(function (w) { return names.some(function (n) { return n.indexOf(w) === 0; }); });
+    }).slice(0, 3);
+  };
   /* Mọi từ của q đều phải có trong chữ tìm của sản phẩm, như list_products(q=...). Giữ thứ tự "nổi bật" của file. */
   EG.findProducts = function (q) {
     var words = fold(q).split(" ").filter(Boolean);
@@ -62,13 +90,21 @@ EG.feature("search", function () {
   }
   var status = EG.$("#sgStatus");
   function say(text) { if (status && status.textContent !== text) status.textContent = text; }
+  var GRID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' +
+             '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/>' +
+             '<rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>';
   function render(d, q) {
-    if (!d.items || !d.items.length) {
+    var found = EG.findCategories(q), items = d.items || [];
+    if (!items.length && !found.length) {
       say("Không có sản phẩm phù hợp.");
       return show('<p class="muted none">Không có sản phẩm phù hợp.</p>');
     }
-    say(d.total + " sản phẩm phù hợp. Dùng phím mũi tên để chọn.");
-    var html = d.items.map(function (it, k) {
+    say((found.length ? found.length + " danh mục, " : "") + d.total + " sản phẩm phù hợp. Dùng phím mũi tên để chọn.");
+    var html = found.map(function (c, k) {
+      return '<a id="sg-c' + k + '" role="option" aria-selected="false" class="cat" href="' + EG.esc(c.url) + '">' +
+        '<span class="ic">' + GRID + '</span><span class="nm">' + EG.esc(c.name) + '</span><span class="pr">Danh mục</span></a>';
+    }).join("");
+    html += items.map(function (it, k) {
       return '<a id="sg-' + k + '" role="option" aria-selected="false" href="' + EG.esc(it.url) + '">' +
         '<img src="' + EG.esc(it.image) + '" alt=""><span class="nm">' + EG.esc(it.name) + "</span>" +
         '<span class="pr">' + EG.esc(it.price) + "</span></a>";
@@ -128,6 +164,21 @@ EG.feature("search", function () {
   });
 });
 
+/* Trang kết quả tìm kiếm (cả bản Flask lẫn bản tĩnh): danh mục khớp chữ tìm hiện thành hàng chip dưới tiêu đề. */
+EG.searchCategories = function (q) {
+  var head = EG.$(".list-head");
+  if (!q || !head || !EG.findCategories || EG.$(".sr-cats")) return;
+  var found = EG.findCategories(q);
+  if (!found.length) return;
+  head.insertAdjacentHTML("afterend", '<nav class="sr-cats" aria-label="Danh mục phù hợp">' + found.map(function (c) {
+    return '<a class="chip" href="' + EG.esc(c.url) + '">' + EG.esc(c.name) + "</a>";
+  }).join("") + "</nav>");
+};
+EG.feature("search-categories", function () {
+  if (location.pathname !== EG.base + "/tim-kiem" || EG.isStatic) return;   // bản tĩnh: search-page gọi sau khi đọc q
+  EG.searchCategories((new URLSearchParams(location.search).get("q") || "").trim().slice(0, 80));
+});
+
 /* Trang /tim-kiem của bản xem thử tĩnh: đọc ?q=, vẽ thẻ sản phẩm giống macro card (templates/macros.html),
    mỗi lần 40 thẻ (đủ hàng 5, 4, 2 cột), nút "Xem thêm" vẽ tiếp. */
 EG.feature("search-page", function () {
@@ -142,6 +193,7 @@ EG.feature("search-page", function () {
     title.textContent = "Kết quả cho “" + q + "”";
     document.title = title.textContent + " · Eurogold Việt Nam";
   }
+  EG.searchCategories(q);
   function card(it) {
     var plate = '<a class="plate" href="' + esc(it.u) + '" tabindex="-1" aria-hidden="true">' +
       (it.d ? '<span class="off">−' + it.d + "%</span>" : "") +

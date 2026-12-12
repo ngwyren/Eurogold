@@ -101,6 +101,13 @@
     });
   }
 
+  /* Phần tử đã ẩn khỏi trình đọc màn hình (aria-hidden) nhưng vẫn bấm được bằng chuột: ảnh trong thẻ sản phẩm (trùng
+     link tên), nút ‹ › của hàng cuộn. Bấm chuột không đưa tiêu điểm vào chúng, vì phần tử có tiêu điểm mà bị ẩn khỏi
+     trình đọc màn hình thì trình duyệt chặn aria-hidden và báo lỗi. Link vẫn mở, nút vẫn chạy như thường. */
+  document.addEventListener("mousedown", function (e) {
+    if (e.button === 0 && e.target.closest && e.target.closest('[aria-hidden="true"][tabindex="-1"]')) e.preventDefault();
+  });
+
   function feature(name, fn) {
     try { fn(); } catch (err) {
       if (window.console) console.error("[Eurogold] Tính năng \"" + name + "\" bị lỗi:", err);
