@@ -1,8 +1,8 @@
 """Xuất bản xem thử tĩnh của web cho GitHub Pages: mọi trang thành file HTML, kèm CSS, JS, font, ảnh đã nén.
 
 Chạy:
-    .venv/bin/python tools/export_static.py ../Eurogold-xem-thu \\
-        --base /Eurogold-xem-thu --site https://ngwyren.github.io/Eurogold-xem-thu
+    .venv/bin/python tools/export_static.py ../Eurogold-pages \\
+        --base /Eurogold --site https://ngwyren.github.io/Eurogold
 
 Bản tĩnh không có máy chủ (cấu hình STATIC_SITE trong store/config.py), nên:
   - không có giỏ hàng, đặt hàng, tra cứu đơn, quản trị: khách gọi hotline để đặt;
@@ -131,7 +131,7 @@ def write(path, text):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("out", help="thư mục ra (kho GitHub Pages)")
-    ap.add_argument("--base", required=True, help='thư mục con trên GitHub Pages, ví dụ "/Eurogold-xem-thu"')
+    ap.add_argument("--base", required=True, help='thư mục con trên GitHub Pages, ví dụ "/Eurogold"')
     ap.add_argument("--site", required=True, help="địa chỉ đầy đủ của trang, cho canonical và dữ liệu cấu trúc")
     a = ap.parse_args()
     base, out = "/" + a.base.strip("/"), os.path.abspath(a.out)

@@ -62,7 +62,7 @@ def load(env=os.environ):
         "SITE_URL": site_url,  # nên đặt khi chạy thật, xem README
         "TRUST_PROXY": env.get("TRUST_PROXY") == "1",
         # Bản xem thử tĩnh (tools/export_static.py): ẩn giỏ hàng, tra cứu đơn; tìm kiếm chạy trên trình duyệt.
-        # STATIC_BASE: thư mục con của trang trên GitHub Pages, ví dụ "/Eurogold-xem-thu".
+        # STATIC_BASE: thư mục con của trang trên GitHub Pages, ví dụ "/Eurogold".
         "STATIC_SITE": env.get("STATIC_SITE") == "1",
         "STATIC_BASE": env.get("STATIC_BASE", "").rstrip("/"),
 
