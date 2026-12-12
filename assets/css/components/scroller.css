@@ -1,0 +1,38 @@
+/* ═════ Hàng cuộn ngang ═════
+   .scroller: hàng chip (danh mục con, cùng dòng sản phẩm). Mép mờ theo vị trí cuộn, nút ‹ › chỉ hiện cho chuột
+              (skill scrollable-tabs). JS: assets/js/features/scrollers.js.
+   .rail:     băng chuyền thẻ sản phẩm ở trang chủ, kèm nút mũi tên .arrows. */
+@property --fade-start{syntax:"<length>";inherits:false;initial-value:0px}
+@property --fade-end{syntax:"<length>";inherits:false;initial-value:0px}
+.scroller{position:relative;min-width:0}
+.scroller-list{--fade:44px;--fade-start:0px;--fade-end:var(--fade);overflow-x:auto;scroll-padding-inline:var(--fade);
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent);
+  mask-image:linear-gradient(to right,transparent,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent)}
+@supports (animation-timeline: scroll()){
+  .scroller-list{--fade-end:0px;animation:scroller-fade linear both;animation-timeline:scroll(self inline)}
+  @keyframes scroller-fade{0%{--fade-start:0px;--fade-end:var(--fade)}10%{--fade-start:var(--fade)}90%{--fade-end:var(--fade)}100%{--fade-start:var(--fade);--fade-end:0px}}
+}
+.scroller-btn{display:none;line-height:1;padding-bottom:2px;transition:var(--tap)}    /* ‹ › nằm thấp trong dòng chữ: nhích lên 2px */
+@media (hover:hover) and (pointer:fine){
+  .scroller-btn{display:grid;place-items:center;position:absolute;top:50%;z-index:2;width:40px;height:40px;margin-top:-20px;border-radius:50%;
+    background:var(--surface);box-shadow:0 2px 10px rgba(0,0,0,.12);font-size:18px;opacity:0;pointer-events:none}
+  .scroller-btn[data-dir="-1"]{left:2px}
+  .scroller-btn[data-dir="1"]{right:2px}
+  .scroller:hover .scroller-btn{opacity:1;pointer-events:auto}
+  .scroller-btn:disabled{cursor:default}
+  .scroller .scroller-btn:disabled:not(:hover){opacity:0;pointer-events:none}
+  .scroller .scroller-btn:disabled:hover{opacity:.4}
+}
+.scroller-btn:active:not(:disabled){transform:scale(.96)}
+.scroller-list :focus-visible{outline-offset:-2px}                  /* vòng tiêu điểm không bị mép cuộn cắt */
+
+/* ── Băng chuyền sản phẩm: chừa chỗ trên/dưới để thẻ nổi lên và bóng đổ không bị cắt mép ── */
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:min(66vw,250px);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;
+  padding-block:16px 28px;margin-block:-12px -20px;
+  padding-left:max(20px,calc((100vw - var(--wrap))/2 + 20px));padding-right:20px;scroll-padding-left:max(20px,calc((100vw - var(--wrap))/2 + 20px))}
+.rail .card{scroll-snap-align:start}
+.arrows{display:flex;gap:10px}
+.arrows button{width:42px;height:42px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:20px;line-height:1;padding-bottom:2px;transition:var(--tap)}
+@media (hover:hover){.arrows button:hover{transform:scale(1.08)}}   /* cảm ứng: không kẹt ở trạng thái phóng */
+.arrows button[disabled]{opacity:.35;transform:none;cursor:default}
+.arrows button:active{transform:scale(.96)}

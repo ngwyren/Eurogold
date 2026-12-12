@@ -1,0 +1,42 @@
+/* ═════ Đơn hàng: trang đặt thành công, tra cứu, trạng thái, thông tin chuyển khoản ═════
+   Template: templates/orders/order.html, lookup.html. Nhãn trạng thái cũng dùng trong trang quản trị. */
+.order-page .bank,.order-page .summary{margin-top:28px}
+.order-page .summary{position:static}
+.order-page .mini{max-height:none}
+.back-row{text-align:center;margin-top:28px}
+
+.done-head{display:grid;justify-items:center;text-align:center;gap:14px;padding-block:40px 30px}
+.done-head h1{font-size:clamp(1.8rem,4vw,2.6rem)}
+.done-head .mark{--size:clamp(64px,13vw,128px)}                  /* "Cảm ơn" lớn: components/mark.css */
+/* Dấu tích tự vẽ: vòng tròn trước, nét tích sau */
+.tick{width:72px;height:72px}
+.tick circle{fill:none;stroke:var(--ok);stroke-width:2;stroke-dasharray:200;stroke-dashoffset:200;animation:tickDraw 1s var(--ease-out) forwards}
+.tick path{fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:tickDraw .6s var(--ease-out) .6s forwards}
+@keyframes tickDraw{to{stroke-dashoffset:0}}
+.code{font:600 1.1rem var(--display);letter-spacing:.06em;padding:6px 14px;border-radius:10px;background:var(--surface)}
+
+/* ── Thanh tiến trình: Mới → Xác nhận → Đang giao → Hoàn thành ── */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 4px;counter-reset:s}
+.steps div{display:grid;gap:8px;font-size:13px;color:var(--muted)}
+.steps div::before{content:"";height:4px;border-radius:9px;background:var(--line)}
+.steps .on{color:var(--fg);font-weight:500}
+.steps .on::before{background:var(--ok)}
+
+/* ── Nhãn trạng thái: tên lớp trùng mã trạng thái trong store/orders.py (ORDER_STATUS) ── */
+.summary-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sum-row.ship-to{display:grid;gap:4px;justify-content:start}
+.ship-to b{font-weight:600}
+
+.status{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--bg)}
+.status.moi{background:var(--accent-soft);color:var(--accent-press)}
+.status.xac-nhan{background:var(--warn-soft);color:var(--warn)}
+.status.dang-giao{background:var(--ship-soft);color:var(--ship)}
+.status.hoan-thanh{background:var(--ok-soft);color:var(--ok)}
+.status.huy{background:var(--neutral-soft);color:var(--neutral)}
+
+/* ── Thông tin chuyển khoản, mỗi dòng có nút Sao chép ── */
+.bank{display:grid;gap:10px;background:var(--surface);border-radius:var(--r);corner-shape:var(--smooth);padding:22px}
+.bank h2{font-size:1.25rem}
+.bank dl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 16px;margin:0;align-items:center}
+.bank dt{color:var(--muted);font-size:14px}
+.bank dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}

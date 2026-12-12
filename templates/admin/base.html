@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>{% block title %}Quản trị{% endblock %} · Eurogold</title>
+<link rel="stylesheet" href="{{ asset('css/site.css') }}">
+<link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+</head>
+<body>
+{% if is_admin() %}
+<header class="adm-top"><div class="wrap">
+  <a class="brand" href="{{ url_for('admin.orders') }}">EUROGOLD · Quản trị</a>
+  <a href="{{ url_for('admin.orders') }}" class="{% if request.endpoint.startswith('admin.order') %}on{% endif %}">Đơn hàng</a>
+  <a href="{{ url_for('admin.products') }}" class="{% if request.endpoint.startswith('admin.product') %}on{% endif %}">Sản phẩm</a>
+  <a href="{{ url_for('shop.home') }}" target="_blank" rel="noopener">Xem cửa hàng</a>
+  <form method="post" action="{{ url_for('admin.logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button type="submit">Đăng xuất</button></form>
+</div></header>
+{% endif %}
+<main class="wrap adm-main">
+  {% with msgs = get_flashed_messages() %}{% for m in msgs %}<p class="flash" role="status">{{ m }}</p>{% endfor %}{% endwith %}
+  {% block main %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{% macro card(p, i=0, eager=False) -%}
+<article class="card rv">
+  <a class="plate" href="{{ url_for('shop.product', slug=p.slug) }}" tabindex="-1" aria-hidden="true">
+    {% if p.discount %}<span class="off">−{{ p.discount }}%</span>{% endif %}
+    {% if p.image %}<img src="{{ thumb(p.image) }}" alt="" {% if eager %}{% if i == 0 %}fetchpriority="high"{% endif %}{% else %}loading="lazy" {% endif %}decoding="async" width="520" height="520"{% if fill(p.image) %} style="{{ fill(p.image) }}"{% endif %}>{% endif %}
+  </a>
+  {% if p.price and p.in_stock and p.type == 'simple' %}
+  <button class="quick" type="button" data-add="{{ p.id }}" aria-label="Thêm {{ p.name }} vào giỏ">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>
+  </button>
+  {% endif %}
+  <div class="meta">
+    <a class="nm" href="{{ url_for('shop.product', slug=p.slug) }}">{{ p.name }}</a>
+    {# Ẩn mã khi tên đã có mã ở phần đầu (luôn nhìn thấy); tên dài bị cắt 2 dòng thì vẫn hiện mã #}
+    {% set at = p.name.lower().find(p.code.lower()) if p.code else -1 %}
+    {% set code = p.code if p.code and (at < 0 or at + p.code|length > 40) else '' %}
+    <span class="card-code">{{ code }}{% if code and p.fam_n > 1 %} · {% endif %}{% if p.fam_n > 1 %}<span class="fam-n">{{ p.fam_n }} mẫu</span>{% endif %}</span>
+  </div>
+  <div class="pr">
+    {% if p.price %}
+      {% if p.type == 'variable' %}<span class="from">Từ</span>{% endif %}
+      <b>{{ p.price|vnd }}</b>{% if p.discount %}<s>{{ p.regular_price|vnd }}</s>{% endif %}
+    {% else %}<b>Liên hệ</b>{% endif %}
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro pager(page, pages) -%}
+{% if pages > 1 %}
+<nav class="pager" aria-label="Phân trang">
+  {% set lo = [1, page - 2]|max %}{% set hi = [pages, page + 2]|min %}
+  {% if page > 1 %}<a href="?{{ qs(trang=page - 1) }}" aria-label="Trang trước">‹</a>{% endif %}
+  {% if lo > 1 %}<a href="?{{ qs(trang=1) }}">1</a>{% if lo > 2 %}<span>…</span>{% endif %}{% endif %}
+  {% for n in range(lo, hi + 1) %}{% if n == page %}<span class="cur" aria-current="page">{{ n }}</span>{% else %}<a href="?{{ qs(trang=n) }}">{{ n }}</a>{% endif %}{% endfor %}
+  {% if hi < pages %}{% if hi < pages - 1 %}<span>…</span>{% endif %}<a href="?{{ qs(trang=pages) }}">{{ pages }}</a>{% endif %}
+  {% if page < pages %}<a href="?{{ qs(trang=page + 1) }}" aria-label="Trang sau">›</a>{% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}
+
+{% macro status(s) -%}<span class="status {{ s }}">{{ ORDER_STATUS.get(s, s) }}</span>{%- endmacro %}
+
+{# Chữ lớn tô chuyển xanh (components/mark.css): mỗi chữ cái là một <i> để trồi lên lần lượt.
+   Trình đọc màn hình đọc cả cụm qua .sr. cls="in": trồi lên ngay khi tải trang (dùng cho phần đầu trang). #}
+{% macro mark(text, cls='') -%}
+<span class="mark{% if cls %} {{ cls }}{% endif %}"><span class="sr">{{ text }}</span><span aria-hidden="true">{% for ch in text %}{% if ch == ' ' %} {% else %}<i style="--k:{{ loop.index0 }}">{{ ch }}</i>{% endif %}{% endfor %}</span></span>
+{%- endmacro %}

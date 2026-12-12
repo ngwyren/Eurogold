@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ pg.title }} · Eurogold Việt Nam{% endblock %}
+{% block description %}{{ pg.title }} của Eurogold Việt Nam: {{ pg.html|striptags|truncate(120) }}{% endblock %}
+{% block main %}
+<div class="wrap">
+  <h1 class="page-title">{{ pg.title }}</h1>
+  <div class="doc">
+    <nav class="scroller-list" aria-label="Trang thông tin">{% for s, p in all_pages.items() %}<a href="{{ url_for('content.page', slug=s) }}" class="{% if s == slug %}on{% endif %}" {% if s == slug %}aria-current="page"{% endif %}>{{ p.title }}</a>{% endfor %}</nav>
+    <article class="prose">{{ pg.html|rich }}</article>
+  </div>
+</div>
+{% endblock %}

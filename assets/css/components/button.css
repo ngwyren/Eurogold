@@ -1,0 +1,55 @@
+/* ═════ Nút, link, nhãn ═════
+   Nút chính là viên thuốc (skill pill-buttons): đầu tròn lấy mất ≈0.21 × nửa chiều cao (48px → ≈5px),
+   nên chữ được bù 5px mỗi bên (padding 31px thay vì 26px) để khoảng trống nhìn đều. */
+
+/* ── Nút chính và các biến thể ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 31px;border-radius:999px;
+  background:var(--accent);color:var(--on-accent);font-weight:600;font-size:15.5px;white-space:nowrap;transition:var(--tap)}
+.btn:hover{background:var(--accent-press)}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--line-2)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--fg)}
+.btn.block{width:100%}
+/* Nút có mũi tên tròn ở cuối (mẫu Framer): vòng tròn cách mép trên, dưới, phải đều 6px, đồng tâm với đầu nút */
+.btn.go{padding-right:6px;gap:20px}
+.btn .ic{position:relative;flex:none;width:36px;height:36px;border-radius:50%;background:var(--surface);color:var(--accent);overflow:hidden}
+.btn .ic svg{position:absolute;inset:0;margin:auto;width:15px;height:15px;transition:transform .45s var(--ease-out)}
+.btn .ic svg + svg{transform:translateX(-170%)}
+@media (hover:hover){
+  .btn.go:hover .ic svg:first-child{transform:translateX(170%)}
+  .btn.go:hover .ic svg + svg{transform:none}
+}
+
+/* ── Link chữ xanh có mũi tên › ── */
+.link{color:var(--accent);font-weight:500;display:inline-flex;align-items:center;gap:4px}
+.link::after{content:"›";font-size:1.25em;line-height:1;transition:transform .3s var(--ease-out)}
+.link:hover::after{transform:translateX(3px)}
+/* Link tới trang Khuyến mãi luôn mang màu thương hiệu (menu sản phẩm, ngăn kéo) */
+.sale-link{color:var(--accent)}
+
+/* ── Nhãn nhỏ kiểu Framer: chữ hoa thưa, chấm màu thương hiệu ── */
+.tag{display:inline-flex;align-items:center;gap:8px;font:600 12px/1.3 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tag i{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+
+/* ── Nút tròn chỉ có biểu tượng ── */
+.icon-btn{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;transition:var(--tap)}
+.icon-btn:hover{background:var(--hover)}
+.icon-btn:active{transform:scale(.96)}
+.icon-btn svg{width:21px;height:21px}
+
+/* ── Chip: lựa chọn dạng viên thuốc (danh mục con, lọc) ── */
+.chip{position:relative;flex:none;height:38px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;background:var(--surface);font-size:14px;font-weight:500;
+  box-shadow:var(--ring);white-space:nowrap;transition:var(--tap)}
+.chip::after{content:"";position:absolute;inset:-2px 0}                /* vùng chạm cao 42px, không đổi kích thước nhìn thấy */
+.chip:hover{box-shadow:var(--ring-strong)}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--fg);color:var(--on-dark);box-shadow:none}
+.chip small{color:var(--muted);margin-left:6px;font-weight:400;font-variant-numeric:tabular-nums}
+.chip.on small{color:var(--on-dark-muted)}
+
+/* ── Nút "Sao chép" nhỏ ── */
+.copy{position:relative;min-height:32px;padding:0 8px;border-radius:8px;font-size:13px;color:var(--accent);font-weight:500;transition:var(--tap)}
+.copy::after{content:"";position:absolute;inset:-4px -2px}             /* vùng chạm 40px */
+.copy:hover{background:var(--accent-soft)}
+.copy:active{transform:scale(.96)}

@@ -1,0 +1,746 @@
+/* FILE TỰ SINH từ assets/js/js/features. Đừng sửa file này: sửa file nguồn, tải lại trang. */
+
+/* ── assets/js/core.js ── */
+/* ═════ Lõi JS dùng chung: mọi file trong assets/js/ dựa vào window.EG ═════
+   Gói js/site.js nạp file này đầu tiên (thứ tự ghi trong BUNDLES, store/assets.py). Các gói được nạp bằng
+   <script defer>, nên khi chúng chạy thì HTML đã sẵn sàng; không cần chờ DOMContentLoaded.
+
+   EG.$(sel, root), EG.$$(sel, root)   tìm một / mọi phần tử (EG.$$ trả về mảng thường)
+   EG.reduce, EG.behavior              người dùng bật "giảm chuyển động"; "auto" hoặc "smooth" cho scrollTo
+   EG.esc(text)                        thoát ký tự HTML khi ghép chuỗi vào innerHTML
+   EG.post(url, data)                  gửi POST kèm CSRF, luôn trả về Promise<{ok, error?, ...}> (không bao giờ reject).
+                                       Các yêu cầu xếp hàng chạy lần lượt, nên bấm nhanh nhiều lần không làm giỏ hàng lệch.
+   EG.feature(name, fn)                chạy một tính năng; tính năng lỗi chỉ ghi console, các tính năng khác vẫn chạy.
+   EG.show(el, on)                     hiện / ẩn phần tử có class .fx, có hiệu ứng vào và ra (CSS: assets/css/motion.css).
+                                       Trả về Promise xong khi hiệu ứng kết thúc. */
+(function () {
+  "use strict";
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var CSRF = ($('meta[name="csrf"]') || {}).content || "";
+
+  var MESSAGE = {
+    offline: "Mất kết nối. Vui lòng kiểm tra mạng và thử lại.",
+    failed: "Có lỗi xảy ra. Vui lòng tải lại trang và thử lại."
+  };
+
+  var ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  function esc(text) {
+    return String(text == null ? "" : text).replace(/[&<>"']/g, function (c) { return ENTITIES[c]; });
+  }
+
+  /* Một yêu cầu POST. Máy chủ trả JSON {ok, error?, ...}, kể cả khi lỗi (store/views/__init__.py).
+     Phản hồi không phải JSON hoặc mất mạng cũng thành {ok: false, error} để nơi gọi chỉ cần xét d.ok. */
+  function send(url, data) {
+    var body = new URLSearchParams(data || {});
+    body.set("csrf", CSRF);
+    return fetch(url, {
+      method: "POST", body: body, credentials: "same-origin",
+      headers: { "Accept": "application/json", "X-CSRF": CSRF }
+    }).then(function (r) {
+      if ((r.headers.get("Content-Type") || "").indexOf("application/json") !== 0) {
+        return { ok: false, status: r.status, error: MESSAGE.failed };
+      }
+      return r.json().then(function (d) {
+        d.status = r.status;
+        if (!r.ok) d.ok = false;
+        if (!d.ok && !d.error) d.error = MESSAGE.failed;
+        return d;
+      });
+    }, function () {
+      return { ok: false, status: 0, error: MESSAGE.offline };
+    }).catch(function () {
+      return { ok: false, status: 0, error: MESSAGE.failed };
+    });
+  }
+
+  var queue = Promise.resolve();
+  function post(url, data) {
+    var next = queue.then(function () { return send(url, data); });
+    queue = next;
+    return next;
+  }
+
+  /* Hiện / ẩn có hiệu ứng vào và ra. Thuộc tính hidden ẩn ngay lập tức, nên:
+     - Vào: bỏ hidden, đặt phần tử ở điểm đầu (.fx-out), rồi bỏ .fx-out để CSS chạy tới trạng thái thường.
+     - Ra: thêm .fx-out, chờ hiệu ứng chạy xong mới đặt hidden.
+     Gọi ngược chiều giữa chừng thì đổi hướng ngay từ vị trí đang có. Thời gian chờ đọc từ CSS
+     (transition-duration + delay), nên bật "giảm chuyển động" thì ẩn hiện tức thì. */
+  var fxTimers = new WeakMap();
+  function fxTime(el) {
+    var cs = getComputedStyle(el);
+    var dur = cs.transitionDuration.split(","), delay = cs.transitionDelay.split(",");
+    return 1000 * dur.reduce(function (max, d, i) {
+      return Math.max(max, parseFloat(d) + parseFloat(delay[i % delay.length]));
+    }, 0);
+  }
+  function show(el, on) {
+    if (!el) return Promise.resolve();
+    on = !!on;
+    var visible = !el.hidden && !el.classList.contains("fx-out");
+    if (on === visible) return Promise.resolve();
+    clearTimeout(fxTimers.get(el));
+    return new Promise(function (done) {
+      if (on) {
+        if (el.hidden) {
+          el.classList.add("fx-out");
+          el.hidden = false;
+          void el.offsetWidth;               // vẽ điểm đầu trước khi chạy hiệu ứng vào
+        }
+        el.classList.remove("fx-out");
+        fxTimers.set(el, setTimeout(done, fxTime(el)));
+      } else {
+        el.classList.add("fx-out");
+        fxTimers.set(el, setTimeout(function () {
+          el.hidden = true;
+          el.classList.remove("fx-out");
+          done();
+        }, fxTime(el)));
+      }
+    });
+  }
+
+  function feature(name, fn) {
+    try { fn(); } catch (err) {
+      if (window.console) console.error("[Eurogold] Tính năng \"" + name + "\" bị lỗi:", err);
+    }
+  }
+
+  window.EG = {
+    $: $, $$: $$, esc: esc, post: post, feature: feature, show: show,
+    reduce: reduce, behavior: reduce ? "auto" : "smooth"
+  };
+})();
+
+/* ── assets/js/features/menu.js ── */
+/* ═════ Menu sản phẩm (máy tính) ═════
+   Rê chuột vào nút "Sản phẩm" hoặc vào menu thì mở; rời đi 180ms thì đóng.
+   Bấm chuột luôn mở (không đóng ngược cái vừa mở do rê chuột); Enter/Space trên bàn phím thì bật/tắt.
+   Esc, bấm ra ngoài, hoặc Tab ra khỏi menu thì đóng.
+   HTML: templates/partials/header.html (#megaBtn, #mega). CSS: assets/css/components/mega.css. */
+EG.feature("menu", function () {
+  var btn = EG.$("#megaBtn"), menu = EG.$("#mega");
+  if (!btn || !menu) return;
+  var hover = window.matchMedia("(hover: hover)").matches, closeTimer;
+
+  var isOpen = function () { return menu.classList.contains("open"); };
+  function set(open) {
+    clearTimeout(closeTimer);
+    menu.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", String(open));
+  }
+
+  btn.addEventListener("click", function (e) {
+    var byMouse = e.detail > 0;   // e.detail = 0 khi bấm bằng bàn phím
+    set(hover && byMouse ? true : !isOpen());
+  });
+  if (hover) {
+    [btn, menu].forEach(function (el) {
+      el.addEventListener("mouseenter", function () { set(true); });
+      el.addEventListener("mouseleave", function () { closeTimer = setTimeout(function () { set(false); }, 180); });
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && isOpen()) { set(false); btn.focus(); }
+  });
+  document.addEventListener("click", function (e) {
+    if (isOpen() && !menu.contains(e.target) && !btn.contains(e.target)) set(false);
+  });
+  window.addEventListener("pageshow", function (e) { if (e.persisted && isOpen()) set(false); });   // Back về trang cũ
+  menu.addEventListener("focusout", function (e) {
+    var to = e.relatedTarget;
+    if (to && !menu.contains(to) && to !== btn) set(false);
+  });
+});
+
+/* ── assets/js/features/drawer.js ── */
+/* ═════ Ngăn kéo menu (điện thoại) ═════
+   Nút ☰ mở; nền mờ, nút ✕ hoặc Esc đóng. Khi mở: khoá cuộn trang, giữ con trỏ bàn phím trong menu.
+   Màn hình nới rộng sang khổ máy tính (nút ☰ biến mất) thì tự đóng.
+   HTML: templates/partials/drawer.html. CSS: assets/css/components/drawer.css. */
+EG.feature("drawer", function () {
+  var drawer = EG.$("#drawer"), btn = EG.$("#menuBtn");
+  if (!drawer || !btn) return;
+  var root = document.documentElement;
+
+  var isOpen = function () { return drawer.classList.contains("open"); };
+  var focusables = function () {
+    return EG.$$("a[href], button, summary", drawer).filter(function (el) { return el.offsetParent !== null; });
+  };
+  function set(open, quiet) {
+    if (open === isOpen()) return;
+    drawer.classList.toggle("open", open);
+    drawer.setAttribute("aria-hidden", String(!open));
+    btn.setAttribute("aria-expanded", String(open));
+    root.classList.toggle("drawer-open", open);
+    if (open) { var f = focusables(); if (f.length) f[0].focus(); }
+    else if (!quiet) btn.focus();
+  }
+
+  btn.addEventListener("click", function () { set(true); });
+  EG.$$("[data-close]", drawer).forEach(function (el) { el.addEventListener("click", function () { set(false); }); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && isOpen()) set(false);
+  });
+  drawer.addEventListener("keydown", function (e) {
+    if (e.key !== "Tab" || !isOpen()) return;
+    var f = focusables(), first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  // Bấm link trong ngăn kéo rồi Back: trang lấy từ bộ nhớ đệm vẫn đang mở ngăn kéo và khoá cuộn
+  window.addEventListener("pageshow", function (e) { if (e.persisted) set(false, true); });
+  var mobile = window.matchMedia("(max-width: 820px)");
+  var onChange = function (e) { if (!e.matches) set(false); };
+  if (mobile.addEventListener) mobile.addEventListener("change", onChange); else mobile.addListener(onChange);
+});
+
+/* ── assets/js/features/search.js ── */
+/* ═════ Gợi ý tìm kiếm ═════
+   Gõ từ 2 ký tự: sau 160ms hỏi /api/goi-y, hiện tối đa vài sản phẩm và link "Xem tất cả".
+   Yêu cầu cũ bị huỷ khi gõ tiếp hoặc xoá ô, nên gợi ý không bao giờ thuộc về chữ đã xoá.
+   Hộp hiện ra và thu lại có hiệu ứng (EG.show). Bàn phím: ↑ ↓ chọn, Enter mở, Esc đóng. Theo mẫu combobox của WAI-ARIA (aria-expanded, aria-activedescendant).
+   HTML: templates/partials/header.html (#q, #suggest). CSS: assets/css/components/header.css. */
+EG.feature("search", function () {
+  var input = EG.$("#q"), box = EG.$("#suggest");
+  if (!input || !box) return;
+  var form = input.form, timer, request, active = -1, open = false;
+
+  var options = function () { return EG.$$('[role="option"]', box); };
+  function setActive(i) {
+    var opts = options();
+    active = i;
+    opts.forEach(function (o, k) { o.classList.toggle("on", k === i); o.setAttribute("aria-selected", String(k === i)); });
+    if (i >= 0) { input.setAttribute("aria-activedescendant", opts[i].id); opts[i].scrollIntoView({ block: "nearest" }); }
+    else input.removeAttribute("aria-activedescendant");
+  }
+  function show(html) {
+    box.innerHTML = html;
+    open = true;
+    EG.show(box, true);
+    input.setAttribute("aria-expanded", "true");
+    setActive(-1);
+  }
+  function hide() {
+    clearTimeout(timer);                 // Esc, bấm ra ngoài: yêu cầu đang chờ không được mở lại hộp gợi ý
+    if (request) request.abort();
+    say("");
+    if (!open) return;
+    open = false;
+    EG.show(box, false);
+    input.setAttribute("aria-expanded", "false");
+    setActive(-1);
+  }
+  var status = EG.$("#sgStatus");
+  function say(text) { if (status && status.textContent !== text) status.textContent = text; }
+  function render(d, q) {
+    if (!d.items || !d.items.length) {
+      say("Không có sản phẩm phù hợp.");
+      return show('<p class="muted none">Không có sản phẩm phù hợp.</p>');
+    }
+    say(d.total + " sản phẩm phù hợp. Dùng phím mũi tên để chọn.");
+    var html = d.items.map(function (it, k) {
+      return '<a id="sg-' + k + '" role="option" aria-selected="false" href="' + EG.esc(it.url) + '">' +
+        '<img src="' + EG.esc(it.image) + '" alt=""><span class="nm">' + EG.esc(it.name) + "</span>" +
+        '<span class="pr">' + EG.esc(it.price) + "</span></a>";
+    }).join("");
+    if (d.total > d.items.length) {
+      html += '<a id="sg-all" role="option" aria-selected="false" class="all" href="/tim-kiem?q=' + encodeURIComponent(q) + '">' +
+        "Xem tất cả " + d.total + " kết quả</a>";
+    }
+    show(html);
+  }
+  function lookup(q) {
+    if (request) request.abort();
+    request = "AbortController" in window ? new AbortController() : null;
+    fetch("/api/goi-y?q=" + encodeURIComponent(q), { signal: request && request.signal, headers: { "Accept": "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) { if (input.value.trim() === q) render(d, q); })
+      .catch(function (err) { if (err.name !== "AbortError") hide(); });
+  }
+
+  input.addEventListener("input", function () {
+    clearTimeout(timer);
+    var q = input.value.trim();
+    if (q.length < 2) {
+      if (request) request.abort();
+      hide();
+      return;
+    }
+    timer = setTimeout(function () { lookup(q); }, 160);
+  });
+  input.addEventListener("keydown", function (e) {
+    var opts = options(), n = opts.length;
+    if (!open || !n) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      var step = e.key === "ArrowDown" ? 1 : -1;
+      setActive(active < 0 ? (step > 0 ? 0 : n - 1) : (active + step + n) % n);
+    } else if (e.key === "Enter" && active >= 0) {
+      e.preventDefault();
+      location.href = opts[active].href;
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      hide();
+    }
+  });
+  document.addEventListener("click", function (e) { if (!form.contains(e.target)) hide(); });
+  form.addEventListener("focusout", function (e) {
+    if (e.relatedTarget && !form.contains(e.relatedTarget)) hide();
+  });
+});
+
+/* ── assets/js/features/cart.js ── */
+/* ═════ Thêm vào giỏ: huy hiệu số lượng, thông báo, ảnh bay vào giỏ ═════
+   Dùng ở mọi trang: nút + trên thẻ sản phẩm ([data-add]) và trang sản phẩm (assets/js/product/buy.js).
+   Cung cấp cho file khác: EG.addToCart(data, img, buttons), EG.setCartCount(n), EG.toast(d).
+   HTML: #cartBadge, #cartLink (partials/header.html), #toast (partials/toast.html).
+   CSS: assets/css/components/toast.css. Máy chủ: POST /gio-hang/them (store/views/cart.py). */
+EG.feature("cart", function () {
+  var badge = EG.$("#cartBadge"), link = EG.$("#cartLink"), toast = EG.$("#toast"), hideTimer;
+
+  /* Số trên giỏ nằm ở phiên phía máy chủ. Mỗi khi biết số mới thì ghi lại trong tab (sessionStorage),
+     để trang được trình duyệt khôi phục khi bấm Quay lại (bfcache) cập nhật theo, không hiện số cũ. */
+  var KEY = "eg-cart-count";
+  function remember(n) { try { sessionStorage.setItem(KEY, n); } catch (err) { /* chế độ riêng tư: bỏ qua */ } }
+  var count = badge && !badge.hidden ? parseInt(badge.textContent, 10) || 0 : 0;   // số đang hiện
+  function shown() { return count; }
+
+  /* Huy hiệu: từ 0 lên thì nảy ra (hiệu ứng vào của .fx), về 0 thì thu lại mà vẫn giữ số cũ trong lúc thu,
+     đổi số khi đang hiện thì nảy nhẹ (.bump). CSS: .badge trong assets/css/components/header.css. */
+  function render(n, bump) {
+    var appearing = n && !count;
+    count = n;
+    if (n) badge.textContent = n;
+    EG.show(badge, n);
+    if (link) link.setAttribute("aria-label", "Giỏ hàng, " + n + " sản phẩm");
+    if (!bump || !n || appearing) return;
+    badge.classList.remove("bump");
+    void badge.offsetWidth;            // khởi động lại hiệu ứng nảy
+    badge.classList.add("bump");
+  }
+  EG.setCartCount = function (n) {
+    if (!badge || typeof n !== "number") return;
+    remember(n);
+    render(n, true);
+  };
+
+  remember(shown());                   // số máy chủ vừa in ra trang này
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted || !badge) return;
+    var n = parseInt(sessionStorage.getItem(KEY), 10);
+    if (isNaN(n) || n === shown()) return;
+    if (EG.$("#cartEmpty, #placeBtn")) location.reload();   // giỏ hàng (kể cả giỏ trống), đặt hàng: tải lại để dòng hàng và tổng tiền đúng
+    else render(n, false);
+  });
+
+  /* d: phản hồi của máy chủ {ok, name, variant, image} hoặc {ok: false, error} */
+  EG.toast = function (d) {
+    if (!toast) return;
+    toast.classList.toggle("err", !d.ok);
+    EG.$("#toastHead").textContent = d.ok ? "✓ Đã thêm vào giỏ" : "Chưa thực hiện được";
+    EG.$("#toastName").textContent = d.ok ? d.name + (d.variant ? " · " + d.variant : "") : d.error;
+    var img = EG.$("#toastImg");
+    img.hidden = !(d.ok && d.image);
+    if (d.ok && d.image) img.src = d.image;
+    toast.classList.add("show");
+    autoHide();
+    var live = EG.$("#toastLive");
+    if (live) {                        // xoá rồi ghi lại: hai lần thêm cùng món vẫn được đọc
+      live.textContent = "";
+      setTimeout(function () { live.textContent = d.ok ? "Đã thêm vào giỏ: " + EG.$("#toastName").textContent : d.error; }, 60);
+    }
+  };
+  function autoHide() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () { toast.classList.remove("show"); }, 4200);
+  }
+  if (toast) {
+    EG.$("[data-close-toast]", toast).addEventListener("click", function () { toast.classList.remove("show"); });
+    toast.addEventListener("mouseenter", function () { clearTimeout(hideTimer); });   // đang đọc thì không tự ẩn
+    toast.addEventListener("mouseleave", autoHide);
+    toast.addEventListener("focusin", function () { clearTimeout(hideTimer); });      // đang Tab trong hộp cũng vậy
+    toast.addEventListener("focusout", function (e) { if (!toast.contains(e.relatedTarget)) autoHide(); });
+  }
+
+  /* Bản sao của ảnh sản phẩm bay từ chỗ bấm vào biểu tượng giỏ hàng */
+  function fly(img) {
+    if (EG.reduce || !img || !link) return;
+    var from = img.getBoundingClientRect(), to = link.getBoundingClientRect();
+    if (!from.width) return;
+    var copy = img.cloneNode();
+    ["style", "loading", "srcset", "sizes", "id"].forEach(function (a) { copy.removeAttribute(a); });
+    copy.className = "fly";
+    copy.alt = "";
+    copy.setAttribute("aria-hidden", "true");
+    copy.style.left = from.left + "px";
+    copy.style.top = from.top + "px";
+    copy.style.width = from.width + "px";
+    copy.style.height = from.height + "px";
+    document.body.appendChild(copy);
+    var dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    var dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        copy.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + (28 / from.width) + ")";
+        copy.style.opacity = ".3";
+      });
+    });
+    setTimeout(function () { copy.remove(); }, 800);
+  }
+
+  /* data: {product_id, variation_id?, qty}. buttons: nút cần khoá trong lúc gửi (chống bấm lặp). */
+  EG.addToCart = function (data, img, buttons) {
+    buttons = [].concat(buttons || []).filter(Boolean);
+    buttons.forEach(function (b) { b.disabled = true; b.setAttribute("aria-busy", "true"); });
+    return EG.post("/gio-hang/them", data).then(function (d) {
+      buttons.forEach(function (b) { b.disabled = false; b.removeAttribute("aria-busy"); });
+      if (d.ok) {
+        fly(img);
+        remember(d.count);             // ghi ngay, phòng khi khách rời trang trước lúc huy hiệu kịp đổi
+        setTimeout(function () { EG.setCartCount(d.count); }, EG.reduce ? 0 : 650);
+      }
+      EG.toast(d);
+      return d;
+    });
+  };
+
+  /* Nút + thêm nhanh trên thẻ sản phẩm (macro card trong templates/macros.html) */
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-add]");
+    if (!btn) return;
+    e.preventDefault();
+    if (btn.disabled) return;
+    var card = btn.closest(".card");
+    EG.addToCart({ product_id: btn.dataset.add, qty: 1 }, card && EG.$(".plate img", card), btn);
+  });
+});
+
+/* ── assets/js/features/cart-page.js ── */
+/* ═════ Trang giỏ hàng: sửa số lượng, xoá dòng tại chỗ (không tải lại trang) ═════
+   Mỗi lần đổi gửi POST /gio-hang/cap-nhat; máy chủ trả số lượng đã lưu và tổng tiền mới.
+   Bấm + liên tục: chỉ phản hồi của lần bấm cuối được vẽ ra, nên số trong ô không nhảy lùi.
+   Lỗi (mất mạng, phiên hết hạn): báo bằng thông báo, ô số lượng trở về số đã lưu.
+   HTML: templates/cart/cart.html (#cart, .line form). CSS: assets/css/pages/cart.css. */
+EG.feature("cart-page", function () {
+  var cart = EG.$("#cart");
+  if (!cart) return;
+
+  function showTotals(d) {
+    EG.setCartCount(d.count);
+    EG.$("#sumSub").textContent = d.subtotal;
+    EG.$("#sumShip").textContent = d.shipping;
+    EG.$("#sumTotal").textContent = d.total;
+    EG.$("#shipBar").classList.toggle("done", !d.free_left);
+    EG.$("#shipText").innerHTML = d.free_left
+      ? "Thêm <b>" + EG.esc(d.free_left_text) + "</b> để miễn phí giao hàng"
+      : "Được miễn phí giao hàng";
+    EG.$("#shipFill").style.setProperty("--p", d.free_pct + "%");
+    EG.show(EG.$("#shipNote"), d.free_left);
+  }
+  /* Xoá dòng: mờ và lùi sang trái (.gone), rồi co chiều cao về 0 (.shut) để dòng dưới trượt lên chứ không nhảy.
+     Dòng cuối cùng: cả khối giỏ hàng mờ đi, rồi trạng thái "giỏ trống" hiện ra. Thời gian khớp cart.css. */
+  var FADE_MS = 300, SHUT_MS = 300, live = EG.$("#cartLive");
+  function say(text) { if (live) live.textContent = text; }
+  /* Tiêu điểm đang ở dòng sắp xoá: chuyển sang tên món kế tiếp (hoặc trước đó), hết món thì về tiêu đề trang */
+  function moveFocus(line) {
+    if (!line.contains(document.activeElement)) return;
+    var near = line.nextElementSibling || line.previousElementSibling;
+    var to = near && near.classList.contains("line") ? EG.$(".nm", near) : EG.$(".page-title");
+    if (to) to.focus({ preventScroll: true });
+  }
+  function removeLine(line, empty) {
+    moveFocus(line);
+    line.classList.add("gone");
+    setTimeout(function () {
+      if (empty) {
+        return EG.show(cart, false).then(function () { cart.remove(); EG.show(EG.$("#cartEmpty"), true); });
+      }
+      line.style.height = line.offsetHeight + "px";
+      void line.offsetHeight;
+      line.classList.add("shut");
+      line.style.height = "0px";
+      setTimeout(function () { line.remove(); }, SHUT_MS);
+    }, FADE_MS);
+  }
+
+  EG.$$(".line form", cart).forEach(function (form) {
+    var line = form.closest(".line"), input = EG.$("[name=qty]", form), key = EG.$("[name=key]", form).value;
+    var saved = input.value, latest = 0;
+
+    function update(remove) {
+      var qty = parseInt(input.value, 10);
+      if (!remove && isNaN(qty)) { input.value = saved; return; }   // ô trống: giữ số cũ, không xoá dòng
+      var data = { key: key, qty: remove ? 0 : qty };
+      if (remove) data.remove = 1;
+      var mine = ++latest;
+      EG.post("/gio-hang/cap-nhat", data).then(function (d) {
+        if (mine !== latest) return;              // đã có lần đổi mới hơn đang chờ
+        if (!d.ok) { input.value = saved; EG.toast(d); return; }
+        showTotals(d);
+        var name = EG.$(".nm", line).textContent;
+        // Dòng máy chủ đã bỏ (hết hàng, ngừng bán trong lúc trang đang mở) thì bỏ luôn trên trang
+        if (!d.empty && d.keys) EG.$$(".line", cart).forEach(function (l) {
+          if (l !== line && d.keys.indexOf(l.dataset.key) < 0 && !l.classList.contains("gone")) removeLine(l, false);
+        });
+        if (!d.qty) {
+          say("Đã xoá " + name + ". " + (d.empty ? "Giỏ hàng trống." : "Tổng cộng " + d.total + "."));
+          return removeLine(line, d.empty);
+        }
+        saved = input.value = d.qty;
+        EG.$("[data-line-total]", line).textContent = d.line_total;
+        say(name + ": " + d.qty + ". Tổng cộng " + d.total + ".");
+      });
+    }
+
+    input.addEventListener("change", function () { update(false); });
+    EG.$(".rm", form).addEventListener("click", function (e) { e.preventDefault(); update(true); });
+    form.addEventListener("submit", function (e) { e.preventDefault(); update(false); });
+  });
+});
+
+/* ── assets/js/features/forms.js ── */
+/* ═════ Biểu mẫu nhỏ dùng nhiều nơi ═════
+   - Bộ tăng giảm số lượng [data-qty] (trang sản phẩm, giỏ hàng): giữ trong 1…99, báo "change" cho nơi lắng nghe.
+   - Nút Sao chép [data-copy] (thông tin chuyển khoản ở trang đơn hàng).
+   - Ô sắp xếp [data-autosubmit] (trang danh sách): đổi lựa chọn là áp dụng.
+   - Nút Đặt hàng #placeBtn: khoá sau lần bấm đầu (máy chủ cũng chống đơn trùng bằng token). */
+EG.feature("forms", function () {
+  var MAX_QTY = 99;   // trùng cart.MAX_QTY trong store/cart.py
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-qty]");
+    if (!btn) return;
+    var input = EG.$("input", btn.parentNode);
+    var now = parseInt(input.value, 10) || 1;
+    var next = Math.max(1, Math.min(MAX_QTY, now + parseInt(btn.dataset.qty, 10)));
+    if (next !== now || String(next) !== input.value) {
+      input.value = next;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
+
+  // Cách dự phòng (trình duyệt cũ, trang http, hoặc bị từ chối quyền): chép qua một ô ẩn, rồi trả tiêu điểm về nút.
+  function legacyCopy(text, btn) {
+    var area = document.createElement("textarea"), ok = false;
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.className = "sr";
+    document.body.appendChild(area);
+    area.select();
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    area.remove();
+    btn.focus({ preventScroll: true });
+    return ok;
+  }
+  function copyText(text, btn) {
+    var fallback = function () { if (!legacyCopy(text, btn)) throw new Error("copy"); };
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(fallback);
+    return Promise.resolve().then(fallback);
+  }
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-copy]");
+    if (!btn || btn.dataset.copying) return;
+    var label = btn.textContent;
+    var show = function (text) {
+      btn.dataset.copying = "1";
+      btn.textContent = text;
+      setTimeout(function () { btn.textContent = label; delete btn.dataset.copying; }, 1800);
+    };
+    copyText(btn.dataset.copy, btn).then(function () { show("Đã chép"); }, function () { show("Chưa chép được"); });
+  });
+
+  EG.$$("[data-autosubmit]").forEach(function (select) {
+    select.addEventListener("change", function () { select.form.submit(); });
+  });
+
+  var place = EG.$("#placeBtn");
+  if (place) {
+    var placeLabel = place.textContent;
+    place.form.addEventListener("submit", function () {
+      setTimeout(function () { place.disabled = true; place.textContent = "Đang gửi đơn…"; }, 0);
+    });
+    // Bấm Quay lại sau khi gửi: trình duyệt khôi phục trang cũ nguyên trạng, nên mở khoá nút lại.
+    window.addEventListener("pageshow", function (e) {
+      if (e.persisted) { place.disabled = false; place.textContent = placeLabel; }
+    });
+  }
+});
+
+/* ── assets/js/features/scrollers.js ── */
+/* ═════ Hàng cuộn ngang ═════
+   .scroller ([data-dir] ‹ ›): hàng chip danh mục con, cùng dòng sản phẩm. Nút chỉ hiện với chuột (CSS);
+     ở đầu/cuối hàng thì nút bên đó bị khoá. Mục đang chọn (.on) được cuộn vào giữa khi tải trang.
+   [data-rail]: băng chuyền sản phẩm ở trang chủ, hai nút mũi tên đặt ngoài hàng.
+   CSS: assets/css/components/scroller.css. */
+EG.feature("scrollers", function () {
+  var page = function (list, dir) {
+    list.scrollBy({ left: dir * list.clientWidth * 0.8, behavior: EG.behavior });
+  };
+
+  EG.$$(".scroller").forEach(function (wrap) {
+    var list = EG.$(".scroller-list", wrap), btns = EG.$$(".scroller-btn", wrap);
+    if (!list) return;
+    var sync = function () {
+      var max = list.scrollWidth - list.clientWidth;
+      btns.forEach(function (b) { b.disabled = b.dataset.dir === "-1" ? list.scrollLeft < 4 : list.scrollLeft > max - 4; });
+    };
+    btns.forEach(function (b) { b.addEventListener("click", function () { page(list, +b.dataset.dir); }); });
+    var current = EG.$(".on", list);
+    if (current) {
+      var l = list.getBoundingClientRect(), c = current.getBoundingClientRect();
+      list.scrollLeft += c.left + c.width / 2 - (l.left + l.width / 2);
+    }
+    list.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
+  });
+
+  EG.$$("[data-rail]").forEach(function (wrap) {
+    var rail = document.getElementById(wrap.dataset.rail), btns = EG.$$("button", wrap);
+    if (!rail || btns.length < 2) return;
+    var sync = function () {
+      btns[0].disabled = rail.scrollLeft < 8;
+      btns[1].disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8;
+    };
+    btns.forEach(function (b) { b.addEventListener("click", function () { page(rail, +b.dataset.dir); }); });
+    rail.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
+  });
+});
+
+/* ── assets/js/features/reveal.js ── */
+/* ═════ Hiện dần khi cuộn tới (kiểu Framer) ═════
+   1. Gắn .rv cho các khối nội dung chính (danh sách AUTO bên dưới) để không phải sửa từng template.
+   2. Tiêu đề lớn được tách thành từng chữ (.w) để chữ hiện lần lượt, mờ sang rõ.
+   3. Khối nằm dưới màn hình nhận .rv-pre (ẩn); cuộn tới thì gỡ .rv-pre để hiện. Hiện xong gỡ luôn .rv,
+      để độ trễ so le chỉ dùng lúc hiện, không làm chậm hiệu ứng rê chuột về sau.
+      Độ trễ so le (--i) tính theo nhóm khối cùng lọt vào màn hình một lúc, theo thứ tự đọc (trên xuống, trái sang),
+      không theo vị trí trong cả danh sách: thẻ thứ 20 của lưới không phải chờ 1,4 giây mới hiện. Nhiều hàng cùng
+      lọt vào thì so le theo đường chéo (hàng + cột).
+   4. Hiệu ứng ra: khối trôi lên dưới đầu trang thì mờ đi theo thanh cuộn (.rv-exit, chỉ CSS); khối ra khỏi
+      mép dưới khi cuộn lên thì ẩn lại (.rv-pre), lần sau cuộn tới lại hiện dần.
+   Người dùng bật "giảm chuyển động" thì bỏ qua toàn bộ. CSS: assets/css/motion.css. */
+EG.feature("reveal", function () {
+  if (EG.reduce || !("IntersectionObserver" in window)) return;
+
+  var AUTO = ".sec-head, .promise > div, .visit-head, .vrow, .perks > div, .lines .line, .summary, .fieldset, .bank, " +
+             ".doc article, .doc nav, .post-head, .post-cta, .list-head, .desc .prose > *:nth-child(-n+6), .empty, .steps";
+  var HEADINGS = ".h2, .sec-head h2, .list-head h1, .post-head h1";
+  var STAGGER_MS = 70, SETTLE_MS = 1100, MAX_STAGGER = 5;
+
+  EG.$$(AUTO).forEach(function (el) { el.classList.add("rv"); });
+
+  EG.$$(HEADINGS).forEach(function (h) {
+    if (h.dataset.split) return;
+    h.dataset.split = "1";
+    var n = 0;
+    (function walk(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+        if (child.nodeType === 1) return walk(child);
+        if (child.nodeType !== 3 || !child.textContent.trim()) return;
+        var frag = document.createDocumentFragment();
+        child.textContent.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) return frag.appendChild(document.createTextNode(part));
+          var word = document.createElement("span");
+          word.className = "w";
+          word.style.setProperty("--w", n++);
+          word.textContent = part;
+          frag.appendChild(word);
+        });
+        child.parentNode.replaceChild(frag, child);
+      });
+    })(h);
+  });
+
+  var timers = new WeakMap();
+  function settle(el) {
+    var i = parseInt(getComputedStyle(el).getPropertyValue("--i"), 10) || 0;
+    timers.set(el, setTimeout(function () { el.classList.remove("rv"); }, SETTLE_MS + i * STAGGER_MS));
+  }
+  function rearm(el) {                       // ra khỏi mép dưới: ẩn lại để lần sau cuộn tới lại hiện dần
+    clearTimeout(timers.get(el));
+    el.classList.add("rv", "rv-pre");
+  }
+  var observer = new IntersectionObserver(function (entries) {
+    var batch = [];
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        if (e.target.classList.contains("rv-pre")) batch.push(e);
+      } else if (e.rootBounds && e.boundingClientRect.top >= e.rootBounds.bottom) {
+        rearm(e.target);
+      }
+    });
+    batch.sort(function (a, b) {
+      var A = a.boundingClientRect, B = b.boundingClientRect;
+      return Math.abs(A.top - B.top) > 8 ? A.top - B.top : A.left - B.left;
+    });
+    // So le theo đường chéo: hàng r, cột c chờ (r + c) nhịp. Cuộn nhanh làm nhiều hàng cùng lọt vào thì hàng nào
+    // cũng chạy từ trái sang, không dồn cả hàng sau về cùng một nhịp.
+    var row = -1, col = 0, rowTop = null;
+    batch.forEach(function (e) {
+      var top = e.boundingClientRect.top;
+      if (rowTop === null || Math.abs(top - rowTop) > 8) { row++; col = 0; rowTop = top; } else col++;
+      e.target.style.setProperty("--i", Math.min(row + col, MAX_STAGGER));
+      e.target.classList.remove("rv-pre");
+      settle(e.target);
+    });
+  }, { rootMargin: "0px 0px -5% 0px" });
+
+  EG.$$(".rv").forEach(function (el) {
+    // Mờ khi trôi lên dưới đầu trang. Bỏ qua khối dính (tóm tắt giỏ hàng, mục lục) và khối đã có hiệu ứng riêng.
+    var cs = getComputedStyle(el);
+    if (cs.position !== "sticky" && cs.animationName === "none") el.classList.add("rv-exit");
+    if (el.getBoundingClientRect().top > window.innerHeight * 0.95) el.classList.add("rv-pre");
+    else el.classList.remove("rv");
+    observer.observe(el);
+  });
+});
+
+/* ── assets/js/features/page-transition.js ── */
+/* ═════ Chuyển trang: ảnh thẻ sản phẩm bay sang ảnh lớn ở trang chi tiết (và bay về khi bấm Quay lại) ═════
+   Dùng View Transitions giữa các trang (@view-transition trong assets/css/motion.css). Trang chi tiết đặt tên
+   "pimg" cho ảnh đầu tiên bằng CSS; ở trang danh sách, file này gắn .vt-photo cho đúng ảnh thẻ được bấm. */
+EG.feature("page-transition", function () {
+  var isProduct = function (path) { return path.indexOf("/sp/") === 0; };
+  var onProductPage = !!EG.$(".g-main");
+
+  function cardImage(path) {
+    var link = EG.$('.card a.plate[href="' + path + '"]');
+    return link ? EG.$("img", link) : null;
+  }
+  // Trình duyệt có thể huỷ hiệu ứng giữa chừng (trang đã hiện trước khi kịp chụp, máy chậm, tab không được vẽ).
+  // Khi đó các promise của viewTransition bị từ chối; gắn sẵn hàm bỏ qua để không thành lỗi trong console.
+  function noop() {}
+  function quiet(transition) {
+    [transition.ready, transition.finished, transition.updateCallbackDone].forEach(function (p) {
+      if (p) p.catch(noop);
+    });
+  }
+  function tag(img, transition) {
+    if (!img) return;
+    var done = function () { img.classList.remove("vt-photo"); };
+    img.classList.add("vt-photo");
+    transition.finished.then(done, done);
+  }
+
+  window.addEventListener("pageswap", function (e) {
+    if (!e.viewTransition) return;
+    quiet(e.viewTransition);
+    if (onProductPage || !e.activation || !e.activation.entry) return;
+    var to = new URL(e.activation.entry.url);
+    if (isProduct(to.pathname)) tag(cardImage(to.pathname), e.viewTransition);
+  });
+  window.addEventListener("pagereveal", function (e) {
+    if (!e.viewTransition) return;
+    quiet(e.viewTransition);
+    var nav = window.navigation;
+    if (onProductPage || !nav || !nav.activation || !nav.activation.from) return;
+    var from = new URL(nav.activation.from.url);
+    if (isProduct(from.pathname)) tag(cardImage(from.pathname), e.viewTransition);
+  });
+});

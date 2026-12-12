@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ p.title }} · Eurogold Việt Nam{% endblock %}
+{% block description %}{{ p.excerpt|truncate(155) }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block twitter_card %}{{ 'summary_large_image' if p.image else 'summary' }}{% endblock %}
+{% block head %}
+{% if p.image %}<meta property="og:image" content="{{ abs_url(p.image) }}">
+{% endif %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org", "@type": "BlogPosting", "headline": p.title,
+  "datePublished": p.date, "dateModified": p.modified, "description": p.excerpt|truncate(300),
+  "image": [abs_url(p.image)] if p.image else [], "mainEntityOfPage": abs_url(request.path),
+  "author": {"@type": "Organization", "name": "Eurogold Việt Nam"},
+  "publisher": {"@type": "Organization", "name": "Eurogold Việt Nam"}
+}|tojson }}</script>
+{% endblock %}
+{% block main %}
+<article class="wrap post">
+  <nav class="crumbs" aria-label="Đường dẫn"><a href="{{ url_for('shop.home') }}">Trang chủ</a><span aria-hidden="true">/</span><a href="{{ url_for('content.news') }}">Tin tức</a></nav>
+  <header class="post-head">
+    <time datetime="{{ p.date }}">{{ p.date|vndate }}</time>
+    <h1>{{ p.title }}</h1>
+    {% if p.excerpt %}<p class="lede">{{ p.excerpt|truncate(260) }}</p>{% endif %}
+  </header>
+  {% if p.image and p.image not in p.html %}<figure class="post-hero"><img src="{{ p.image }}" alt="" fetchpriority="high"></figure>{% endif %}
+  <div class="prose post-body">{{ p.html|rich }}</div>
+
+  <aside class="post-cta">
+    <div><b>Cần tư vấn?</b><span>Gọi {{ cfg.HOTLINE }}.</span></div>
+    <a class="btn" href="{{ url_for('shop.home') }}#danh-muc">Xem sản phẩm</a>
+  </aside>
+
+  <nav class="post-nav" aria-label="Bài khác">
+    {% if newer %}<a href="{{ url_for('content.post', slug=newer.slug) }}"><small>Bài mới hơn</small>{{ newer.title }}</a>{% else %}<span></span>{% endif %}
+    {% if older %}<a class="r" href="{{ url_for('content.post', slug=older.slug) }}"><small>Bài cũ hơn</small>{{ older.title }}</a>{% endif %}
+  </nav>
+</article>
+{% if more %}
+<section class="wrap sec flush-bottom">
+  <div class="sec-head"><h2 class="h2">Đọc thêm</h2><a class="link" href="{{ url_for('content.news') }}">Tất cả bài viết</a></div>
+  <div class="posts">{% for x in more %}
+    <a class="post-card rv" href="{{ url_for('content.post', slug=x.slug) }}">
+      <span class="post-im"><img src="{{ thumb(x.image) }}" alt="" loading="lazy" decoding="async"></span>
+      <time datetime="{{ x.date }}">{{ x.date|vndate }}</time><h2>{{ x.title }}</h2>
+    </a>{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

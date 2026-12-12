@@ -1,0 +1,96 @@
+/* ═════ Hình bếp vẽ nét ở trang chủ ═════
+   SVG, điểm chạm và nhịp chuyển động do assets/js/scene.js dựng. Trạng thái trên #scene:
+   .drawing  lần đầu vẽ nét;  .open  tủ đang mở (JS bật tắt theo nhịp);  .idle  ra khỏi màn hình, dừng hết.
+   Món đang được chọn: chính nét vẽ của món đó chuyển xanh và phát sáng (.lit), nhãn hiện (.hs.on).
+   Mở và đóng tủ đi bằng transition nên chỉ tốn sức lúc đổi trạng thái; vòng lặp liên tục chỉ còn vài chi tiết nhỏ. */
+.scene{display:block;width:100%;height:auto;fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.scene *{vector-effect:non-scaling-stroke}
+.scene.idle,.scene.idle *{animation-play-state:paused!important}
+
+/* ── Nét và nền ── */
+.scene .w{stroke:var(--steel)} .scene .i{stroke:var(--scene-ink)}
+.scene .bk,.scene .fr{fill:var(--bg)} .scene .bk{stroke:var(--steel)} .scene .fr{stroke:var(--scene-ink)}
+.scene .pn{fill:var(--surface)}
+.scene .bg{stroke:none}
+.scene .oven{stroke:var(--scene-ink);fill:var(--oven);fill-opacity:.05;animation:oven 6s ease-in-out infinite}
+.scene .dw{fill:var(--fg);fill-opacity:.04}
+.scene .ledl{stroke:var(--led);stroke-width:2}
+.scene .fl0,.scene .fl1{stop-color:var(--flame)} .scene .fl0{stop-opacity:.85} .scene .fl1{stop-opacity:0}
+
+/* ── 1. Vẽ nét lần đầu ──
+   scene.js đặt pathLength=1 và độ trễ --t cho từng nét (trái sang phải); màu nền hiện ở 30% cuối mỗi nét,
+   lên đúng độ đậm của chính nó. Nền, đèn, chi tiết nhỏ và điểm chạm hiện dần sau cùng. */
+.scene.drawing [pathLength]{stroke-dasharray:1 1;animation:draw 1.3s var(--ease-out) var(--t,0s) both}
+@keyframes draw{0%{stroke-dashoffset:1;fill-opacity:0}70%{fill-opacity:0}100%{stroke-dashoffset:0}}
+.scene .bg,.scene .ledl,.scene .fxl,.scene .spots{transition:opacity 1s var(--ease-out)}
+.scene .ledl{transition:opacity 1s var(--ease-out),stroke .3s var(--ease-out),filter .35s var(--ease-out)}   /* sáng theo điểm Đèn led tủ */
+.scene.drawing :is(.bg,.ledl,.fxl,.spots){opacity:0}
+
+/* ── 2. Mở và đóng tủ ──
+   Mở: cánh tủ khép về phía bản lề và mờ đi, mặt ngăn kéo kéo ra; đồ bên trong nảy lên, giỏ kéo ra, nắp thùng rác
+   bật, giá bát hạ xuống. Đóng: ngược lại, giá bát lên trước rồi cánh tủ mới đóng.
+   Một khai báo transition dùng chung; từng món chỉ đổi --md (độ trễ) và --mt (thời lượng). */
+.scene .art > *,.scene .door{transition:transform var(--mt,.8s) var(--ease) var(--md,0s),opacity .6s var(--ease) var(--md,0s),
+  stroke .3s var(--ease-out),filter .35s var(--ease-out)}
+.scene .door{transform-box:fill-box;--mt:.9s;--md:calc(1.1s + var(--d) * 50ms)}
+.scene .door.hl{transform-origin:left center} .scene .door.hr{transform-origin:right center}
+.scene .door.dr{transform-origin:center bottom}
+.scene.open .door{--md:calc(var(--d) * 80ms);opacity:0}
+.scene.open .door.hl,.scene.open .door.hr{transform:scaleX(.4)}
+.scene.open .door.dr{transform:translateY(8px) scale(1.04)}
+.scene .lift{--mt:1.4s}
+.scene.open .lift{--md:1s;transform:translateY(104px)}
+.scene.open .lift.short{transform:translateY(64px)}   /* giá gia vị: hạ vừa đủ ra khỏi tủ, không chạm vòi rửa */
+.scene .bkt,.scene .i{transform-box:fill-box;transform-origin:center bottom}
+.scene.open .bkt{--md:calc(var(--s,0s) + .5s);transform:translateY(2px) scale(1.035)}
+.scene .tlid{stroke:var(--scene-ink);transform-box:fill-box;transform-origin:left bottom;--mt:.6s}
+.scene.open .tlid{--md:calc(var(--s,0s) + .7s);transform:rotate(-12deg)}
+.scene.open .art .i{animation:pop .8s var(--ease-out) calc(var(--s,0s) + .45s) both}
+@keyframes pop{0%{transform:none}35%{transform:translateY(-5px) scaleY(1.04)}70%,100%{transform:none}}
+.scene .led{opacity:.35;transition:opacity 1.2s var(--ease) .3s}
+.scene.open .led{opacity:1}
+
+/* ── 3. Chi tiết nhỏ luôn chạy (dừng khi .idle): hơi nước, nắp nồi rung, bếp ấm, giọt nước, lò, máy rửa bát ──
+   Mỗi vòng lặp kết thúc đúng chỗ bắt đầu (độ lệch nét đứt bằng đúng một chu kỳ) nên không giật khi lặp lại. */
+.scene .steam{stroke:var(--steel);stroke-dasharray:14 40;animation:steam 3.2s linear infinite;animation-delay:calc(var(--d) * -1.1s)}
+@keyframes steam{from{stroke-dashoffset:14}to{stroke-dashoffset:-40}}
+.scene .lid{transform-box:fill-box;transform-origin:center bottom;animation:lid 1.6s ease-in-out infinite}
+@keyframes lid{0%,60%,100%{transform:none}70%{transform:translateY(-2px) rotate(-1.5deg)}80%{transform:translateY(-1px) rotate(1deg)}90%{transform:none}}
+.scene .flame{stroke:none;animation:flame 1.8s ease-in-out infinite}
+@keyframes flame{0%,100%{opacity:.45}50%{opacity:.9}}
+.scene .drop{fill:var(--accent);stroke:none;animation:drop 2.8s cubic-bezier(.5,0,1,1) infinite}
+@keyframes drop{0%,55%{transform:translateY(0);opacity:0}60%{opacity:1}85%{transform:translateY(17px);opacity:1}90%,100%{transform:translateY(17px);opacity:0}}
+@keyframes oven{0%,100%{fill-opacity:.05}50%{fill-opacity:.28}}
+.scene .rack{stroke:var(--rack);stroke-dasharray:4 6;animation:rack 3s linear infinite}
+@keyframes rack{to{stroke-dashoffset:-20}}
+.scene .dw-led{fill:var(--led-on);stroke:none;animation:dwled 2.4s ease-in-out infinite}
+@keyframes dwled{0%,100%{opacity:.3}50%{opacity:1}}
+
+
+/* ── Điểm chạm và nhãn ──
+   Vòng sáng chỉ lan ra ở món đang chọn; các điểm khác giữ quầng tĩnh cho đỡ rối mắt. Nhãn ra nhanh hơn vào. */
+.scene .hs{cursor:pointer;outline:none}
+.scene .hs-hit{fill:transparent;stroke:none;pointer-events:all}      /* vùng bấm rộng quanh chấm (r=30) */
+.scene .hs-dot{fill:var(--accent);stroke:var(--surface);stroke-width:2;transition:fill .2s var(--ease-out)}
+.scene .hs-ring{fill:var(--accent);fill-opacity:.14;stroke:none;transform-box:fill-box;transform-origin:center}
+.scene .hs.on .hs-ring,.scene .hs:hover .hs-ring{animation:ring 2s var(--ease-out) infinite}
+@keyframes ring{from{transform:none;opacity:1}to{transform:scale(1.9);opacity:0}}
+.scene .hs:focus-visible .hs-ring{fill-opacity:.35}
+.scene .hs-tag{opacity:0;transform:translateY(6px);transition:opacity .16s ease-in,transform .16s ease-in;pointer-events:none}
+.scene .hs-tag rect{fill:var(--fg);stroke:none}
+.scene .hs-tag text{fill:var(--on-dark);stroke:none;font:500 14px var(--body);letter-spacing:-.01em}
+.scene .hs.on .hs-tag,.scene .hs:hover .hs-tag,.scene .hs:focus-visible .hs-tag{opacity:1;transform:none;
+  transition:opacity .25s var(--ease-out),transform .35s var(--ease-out)}
+.scene .hs:hover .hs-dot,.scene .hs:focus-visible .hs-dot,.scene .hs.on .hs-dot{fill:var(--fg)}
+
+/* Món đang được chọn: chính nét vẽ của món đó chuyển xanh và phát sáng */
+.scene .lit,.scene .lit *{stroke:var(--accent)!important}
+.scene .lit{filter:var(--glow)}
+
+@media (max-width:720px){
+  .scene .hs-tag text{font-size:19px}
+  .scene .hs-tag rect{height:38px;transform:translateY(-8px)}
+  .scene .hs-dot{r:8}
+  .stage-clip{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 86%,transparent)}
+  .scene{width:820px;max-width:none;margin-left:-34px}
+}

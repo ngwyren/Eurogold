@@ -1,0 +1,16 @@
+/* ═════ Trang danh sách: danh mục, khuyến mãi, kết quả tìm kiếm ═════
+   Template: templates/shop/listing.html. Thẻ sản phẩm: components/card.css. Thanh sắp xếp, phân trang: components/navigation.css. */
+.list-head{display:grid;gap:8px;padding-block:14px 22px}
+.list-head h1{font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.1}
+.chips{display:flex;gap:8px;padding-block:4px}
+/* Tab danh mục: nền tối của tab đang chọn là phần tử riêng (.chip-pill) neo vào .chip.on bằng CSS anchor.
+   Khi chuyển trang, chữ từng tab đứng yên, viên nền trượt từ tab cũ sang tab mới (tên chuyển cảnh: motion.css).
+   Trình duyệt chưa có anchor: viên nền ẩn, tab đang chọn tự tô nền như cũ (button.css). */
+.chip-pill{display:none}
+@supports (anchor-name:--a) and (position-anchor:--a){
+  .chips{position:relative}
+  .chip-pill ~ .chip{z-index:1}
+  .chip-pill ~ .chip.on{anchor-name:--chip-on;background:none}
+  .chip-pill{display:block;position:absolute;position-anchor:--chip-on;top:anchor(top);bottom:anchor(bottom);left:anchor(left);right:anchor(right);
+    border-radius:999px;background:var(--fg);pointer-events:none}
+}

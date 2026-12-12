@@ -1,0 +1,106 @@
+/* ═════ Chuyển động dùng chung ═════
+   File này nằm cuối gói CSS để các trạng thái ẩn/hiện ở đây đè được lên kiểu của thành phần.
+
+   ── Hiện dần khi cuộn tới ──
+   Hiện dần khi cuộn tới (kiểu Framer): mờ sang rõ, trồi lên, đường cong "lò xo" tắt dần, các khối so le.
+   JS (assets/js/features/reveal.js) gắn .rv cho khối nằm dưới màn hình rồi gỡ khi đã hiện xong, để độ trễ so le không làm chậm hiệu ứng rê chuột. */
+.rv{transition:opacity .7s var(--spring),transform 1s var(--spring),filter .7s var(--spring);transition-delay:calc(var(--i,0) * 70ms)}
+.rv-pre{opacity:0;transform:translateY(36px) scale(.97);filter:blur(6px)}
+.card.rv-pre,.cat-tile.rv-pre,.post-card.rv-pre{filter:none}          /* khối có ảnh: chỉ mờ và trồi, nhẹ máy */
+.rail .card.rv-pre{transform:translateX(64px)}                       /* hàng cuộn ngang: thẻ trượt vào từ phải */
+.rv-pre:has(.w){opacity:1;transform:none;filter:none}               /* tiêu đề đã tách chữ: để từng chữ tự hiện */
+/* Tiêu đề: chữ hiện lần lượt, từ mờ sang rõ */
+.w{display:inline-block;transition:opacity .6s var(--ease-out),filter .6s var(--ease-out),transform .6s var(--ease-out);
+  transition-delay:calc(var(--w,0) * 35ms + 60ms)}
+.rv-pre .w{opacity:0;filter:blur(8px);transform:translateY(.32em)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes pagein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* Trang con hiện ra nhẹ khi vào (trình duyệt chưa có chuyển trang) */
+@supports not (view-transition-name:none){
+  main > .wrap:first-child{animation:pagein .5s var(--ease-out) both}
+  .pdp .gallery{animation:rise .8s var(--ease-out) .05s both}
+}
+
+/* ── Chuyển trang mượt (View Transitions) ──
+   Viên thuốc đầu trang đứng yên; nội dung cũ lui nhanh, nội dung mới trồi lên.
+   Ảnh sản phẩm bay từ thẻ sang ảnh lớn ở trang chi tiết (và ngược lại khi Quay lại). */
+@view-transition{navigation:auto}
+.hdr{view-transition-name:hdr}
+.g-main figure:first-child img:not(.g-bg),.vt-photo{view-transition-name:pimg}   /* .vt-photo: ảnh thẻ được bấm (page-transition.js) */
+::view-transition-group(hdr),::view-transition-old(hdr),::view-transition-new(hdr){animation:none}
+::view-transition-old(root){animation:vt-out .16s ease-in both}
+::view-transition-new(root){animation:vt-in .38s var(--ease-out) .06s both}
+@keyframes vt-out{to{opacity:0;transform:translateY(-8px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(14px)}}
+::view-transition-group(pimg){animation-duration:.5s;animation-timing-function:var(--ease-out);z-index:2}
+::view-transition-old(pimg),::view-transition-new(pimg){height:100%;object-fit:cover;animation-duration:.5s}
+/* Tab danh mục (listing.html): chữ từng tab đứng yên tại chỗ, viên nền trượt sang tab mới chọn */
+.chip-pill{view-transition-name:chip-pill}
+.chip-pill ~ .chip{view-transition-class:chip}
+.chip-pill ~ a:nth-of-type(1){view-transition-name:chip-1}
+.chip-pill ~ a:nth-of-type(2){view-transition-name:chip-2}
+.chip-pill ~ a:nth-of-type(3){view-transition-name:chip-3}
+.chip-pill ~ a:nth-of-type(4){view-transition-name:chip-4}
+.chip-pill ~ a:nth-of-type(5){view-transition-name:chip-5}
+.chip-pill ~ a:nth-of-type(6){view-transition-name:chip-6}
+.chip-pill ~ a:nth-of-type(7){view-transition-name:chip-7}
+.chip-pill ~ a:nth-of-type(8){view-transition-name:chip-8}
+.chip-pill ~ a:nth-of-type(9){view-transition-name:chip-9}
+.chip-pill ~ a:nth-of-type(10){view-transition-name:chip-10}
+.chip-pill ~ a:nth-of-type(11){view-transition-name:chip-11}
+.chip-pill ~ a:nth-of-type(12){view-transition-name:chip-12}
+.chip-pill ~ a:nth-of-type(13){view-transition-name:chip-13}
+.chip-pill ~ a:nth-of-type(14){view-transition-name:chip-14}
+.chip-pill ~ a:nth-of-type(15){view-transition-name:chip-15}
+.chip-pill ~ a:nth-of-type(16){view-transition-name:chip-16}
+::view-transition-group(chip-pill){animation-duration:.5s;animation-timing-function:var(--spring)}
+::view-transition-group(*.chip){animation-duration:.5s;animation-timing-function:var(--spring)}
+
+/* ── Chuyển động theo cuộn (chỉ CSS, chạy trên luồng đồ họa) ──
+   Tiêu đề đầu trang lùi xa, hình bếp phóng tới, khung showroom phóng lên, chữ EUROGOLD trồi lên từng chữ cái.
+   Không làm ảnh trôi hay phóng bên trong khung bo góc: lớp ảnh tách riêng cần mặt nạ bo góc, quay lại tab thì
+   góc hiện vuông một nhịp rồi mới bo. Trình duyệt chưa hỗ trợ: trang đứng yên, không lỗi. */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .hero-copy{animation:heroOut linear both;animation-timeline:scroll(root);animation-range:0 70vh}
+    @keyframes heroOut{to{opacity:0;transform:translateY(-48px) scale(.94)}}
+    .stage-clip{transform-origin:50% 0;animation:stageIn linear both;animation-timeline:scroll(root);animation-range:0 60vh}
+    @keyframes stageIn{from{transform:scale(.94)}to{transform:none}}
+    .visit-in{animation:boxIn linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
+    @keyframes boxIn{from{transform:scale(.9);opacity:.4}to{transform:none;opacity:1}}
+    .ftr-mark{view-timeline:--mark}
+    .ftr-mark i{animation:letterUp linear both;animation-timeline:--mark;
+      animation-range:entry calc(var(--k) * 6%) entry calc(55% + var(--k) * 6%)}
+    @keyframes letterUp{from{transform:translateY(105%)}to{transform:none}}
+  }
+}
+
+/* ── Mờ đi khi cuộn qua: hiệu ứng ra của "hiện dần khi cuộn tới" ──
+   Khối trôi lên dưới đầu trang thì mờ và lùi nhẹ, chạy theo thanh cuộn (cuộn ngược lại thì hiện lại).
+   Chỉ mờ trong 120px cuối của khối, nên khối cao vẫn đọc được tới dòng cuối. Vùng tính bắt đầu dưới đầu trang
+   (--nav-h). JS (reveal.js) gắn .rv-exit; ra ở mép dưới khi cuộn lên cũng do reveal.js lo. */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .rv-exit{animation:rv-exit linear forwards;animation-timeline:view(block var(--nav-h) 0px);
+      animation-range:exit calc(100% - 120px) exit 100%}
+    @keyframes rv-exit{to{opacity:0;transform:translateY(-14px) scale(.98)}}
+  }
+}
+
+/* ── Hiện / ẩn có hiệu ứng vào và ra ──
+   Quy tắc của cả web: thứ gì có hiệu ứng vào thì có hiệu ứng ra, và ra nhanh hơn vào.
+   Phần tử có class .fx được bật tắt bằng EG.show(el, on) (assets/js/core.js); .fx-out vừa là điểm đầu khi vào,
+   vừa là điểm cuối khi ra. Mặc định bên dưới: mờ dần và trôi 6px. Viết bằng :where() (độ ưu tiên 0), nên thành phần
+   muốn dáng riêng chỉ cần viết .ten.fx-out trong file của nó (header.css: gợi ý, huy hiệu; product.css: ảnh phóng to).
+   Đang dùng .fx: hộp gợi ý, ảnh phóng to, huy hiệu giỏ, giá gốc và "Tiết kiệm", nút "Xem thêm", ghi chú phí ship,
+   khối giỏ hàng và trạng thái giỏ trống. Thành phần có cách riêng: menu sản phẩm (mega.css), ngăn kéo (drawer.css),
+   thông báo (toast.css), thanh mua dính và mô tả (product.css), dòng trong giỏ (cart.css). */
+:where(.fx){transition:opacity .28s var(--ease-out),transform .4s var(--ease-out)}
+:where(.fx.fx-out){opacity:0;transform:translateY(6px);transition-duration:.16s}
+
+/* ── Người dùng bật "giảm chuyển động": tắt hết ── */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .tick circle,.tick path{stroke-dashoffset:0}
+  @view-transition{navigation:none}
+}

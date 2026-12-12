@@ -1,0 +1,22 @@
+{# Ngăn kéo menu trên điện thoại (mở bằng nút ☰ ở đầu trang).
+   CSS: assets/css/components/drawer.css. JS: assets/js/features/drawer.js. -#}
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
+  <div class="drawer-bg" data-close></div>
+  <nav class="drawer-panel" aria-label="Danh mục sản phẩm">
+    <div class="drawer-head"><span class="brand">EUROGOLD</span>
+      <button class="icon-btn" type="button" data-close aria-label="Đóng menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <a class="plain sale-link" href="{{ url_for('shop.on_sale') }}">Khuyến mãi</a>
+    {% for g in MENU %}
+      {% if g.children %}
+      <details><summary>{{ g.label }}</summary><ul>
+        <li><a href="{{ url_for('shop.category', slug=g.slug) }}">Tất cả {{ g.label|lower }}</a></li>
+        {% for c in g.children %}<li><a href="{{ url_for('shop.category', slug=c.slug) }}">{{ c.label }}</a></li>{% endfor %}
+      </ul></details>
+      {% else %}<a class="plain" href="{{ url_for('shop.category', slug=g.slug) }}">{{ g.label }}</a>{% endif %}
+    {% endfor %}
+    <a class="plain" href="{{ url_for('content.news') }}">Tin tức</a>
+    <a class="plain" href="{{ url_for('orders.lookup') }}">Tra cứu đơn hàng</a>
+    <a class="plain" href="{{ url_for('content.contact') }}">Showroom và liên hệ</a>
+  </nav>
+</div>

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Showroom và liên hệ · Eurogold Việt Nam{% endblock %}
+{% block description %}Showroom Eurogold tại Hà Nội (Trần Quang Diệu, Đống Đa) và TP. Hồ Chí Minh (Gò Vấp). Hotline {{ cfg.HOTLINE }}, xem catalogue phụ kiện tủ bếp.{% endblock %}
+{% block main %}
+<div class="wrap">
+  <h1 class="page-title">Showroom và liên hệ</h1>
+  <div class="contact">
+    <div class="contact-col">
+      {% for city, addr in cfg.SHOWROOMS %}
+      <div class="fieldset"><span class="muted kicker">Showroom {{ city }}</span>
+        <b class="addr">{{ addr }}</b>
+        <span class="muted">Có chỗ để ô tô</span>
+        <a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query={{ (addr ~ ', ' ~ city)|urlencode }}">Chỉ đường</a></div>
+      {% endfor %}
+    </div>
+    <div class="contact-col">
+      <div class="fieldset">
+        <span class="muted kicker">Gọi mua hàng</span>
+        <a href="tel:+84{{ (cfg.HOTLINE|replace(' ', ''))[1:] }}" class="hotline">{{ cfg.HOTLINE }}</a>
+        <span>Cố định: {{ cfg.TEL }}</span><span>Email: {{ cfg.EMAIL }}</span>
+      </div>
+      {% if catalogues %}
+      <div class="fieldset"><b class="box-title">Catalogue</b>
+        {% for c in catalogues %}<a class="link" href="{{ c.url }}" target="_blank" rel="noopener">{{ c.title }} (PDF, {{ (c.size / 1048576)|round|int }} MB)</a>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

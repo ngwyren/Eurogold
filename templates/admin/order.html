@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import status as st %}
+{% block title %}Đơn {{ o.code }}{% endblock %}
+{% block main %}
+<p class="crumbs"><a href="{{ url_for('admin.orders') }}">Đơn hàng</a><span aria-hidden="true">/</span><span>{{ o.code }}</span></p>
+<div class="adm-head"><h1 class="h2">{{ o.code }}</h1>{{ st(o.status) }}</div>
+<div class="two">
+  <div class="adm-col">
+    <div class="tbl-wrap"><table class="tbl narrow">
+      <thead><tr><th></th><th>Sản phẩm</th><th class="r">Đơn giá</th><th class="r">SL</th><th class="r">Thành tiền</th></tr></thead>
+      <tbody>
+      {% for it in items %}
+      <tr><td><img src="{{ thumb(it.image) }}" alt=""></td>
+        <td>{{ it.name }}{% if it.variant %}<br><span class="muted">{{ it.variant }}</span>{% endif %}{% if it.sku %}<br><span class="muted">Mã: {{ it.sku }}</span>{% endif %}</td>
+        <td class="r">{{ it.price|vnd }}</td><td class="r">{{ it.qty }}</td><td class="r">{{ (it.price * it.qty)|vnd }}</td></tr>
+      {% endfor %}
+      <tr><td colspan="4" class="r">Tạm tính</td><td class="r">{{ o.subtotal|vnd }}</td></tr>
+      <tr><td colspan="4" class="r">Vận chuyển</td><td class="r">{{ shipping_text(o) }}</td></tr>
+      <tr><td colspan="4" class="r"><b>Tổng cộng</b></td><td class="r"><b>{{ o.total|vnd }}</b></td></tr>
+      </tbody>
+    </table></div>
+    <div class="fieldset">
+      <b class="box-title">Khách hàng</b>
+      <span>{{ o.name }} · <a class="link" href="tel:{{ o.phone }}">{{ o.phone }}</a>{% if o.email %} · {{ o.email }}{% endif %}</span>
+      <span>{{ o.address }}, {{ o.province }}</span>
+      <span class="muted">{{ PAYMENTS[o.payment] }} · Đặt lúc {{ o.created_at }}</span>
+      {% if o.note %}<p class="adm-note"><b>Ghi chú của khách:</b> {{ o.note }}</p>{% endif %}
+    </div>
+  </div>
+  <form class="fieldset" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <b class="box-title">Xử lý đơn</b>
+    <div class="field"><label for="status">Trạng thái</label>
+      <select id="status" name="status">{% for k, v in ORDER_STATUS.items() %}<option value="{{ k }}" {% if o.status == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="shipping">Phí vận chuyển (₫)</label><input id="shipping" name="shipping" type="number" min="0" step="1" value="{{ o.shipping if o.shipping_quoted else '' }}" placeholder="Báo sau"></div>
+    <div class="field"><label for="admin_note">Ghi chú nội bộ</label><textarea id="admin_note" name="admin_note">{{ o.admin_note }}</textarea></div>
+    <button class="btn" type="submit">Lưu</button>
+  </form>
+</div>
+{% endblock %}

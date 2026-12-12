@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block title %}Đăng nhập{% endblock %}
+{% block main %}
+<form class="fieldset adm-login" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <h1>Quản trị Eurogold</h1>
+  {% if error %}<p class="flash" role="alert">{{ error }}</p>{% endif %}
+  <div class="field"><label for="password">Mật khẩu</label><input id="password" name="password" type="password" autocomplete="current-password" required autofocus></div>
+  <button class="btn" type="submit">Đăng nhập</button>
+</form>
+{% endblock %}

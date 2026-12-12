@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% from "macros.html" import card, mark %}
+{% block head %}
+{% set shop = {"@type": "HomeAndConstructionBusiness", "telephone": "+84936996226", "email": cfg.EMAIL, "url": abs_url("/"),
+                "parentOrganization": {"@id": abs_url("/#org")}} %}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@graph": [
+  {"@type": "Organization", "@id": abs_url("/#org"), "name": "Eurogold Việt Nam", "url": abs_url("/"),
+   "logo": abs_url("/static/favicon.svg"), "telephone": "+84936996226", "email": cfg.EMAIL},
+  {"@type": "WebSite", "name": "Eurogold Việt Nam", "url": abs_url("/"), "inLanguage": "vi",
+   "potentialAction": {"@type": "SearchAction", "target": abs_url("/tim-kiem?q={q}"), "query-input": "required name=q"}},
+  dict(shop, name="Eurogold Việt Nam · Showroom Hà Nội", address={"@type": "PostalAddress",
+       "streetAddress": "Số 9, Ngõ 8, Trần Quang Diệu", "addressLocality": "Đống Đa", "addressRegion": "Hà Nội", "addressCountry": "VN"}),
+  dict(shop, name="Eurogold Việt Nam · Showroom TP. Hồ Chí Minh", address={"@type": "PostalAddress",
+       "streetAddress": "001 Lô B, Hẻm 193, Đường Số 20, Phường 5", "addressLocality": "Gò Vấp", "addressRegion": "TP. Hồ Chí Minh", "addressCountry": "VN"})
+]}|tojson }}</script>
+{% endblock %}
+{% block main %}
+<section class="hero">
+  <div class="wrap hero-copy">
+    <h1>
+      <span class="ln"><span class="wd" style="--i:0">Gọn</span> <span class="wd" style="--i:1">gàng,</span></span>
+      <span class="ln"><span class="wd" style="--i:2">từ</span> <span class="wd" style="--i:3">bên</span> <span class="wd" style="--i:4">trong.</span></span>
+    </h1>
+  </div>
+  <div class="wrap stage">
+    <div class="stage-clip">
+      <svg class="scene" id="scene" viewBox="0 0 1240 540" role="group" aria-label="Gian bếp: chọn một món để xem danh mục"></svg>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="danh-muc">
+  <div class="wrap">
+    <div class="sec-head"><h2 class="h2 rv">Danh mục</h2></div>
+    <div class="cats">
+      {% for t in tiles %}
+      <a class="cat-tile rv" href="{{ url_for('shop.category', slug=t.slug) }}">
+        <span class="im">{% if t.image %}<img src="{{ thumb(t.image) }}" alt="" loading="lazy" decoding="async">{% endif %}</span>
+        <b>{{ t.label }}</b><small>{{ t.count }} sản phẩm</small>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if featured %}
+<section class="sec flush-top">
+  <div class="wrap sec-head">
+    <h2 class="h2 rv">Bán chạy</h2>
+    <div class="arrows" data-rail="railFeatured"><button type="button" data-dir="-1" aria-label="Xem sản phẩm trước">‹</button><button type="button" data-dir="1" aria-label="Xem sản phẩm tiếp">›</button></div>
+  </div>
+  <div class="rail" id="railFeatured">{% for p in featured %}{{ card(p, loop.index0) }}{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if sale %}
+<section class="sec flush-top">
+  <div class="wrap">
+    <div class="sec-head"><h2 class="h2 rv">Giảm đến {{ sale[0].discount }}%</h2><a class="link" href="{{ url_for('shop.on_sale') }}">Tất cả</a></div>
+    <div class="grid rows">{% for p in sale %}{{ card(p, loop.index0) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<section class="wrap" aria-label="Cam kết của Eurogold">
+  <div class="promise">
+    <div class="rv">{{ mark('0₫') }}<p>Phí giao hàng, đơn từ {{ cfg.FREE_SHIPPING_FROM|vnd }}</p></div>
+    <div class="rv">{{ mark('24/7') }}<p>Tư vấn, lắp đặt tại nhà</p></div>
+    <div class="rv">{{ mark('100%') }}<p>Chính hãng, kiểm hàng khi nhận</p></div>
+    <div class="rv">{{ mark('150%') }}<p>Hoàn tiền nếu là hàng giả</p></div>
+  </div>
+</section>
+
+{% if newest %}
+<section class="sec">
+  <div class="wrap sec-head">
+    <h2 class="h2 rv">Mới về</h2>
+    <div class="arrows" data-rail="railNew"><button type="button" data-dir="-1" aria-label="Xem sản phẩm trước">‹</button><button type="button" data-dir="1" aria-label="Xem sản phẩm tiếp">›</button></div>
+  </div>
+  <div class="rail" id="railNew">{% for p in newest %}{{ card(p, loop.index0) }}{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if posts %}
+<section class="sec flush-top">
+  <div class="wrap">
+    <div class="sec-head"><h2 class="h2 rv">Mẹo cho căn bếp</h2><a class="link" href="{{ url_for('content.news') }}">Tất cả</a></div>
+    <div class="posts">{% for x in posts %}
+      <a class="post-card rv" href="{{ url_for('content.post', slug=x.slug) }}">
+        <span class="post-im"><img src="{{ thumb(x.image) }}" alt="" loading="lazy" decoding="async"></span>
+        <time datetime="{{ x.date }}">{{ x.date|vndate }}</time><h2>{{ x.title }}</h2>
+      </a>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<section class="visit sec">
+  <div class="wrap">
+    <div class="visit-in">
+      <div class="visit-head">
+        <p class="tag"><i></i>Showroom</p>
+        <h2 class="h2">Đến xem tận nơi</h2>
+        <a class="btn go" href="{{ url_for('content.contact') }}">Showroom và catalogue<span class="ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+      </div>
+      <dl class="visit-list">
+        {% for city, addr in cfg.SHOWROOMS %}
+        <div class="vrow">
+          <dt>{{ city }}</dt>
+          <dd><b>{{ addr }}</b>
+            <a class="vlink" href="https://www.google.com/maps/search/?api=1&amp;query={{ (addr ~ ', ' ~ city)|urlencode }}" target="_blank" rel="noopener">Chỉ đường<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></a></dd>
+        </div>
+        {% endfor %}
+        <div class="vrow">
+          <dt>Hẹn giờ</dt>
+          <dd><a class="vtel" href="tel:+84{{ (cfg.HOTLINE|replace(' ', ''))[1:] }}">{{ cfg.HOTLINE }}</a><span class="muted">Có chỗ đỗ ô tô</span></dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('js/scene.js') }}" defer></script>{% endblock %}

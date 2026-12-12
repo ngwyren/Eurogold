@@ -1,0 +1,94 @@
+"""Cửa hàng: trang chủ, danh mục, khuyến mãi, tìm kiếm, gợi ý khi gõ, trang sản phẩm."""
+import math
+
+from flask import Blueprint, abort, jsonify, redirect, render_template, request, url_for
+
+from .. import catalog, content
+from ..format import vnd
+from .common import page_arg
+
+bp = Blueprint("shop", __name__)
+
+
+@bp.route("/")
+def home():
+    # Mỗi dòng sản phẩm chỉ hiện một lần (không lặp 4 cỡ của cùng một giá bát)
+    featured, _ = catalog.list_products(featured=True, per_page=60)
+    # Khuyến mãi ở trang chủ: món chính (từ 1 triệu), không phải phụ kiện lẻ vài chục nghìn
+    sale, _ = catalog.list_products(on_sale=True, sort="giam-gia", per_page=40, min_price=1_000_000)
+    newest, _ = catalog.list_products(sort="moi", per_page=40)
+    tiles = []
+    for group in catalog.menu():
+        top, n = catalog.list_products(catalog.category_ids(group), per_page=1)
+        if n:
+            tiles.append({"slug": group["slug"], "label": group["label"], "count": n,
+                          "image": top[0]["image"] if top else group.get("image")})
+    return render_template("shop/home.html", tiles=tiles, posts=content.get().posts[:3],
+                           featured=catalog.one_per_family(featured, 12),
+                           sale=catalog.one_per_family(sale, 10),
+                           newest=catalog.one_per_family(newest, 8))
+
+
+def _listing(title, query, default_sort, **ctx):
+    """Trang danh sách dùng chung cho danh mục, khuyến mãi, tìm kiếm."""
+    page = page_arg()
+    sort = catalog.sort_key(request.args.get("sap-xep"), default_sort)
+    products, total = catalog.list_products(sort=sort, page=page, **query) if query is not None else ([], 0)
+    pages = max(1, math.ceil(total / catalog.PER_PAGE))
+    if page > pages:
+        abort(404)  # trang vượt quá số trang: không hiện "24 sản phẩm" cạnh "Danh mục đang cập nhật"
+    ctx.setdefault("cat", None)
+    ctx.setdefault("parent", None)
+    ctx.setdefault("siblings", [])
+    return render_template("shop/listing.html", title=title, products=products, total=total, page=page, pages=pages,
+                           sort=sort, sorts=catalog.SORTS, **ctx)
+
+
+@bp.route("/danh-muc/<slug>")
+def category(slug):
+    if slug in catalog.MERGED:   # danh mục trùng đã gộp: chuyển hẳn sang mục chính
+        return redirect(url_for("shop.category", slug=catalog.MERGED[slug]), 301)
+    cats = catalog.all_categories()
+    c = cats.get(slug)
+    if not c:
+        abort(404)
+    parent = next((dict(cats[s], name=catalog.display_name(cats[s]))     # tên gọn như trên menu
+                   for s, kids in catalog.MENU if slug in kids and s in cats), None)
+    group = next((s for s, kids in catalog.MENU if s == slug or slug in kids), None)
+    siblings = next((g["children"] for g in catalog.menu() if g["slug"] == group), []) if group else []
+    return _listing(catalog.display_name(c), {"cat_ids": catalog.category_ids(c)}, "noi-bat",
+                    cat=c, parent=parent, siblings=siblings, group_slug=group)
+
+
+@bp.route("/khuyen-mai")
+def on_sale():
+    return _listing("Khuyến mãi", {"on_sale": True}, "giam-gia")
+
+
+@bp.route("/tim-kiem")
+def search():
+    q = (request.args.get("q") or "").strip()[:80]
+    return _listing(f"Kết quả cho “{q}”" if q else "Tìm kiếm", {"q": q} if q else None, "noi-bat", q=q)
+
+
+@bp.route("/api/goi-y")
+def suggest():
+    """Gợi ý khi gõ ở ô tìm kiếm: 6 sản phẩm đầu và tổng số kết quả."""
+    q = (request.args.get("q") or "").strip()[:80]
+    if len(q) < 2:
+        return jsonify({"total": 0, "items": []})
+    items, total = catalog.list_products(q=q, per_page=6)
+    return jsonify({"total": total, "items": [
+        {"name": p["name"], "url": url_for("shop.product", slug=p["slug"]),
+         "price": vnd(p["price"]) if p["price"] else "Liên hệ", "image": catalog.thumb(p["image"])} for p in items]})
+
+
+@bp.route("/sp/<slug>")
+def product(slug):
+    p = catalog.get_product(slug)
+    if not p:
+        abort(404)
+    family = catalog.family(p)
+    family_ids = {x["id"] for x in family}
+    related = catalog.one_per_family([r for r in catalog.related(p, limit=40) if r["id"] not in family_ids], 10)
+    return render_template("shop/product.html", p=p, family=family, related=related, crumbs=catalog.breadcrumb_for(p))

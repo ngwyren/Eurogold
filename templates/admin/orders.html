@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import status as st, pager %}
+{% block title %}Đơn hàng{% endblock %}
+{% block main %}
+<h1 class="h2 adm-title">Đơn hàng</h1>
+<div class="stats">
+  <div class="stat"><span>Đơn mới chờ xử lý</span><b>{{ counts.get('moi', 0) }}</b></div>
+  <div class="stat"><span>Hôm nay</span><b>{{ stats.n }} đơn · {{ stats.revenue|vnd }}</b></div>
+  <div class="stat"><span>Tháng này</span><b>{{ month.n }} đơn · {{ month.revenue|vnd }}</b></div>
+</div>
+<form class="filters" method="get">
+  <a class="chip {% if not status %}on{% endif %}" href="{{ url_for('admin.orders') }}">Tất cả</a>
+  {% for k, v in ORDER_STATUS.items() %}<a class="chip {% if status == k %}on{% endif %}" href="?trang-thai={{ k }}">{{ v }}<small>{{ counts.get(k, 0) }}</small></a>{% endfor %}
+  <label class="sr" for="oq">Tìm đơn</label>
+  <input id="oq" type="search" name="q" value="{{ q }}" placeholder="Mã đơn, tên hoặc số điện thoại">
+</form>
+{% if orders %}
+<div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th>Mã đơn</th><th>Thời gian</th><th>Khách hàng</th><th>Tỉnh</th><th>Thanh toán</th><th class="r">SL</th><th class="r">Tổng</th><th>Trạng thái</th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+  <tr>
+    <td><a class="row-link" href="{{ url_for('admin.order_detail', code=o.code) }}">{{ o.code }}</a></td>
+    <td class="num">{{ o.created_at[11:16] }} {{ o.created_at[8:10] }}/{{ o.created_at[5:7] }}</td>
+    <td>{{ o.name }}<br><span class="muted num">{{ o.phone }}</span></td>
+    <td>{{ o.province }}</td>
+    <td>{{ 'COD' if o.payment == 'cod' else 'Chuyển khoản' }}</td>
+    <td class="r">{{ o['items'] }}</td>
+    <td class="r">{{ o.total|vnd }}</td>
+    <td>{{ st(o.status) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{{ pager(page, pages) }}
+{% else %}
+<div class="empty"><h2>Chưa có đơn hàng</h2><p class="muted">Đơn khách đặt trên website sẽ hiện ở đây.</p></div>
+{% endif %}
+{% endblock %}

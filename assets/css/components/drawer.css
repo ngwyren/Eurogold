@@ -1,0 +1,37 @@
+/* ═════ Ngăn kéo menu (điện thoại): trượt từ trái, chữ lớn, từng mục trượt vào lần lượt ═════
+   JS: assets/js/features/drawer.js (mở, đóng, giữ con trỏ bàn phím trong menu). */
+html.drawer-open{overflow:hidden}                                  /* khoá cuộn trang khi ngăn kéo mở */
+.drawer{position:fixed;inset:0;z-index:var(--z-drawer);visibility:hidden;transition:visibility 0s .4s}   /* đóng: chờ trượt ra xong mới ẩn */
+.drawer.open{visibility:visible;transition-delay:0s}
+.drawer-bg{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;transition:opacity .3s}
+.drawer.open .drawer-bg{opacity:1}
+.drawer-panel{position:absolute;left:0;top:0;bottom:0;width:min(88vw,380px);background:var(--surface);overflow:auto;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));
+  transform:translateX(-100%);transition:transform .4s var(--ease-out)}
+.drawer.open .drawer-panel{transform:none}
+/* Đóng nhanh và gọn hơn mở */
+.drawer:not(.open){transition-delay:.25s}
+.drawer:not(.open) .drawer-panel{transition:transform .25s cubic-bezier(.4,0,1,1)}
+.drawer:not(.open) .drawer-bg{transition-duration:.2s}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.drawer details{border-bottom:1px solid var(--line)}
+.drawer summary,.drawer .plain{padding:15px 0;font:600 21px var(--display);letter-spacing:-.025em}
+.drawer summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.drawer summary::-webkit-details-marker{display:none}
+.drawer summary::after{content:"+";font-weight:400;font-size:22px;color:var(--muted);transition:transform .3s}
+.drawer details[open] summary::after{transform:rotate(45deg)}
+.drawer ul{list-style:none;margin:0;padding:0 0 14px;display:grid;gap:2px}
+/* Mở / đóng nhóm danh mục: cao dần và thấp dần (trình duyệt chưa hỗ trợ ::details-content thì mở ngay) */
+.drawer details::details-content{block-size:0;overflow:hidden;transition:block-size .35s var(--ease-out),content-visibility .35s allow-discrete}
+.drawer details[open]::details-content{block-size:auto}
+.drawer li a{display:block;padding:8px 0;color:var(--muted)}
+.drawer .plain{display:block;border-bottom:1px solid var(--line)}
+/* Từng mục trượt vào cách nhau 35ms */
+.drawer.open .drawer-panel > *{animation:dIn .55s var(--ease-out) both}
+.drawer.open .drawer-panel > :nth-child(2){animation-delay:80ms}  .drawer.open .drawer-panel > :nth-child(3){animation-delay:115ms}
+.drawer.open .drawer-panel > :nth-child(4){animation-delay:150ms} .drawer.open .drawer-panel > :nth-child(5){animation-delay:185ms}
+.drawer.open .drawer-panel > :nth-child(6){animation-delay:220ms} .drawer.open .drawer-panel > :nth-child(7){animation-delay:255ms}
+.drawer.open .drawer-panel > :nth-child(8){animation-delay:290ms} .drawer.open .drawer-panel > :nth-child(9){animation-delay:325ms}
+.drawer.open .drawer-panel > :nth-child(10){animation-delay:360ms} .drawer.open .drawer-panel > :nth-child(11){animation-delay:395ms}
+.drawer.open .drawer-panel > :nth-child(12){animation-delay:430ms} .drawer.open .drawer-panel > :nth-child(13){animation-delay:465ms}
+@keyframes dIn{from{opacity:0;transform:translateX(-14px)}}

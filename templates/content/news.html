@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Tin tức và mẹo cho căn bếp · Eurogold Việt Nam{% endblock %}
+{% block description %}Mẹo sắp xếp bếp gọn gàng, cách chọn phụ kiện tủ bếp, phân biệt inox 201, 304, 430 và xu hướng không gian bếp hiện đại từ Eurogold.{% endblock %}
+{% block main %}
+<div class="wrap">
+  <nav class="crumbs" aria-label="Đường dẫn"><a href="{{ url_for('shop.home') }}">Trang chủ</a><span aria-hidden="true">/</span><span>Tin tức</span></nav>
+  <header class="list-head news-head">
+    <h1>Tin tức</h1>
+  </header>
+  {% set lead = posts[0] %}
+  <a class="post-lead rv" href="{{ url_for('content.post', slug=lead.slug) }}">
+    <span class="post-im"><img src="{{ lead.image }}" alt="" fetchpriority="high"></span>
+    <span class="post-tx">
+      <time datetime="{{ lead.date }}">{{ lead.date|vndate }}</time>
+      <h2>{{ lead.title }}</h2>
+      <p>{{ lead.excerpt|truncate(200) }}</p>
+      <span class="link">Đọc bài</span>
+    </span>
+  </a>
+  {# Lưới 3 cột phải đủ hàng: phần lẻ (1 hoặc 2 bài) đưa lên hàng đôi bài lớn; lẻ 1 thì hàng đôi lấy 4 bài #}
+  {% set rest = posts[1:] %}
+  {% set k = [0, 4, 2][rest|length % 3] %}
+  {% for group, cls in [(rest[:k], 'posts duo'), (rest[k:], 'posts')] if group %}
+  <div class="{{ cls }}">
+    {% for p in group %}
+    <a class="post-card rv" href="{{ url_for('content.post', slug=p.slug) }}">
+      <span class="post-im"><img src="{{ thumb(p.image) }}" alt="" loading="lazy" decoding="async"></span>
+      <time datetime="{{ p.date }}">{{ p.date|vndate }}</time>
+      <h2>{{ p.title }}</h2>
+    </a>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

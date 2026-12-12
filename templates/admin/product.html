@@ -1,0 +1,45 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block main %}
+<p class="crumbs"><a href="{{ url_for('admin.products') }}">Sản phẩm</a><span aria-hidden="true">/</span><span>#{{ p.id }}</span></p>
+<form method="post" class="two">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <div class="adm-col">
+    <div class="fieldset">
+      <div class="field"><label for="name">Tên sản phẩm</label><input id="name" name="name" value="{{ p.name }}" required></div>
+      <div class="row2">
+        <div class="field"><label for="sku">Mã sản phẩm</label><input id="sku" name="sku" value="{{ p.sku }}"></div>
+        <div></div>
+      </div>
+      {% if not p.variations %}
+      <div class="row2">
+        <div class="field"><label for="price">Giá bán (₫) <span>0 = liên hệ</span></label><input id="price" name="price" type="number" min="0" step="1" value="{{ p.price }}"></div>
+        <div class="field"><label for="regular_price">Giá gốc (₫) <span>để hiện giảm giá</span></label><input id="regular_price" name="regular_price" type="number" min="0" step="1" value="{{ p.regular_price }}"></div>
+      </div>
+      {% endif %}
+      <div class="field"><label for="short_description">Mô tả ngắn (HTML)</label><textarea id="short_description" name="short_description" rows="6">{{ p.short_description }}</textarea></div>
+    </div>
+    {% if p.variations %}
+    <div class="tbl-wrap"><table class="tbl narrow">
+      <thead><tr><th>Phân loại</th><th class="r">Giá bán (₫)</th><th class="r">Giá gốc (₫)</th><th>Còn hàng</th></tr></thead>
+      <tbody>
+      {% for v in p.variations %}
+      <tr><td>{{ v.label }}<br><span class="muted">{{ v.sku }}</span></td>
+        <td class="r"><input aria-label="Giá bán {{ v.label }}" name="v{{ v.id }}_price" type="number" min="0" step="1" value="{{ v.price }}" class="num-input"></td>
+        <td class="r"><input aria-label="Giá gốc {{ v.label }}" name="v{{ v.id }}_regular" type="number" min="0" step="1" value="{{ v.regular_price }}" class="num-input"></td>
+        <td><label class="check"><input type="checkbox" name="v{{ v.id }}_stock" value="1" {% if v.in_stock %}checked{% endif %}><span class="sr">Còn hàng</span></label></td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% endif %}
+  </div>
+  <div class="fieldset">
+    {% if p.image %}<img src="{{ thumb(p.image) }}" alt="" class="adm-photo">{% endif %}
+    <label class="check"><input type="checkbox" name="visible" value="1" {% if p.visible %}checked{% endif %}> Hiện trên website</label>
+    <label class="check"><input type="checkbox" name="in_stock" value="1" {% if p.in_stock %}checked{% endif %}> Còn hàng</label>
+    <label class="check"><input type="checkbox" name="featured" value="1" {% if p.featured %}checked{% endif %}> Nổi bật (hiện ở mục Bán chạy)</label>
+    <button class="btn" type="submit">Lưu thay đổi</button>
+    <a class="link" href="{{ url_for('shop.product', slug=p.slug) }}" target="_blank" rel="noopener">Xem trên website</a>
+  </div>
+</form>
+{% endblock %}

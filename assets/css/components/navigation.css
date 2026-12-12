@@ -1,0 +1,22 @@
+/* ═════ Điều hướng trong trang: đường dẫn, tiêu đề trang, thanh công cụ danh sách, phân trang, trạng thái trống ═════ */
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:13.5px;color:var(--muted);padding-top:22px}
+.crumbs a:hover{color:var(--fg)}
+.crumbs span[aria-hidden]{opacity:.5}
+
+/* Tiêu đề trang (liên hệ, chính sách, giỏ hàng, đặt hàng, tra cứu đơn): chữ hoa, căn giữa như tiêu đề mục (base.css) */
+.page-title{font-size:clamp(1.7rem,3.6vw,2.6rem);line-height:1.22;letter-spacing:.01em;text-transform:uppercase;text-align:center;padding-block:28px 26px}
+
+.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-block:22px 18px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.toolbar .count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.pager{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding-block:48px 8px}
+.pager a,.pager span{min-width:42px;height:42px;padding:0 10px;display:grid;place-items:center;border-radius:999px;font-weight:500;font-variant-numeric:tabular-nums}
+.pager a{background:var(--surface);transition:var(--tap)}
+.pager a:hover{box-shadow:var(--ring-strong)}
+.pager a:active{transform:scale(.96)}
+.pager .cur{background:var(--fg);color:var(--on-dark)}
+
+.empty{padding:60px 0;text-align:center;display:grid;gap:14px;justify-items:center}
+.empty h2{font-size:1.6rem}
+.empty p{text-wrap:pretty}
+.empty.full{padding-block:90px}                                     /* trang lỗi: trống cả trang */

@@ -1,0 +1,20 @@
+/* ═════ Chân trang ═════
+   Bốn cột liên kết, rồi chữ EUROGOLD lớn tràn chiều ngang, cắt ở đáy (dấu ấn các mẫu Framer).
+   Từng chữ cái trồi lên khi cuộn tới: xem motion.css. */
+.ftr{margin-top:clamp(60px,8vw,110px);border-top:1px solid var(--line);padding-top:52px;font-size:14px;color:var(--muted);overflow:hidden}
+.ftr-grid{display:grid;grid-template-columns:1.5fr repeat(3,minmax(0,1fr));gap:32px}
+.ftr .brand{color:var(--fg);display:inline-block;margin-bottom:12px}
+.ftr h2{font:600 13.5px var(--body);letter-spacing:0;color:var(--fg);margin-bottom:12px}
+.ftr ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ftr a:hover{color:var(--fg)}
+.ftr address{font-style:normal;display:grid;gap:8px}
+.ftr address b{color:var(--fg);font-weight:500}
+.legal{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;margin-top:48px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px}
+@media (max-width:820px){.ftr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ftr-grid > :first-child{grid-column:1/-1}}
+
+/* ── Chữ EUROGOLD lớn: cỡ chữ và chiều cao tính theo bề rộng khung, nên luôn vừa một dòng ── */
+.ftr-mark{max-width:var(--wrap);margin:clamp(28px,4vw,48px) auto 0;padding-inline:max(14px,env(safe-area-inset-left,0px));
+  height:calc((min(100vw,var(--wrap)) - 28px) * .119);overflow:hidden;user-select:none}
+.ftr-mark span{display:block;font:700 calc((min(100vw,var(--wrap)) - 28px) * .174)/.8 var(--display);letter-spacing:-.045em;
+  white-space:nowrap;text-align:center;color:var(--fg);overflow:visible;padding:0}
+/* Màu chữ cái: kiểu .mark dùng chung (components/mark.css); khung .ftr-mark tự cắt ở đáy */

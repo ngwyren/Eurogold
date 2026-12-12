@@ -1,0 +1,43 @@
+/* ═════ Biểu mẫu: khối nhóm, ô nhập, ô chọn, bộ tăng giảm số lượng, lựa chọn thanh toán ═════ */
+.form{display:grid;gap:28px}
+.fieldset{background:var(--surface);border-radius:var(--r);corner-shape:var(--smooth);padding:24px;display:grid;gap:16px;border:0;margin:0}
+.fieldset legend{float:left;width:100%;padding:0;font:600 1.2rem var(--display);letter-spacing:-.015em;margin-bottom:4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.row2{grid-template-columns:minmax(0,1fr)}}
+
+/* ── Ô nhập: nền xám, viền xanh khi gõ, viền đỏ khi sai ── */
+.field{display:grid;gap:6px}
+.field label{font-size:13.5px;font-weight:500}
+.field label span{color:var(--muted);font-weight:400}
+.field input,.field select,.field textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:var(--r-sm);corner-shape:var(--smooth);border:0;background:var(--bg);
+  box-shadow:inset 0 0 0 1px transparent;font-size:16px;transition:box-shadow .2s,background .2s}
+.field textarea{min-height:90px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.field.bad input,.field.bad select,.field.bad textarea{box-shadow:inset 0 0 0 1.5px var(--sale);background:var(--sale-soft)}
+.field .err{font-size:13px;color:var(--sale)}
+
+/* ── Chọn cách thanh toán: cả khối là nhãn bấm được ── */
+.pay{display:grid;gap:10px}
+.pay label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;padding:16px;border-radius:var(--r-sm);corner-shape:var(--smooth);box-shadow:var(--ring-strong);cursor:pointer;transition:var(--tap)}
+.pay label:has(input:checked){box-shadow:var(--ring-selected);background:var(--accent-soft)}
+.pay input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent)}
+.pay b{display:block;font-weight:600}
+.pay small{color:var(--muted);font-size:13.5px}
+.pay label:has(input:checked) small{color:var(--ink)}
+.note{font-size:13px;color:var(--muted)}
+
+/* ── Ô chọn dạng viên thuốc (sắp xếp) ── */
+.select{position:relative}
+.select select{appearance:none;height:40px;padding:0 38px 0 16px;border-radius:999px;border:0;background:var(--surface);box-shadow:var(--ring);font-size:14px;font-weight:500;cursor:pointer}
+.select::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+
+/* ── Bộ tăng giảm số lượng − 1 + (JS: assets/js/features/cart.js) ── */
+.stepper{display:inline-flex;align-items:center;height:48px;border-radius:999px;background:var(--surface);box-shadow:var(--ring-strong)}
+.stepper button{width:44px;height:100%;font-size:20px;display:grid;place-items:center;border-radius:999px;transition:var(--tap)}
+.stepper button:hover{background:var(--bg)}
+.stepper button:active{transform:scale(.96)}
+.stepper input{width:40px;border:0;background:transparent;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+.stepper input:focus{outline:none}
+.stepper:has(input:focus){box-shadow:var(--ring-selected)}   /* thay vòng tiêu điểm của ô số */
+.stepper.sm{height:40px}.stepper.sm button{width:40px;font-size:17px}.stepper.sm input{width:32px;font-size:14px}

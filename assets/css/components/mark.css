@@ -1,0 +1,14 @@
+/* ═════ Chữ lớn tô chuyển xanh: dấu ấn của web ═════
+   Cùng kiểu với chữ EUROGOLD ở chân trang: chữ đậm cỡ lớn, mỗi chữ cái tô xanh đậm sang xanh nhạt từ trên xuống.
+   Dùng cho con số và từ ngắn thay cho câu dài: cam kết ở trang chủ, mã lỗi, lời cảm ơn sau khi đặt hàng.
+   HTML: macro mark() trong templates/macros.html tách từng chữ cái thành <i style="--k:…">.
+   Vào: chữ cái trồi lên lần lượt khi khối chứa hiện ra (.rv-pre của reveal.js), hoặc ngay khi tải trang (.mark.in).
+   Ra: khối mờ đi khi cuộn qua (.rv-exit của reveal.js), hoặc cùng chuyển trang. Cỡ chữ: biến --size. */
+.mark{display:block;font:700 var(--size,clamp(64px,11vw,140px))/.95 var(--display);letter-spacing:-.045em;white-space:nowrap;
+  overflow:hidden;padding-block:.1em .02em;user-select:none}
+.mark i{font-style:normal;display:inline-block;
+  background:linear-gradient(180deg,var(--accent) 30%,var(--accent-tint));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  transition:transform .9s var(--spring);transition-delay:calc(var(--k,0) * 45ms + var(--i,0) * 120ms)}
+.rv-pre .mark i{transform:translateY(110%)}
+.mark.in i{animation:markIn .9s var(--spring) calc(var(--k,0) * 45ms + .1s) both}
+@keyframes markIn{from{transform:translateY(110%)}}

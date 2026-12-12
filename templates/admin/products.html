@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import pager %}
+{% block title %}Sản phẩm{% endblock %}
+{% block main %}
+<h1 class="h2 adm-title">Sản phẩm <span class="muted">{{ total }}</span></h1>
+<form class="filters" method="get">
+  <label class="sr" for="pq">Tìm sản phẩm</label>
+  <input id="pq" type="search" name="q" value="{{ q }}" placeholder="Tên hoặc mã sản phẩm">
+  {% for k, v in [('', 'Tất cả'), ('noi-bat', 'Nổi bật'), ('lien-he', 'Giá liên hệ'), ('het-hang', 'Hết hàng'), ('an', 'Đang ẩn')] %}
+  <a class="chip {% if loc == k %}on{% endif %}" href="?{{ qs(loc=k, trang=None) }}">{{ v }}</a>{% endfor %}
+</form>
+<div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th></th><th>Tên sản phẩm</th><th>Mã</th><th class="r">Giá bán</th><th class="r">Giá gốc</th><th>Tình trạng</th></tr></thead>
+  <tbody>
+  {% for p in products %}
+  <tr>
+    <td><img src="{{ thumb(p.image) }}" alt="" loading="lazy"></td>
+    <td><a class="row-link" href="{{ url_for('admin.product_edit', pid=p.id) }}">{{ p.name }}</a>{% if p.type == 'variable' %} <span class="muted">· nhiều phân loại</span>{% endif %}</td>
+    <td class="muted">{{ p.sku }}</td>
+    <td class="r">{{ p.price|vnd if p.price else 'Liên hệ' }}</td>
+    <td class="r muted">{{ p.regular_price|vnd if p.regular_price > p.price else '' }}</td>
+    <td>{% if not p.visible %}<span class="status huy">Đang ẩn</span>{% elif not p.in_stock %}<span class="status xac-nhan">Hết hàng</span>{% else %}<span class="status hoan-thanh">Đang bán</span>{% endif %}
+      {% if p.featured %}<span class="status moi">Nổi bật</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{{ pager(page, pages) }}
+{% endblock %}

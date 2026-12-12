@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "macros.html" import card, pager %}
+{% block title %}{{ title }}{% if page > 1 %} · Trang {{ page }}{% endif %} · Eurogold Việt Nam{% endblock %}
+{% block description %}{% if page > 1 %}Trang {{ page }}. {% endif %}{% if cat %}Mua {{ title|lower }} Eurogold chính hãng: {{ total }} sản phẩm, giá niêm yết rõ ràng. Miễn phí vận chuyển cho đơn từ {{ cfg.FREE_SHIPPING_FROM|vnd }}, giao toàn quốc.{% elif q is not defined %}{{ total }} sản phẩm Eurogold chính hãng đang giảm giá: phụ kiện tủ bếp, tủ áo, thiết bị bếp. Miễn phí vận chuyển cho đơn từ {{ cfg.FREE_SHIPPING_FROM|vnd }}.{% else %}{{ super() }}{% endif %}{% endblock %}
+{% block robots %}{% if q is defined or not products %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
+{% block canonical_href %}{{ abs_url(request.path) }}{% if page > 1 %}?trang={{ page }}{% endif %}{% endblock %}
+{% block head %}
+{% if cat %}<script type="application/ld+json">{{ breadcrumb_ld([parent] if parent else [], title)|tojson }}</script>{% endif %}
+{% endblock %}
+{% block main %}
+<div class="wrap">
+  <nav class="crumbs" aria-label="Đường dẫn">
+    <a href="{{ url_for('shop.home') }}">Trang chủ</a>
+    {% if parent %}<span aria-hidden="true">/</span><a href="{{ url_for('shop.category', slug=parent.slug) }}">{{ parent.name }}</a>{% endif %}
+    <span aria-hidden="true">/</span><span>{{ title }}</span>
+  </nav>
+  <header class="list-head">
+    <h1>{{ title }}</h1>
+  </header>
+
+  {% if siblings %}
+  <div class="scroller">
+  <button class="scroller-btn" type="button" data-dir="-1" tabindex="-1" aria-hidden="true">‹</button>
+  <nav class="chips scroller-list" aria-label="Danh mục con">
+    <span class="chip-pill" aria-hidden="true"></span>
+    <a class="chip {% if cat.slug == group_slug %}on{% endif %}" href="{{ url_for('shop.category', slug=group_slug) }}" {% if cat.slug == group_slug %}aria-current="page"{% endif %}>Tất cả</a>
+    {% for c in siblings %}
+    <a class="chip {% if c.slug == cat.slug %}on{% endif %}" href="{{ url_for('shop.category', slug=c.slug) }}" {% if c.slug == cat.slug %}aria-current="page"{% endif %}>{{ c.label }}<small>{{ c.n }}</small></a>
+    {% endfor %}
+  </nav>
+  <button class="scroller-btn" type="button" data-dir="1" tabindex="-1" aria-hidden="true">›</button>
+  </div>
+  {% endif %}
+
+  <div class="toolbar">
+    <span class="count" aria-live="polite">{{ total }} sản phẩm</span>
+    {% if total %}
+    <form class="select" method="get">
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+      <label class="sr" for="sort">Sắp xếp</label>
+      <select id="sort" name="sap-xep" data-autosubmit>
+        {% for k, v in sorts.items() %}<option value="{{ k }}" {% if k == sort %}selected{% endif %}>{{ v[0] }}</option>{% endfor %}
+      </select>
+      <noscript><button class="chip" type="submit">Áp dụng</button></noscript>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if products %}
+    <div class="grid">{% for p in products %}{{ card(p, loop.index0, eager=loop.index <= 4) }}{% endfor %}</div>
+    {{ pager(page, pages) }}
+  {% else %}
+    <div class="empty">
+      <h2>{% if q %}Không tìm thấy sản phẩm phù hợp{% else %}Danh mục đang cập nhật{% endif %}</h2>
+      <p class="muted">{% if q %}Thử từ khóa ngắn hơn, hoặc nhập mã sản phẩm như “EVI160G”.{% else %}Gọi {{ cfg.HOTLINE }} để được tư vấn sản phẩm phù hợp.{% endif %}</p>
+      <a class="btn" href="{{ url_for('shop.home') }}#danh-muc">Xem các danh mục</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

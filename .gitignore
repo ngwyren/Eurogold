@@ -1,0 +1,20 @@
+# Môi trường Python
+.venv/
+__pycache__/
+*.pyc
+
+# Dữ liệu chạy thật: đơn hàng (store.db), mật khẩu quản trị, khoá ký phiên. Không bao giờ đưa lên Git.
+instance/
+
+# Ảnh sản phẩm, ảnh thu nhỏ, catalogue PDF (~1,1 GB): chép thẳng lên máy chủ bằng rsync, xem README
+static/media/
+static/thumbs/
+
+# Dữ liệu thô lấy từ web cũ, nhật ký
+data/raw/
+*.log
+
+# Cấu hình riêng của máy, bản thử cũ
+.claude/
+.DS_Store
+_ban-thu-cu-28-11/
