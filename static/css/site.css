@@ -1,0 +1,1147 @@
+/* FILE TỰ SINH từ assets/css/css/components/css/pages. Đừng sửa file này: sửa file nguồn, tải lại trang. */
+
+/* ── assets/css/fonts.css ── */
+/* ───── Font (lưu trên máy chủ của mình, không tải từ Google) ─────
+   Be Vietnam Pro 500/600/700 cho tiêu đề, Inter 400–600 (font biến thiên) cho chữ thường.
+   Mỗi font chia 3 phần theo bảng mã: tiếng Việt, Latin mở rộng, Latin; trình duyệt chỉ tải phần trang cần.
+   Thứ tự khai báo: Latin mở rộng, tiếng Việt, Latin. Hai phần cùng có ă đ ơ ư thì phần khai sau thắng, nên các chữ này
+   lấy từ file tiếng Việt (đã nạp trước trong base.html), trang tiếng Việt không phải tải thêm file Latin mở rộng.
+   Tải lại từ Google Fonts nếu muốn cập nhật phiên bản (giấy phép SIL Open Font License). */
+@font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:500;font-display:swap;src:url(/Eurogold-xem-thu/static/fonts/be-vietnam-pro-v12-500-latin-ext.woff2) format("woff2");
+  unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:500;font-display:swap;src:url(/Eurogold-xem-thu/static/fonts/be-vietnam-pro-v12-500-vietnamese.woff2) format("woff2");
+  unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:500;font-display:swap;src:url(/Eurogold-xem-thu/static/fonts/be-vietnam-pro-v12-500-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:600;font-display:swap;src:url(/Eurogold-xem-thu/static/fonts/be-vietnam-pro-v12-600-latin-ext.woff2) format("woff2");
+  unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:600;font-display:swap;src:url(/Eurogold-xem-thu/static/fonts/be-vietnam-pro-v12-600-vietnamese.woff2) format("woff2");
+  unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:600;font-display:swap;src:url(/Eurogold-xem-thu/static/fonts/be-vietnam-pro-v12-600-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:700;font-display:swap;src:url(/Eurogold-xem-thu/static/fonts/be-vietnam-pro-v12-700-latin-ext.woff2) format("woff2");
+  unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:700;font-display:swap;src:url(/Eurogold-xem-thu/static/fonts/be-vietnam-pro-v12-700-vietnamese.woff2) format("woff2");
+  unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:700;font-display:swap;src:url(/Eurogold-xem-thu/static/fonts/be-vietnam-pro-v12-700-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 600;font-display:swap;src:url(/Eurogold-xem-thu/static/fonts/inter-v21-latin-ext.woff2) format("woff2");
+  unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 600;font-display:swap;src:url(/Eurogold-xem-thu/static/fonts/inter-v21-vietnamese.woff2) format("woff2");
+  unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 600;font-display:swap;src:url(/Eurogold-xem-thu/static/fonts/inter-v21-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+
+/* ── assets/css/tokens.css ── */
+/* ═════ Biến thiết kế (design tokens) ═════
+   Mọi màu, góc bo, lớp chồng, đường cong chuyển động của web đều lấy từ đây.
+   Đổi một giá trị ở đây là cả web đổi theo; trong các file khác không viết mã màu trực tiếp.
+
+   Phong cách: tối giản kiểu Apple, chuyển động kiểu Framer. Nền xám rất nhạt, khối trắng bo góc.
+   Màu nhấn duy nhất là xanh thương hiệu #0f55bf (lấy từ eurogold.vn), dùng cả cho giảm giá; đỏ chỉ cho lỗi. */
+:root{
+  color-scheme:light;
+
+  /* ── Màu nền, chữ, đường kẻ ── */
+  --bg:#f5f5f7;                    /* nền trang */
+  --surface:#fff;                  /* khối trắng: thẻ, hộp, menu */
+  --plate:#fff;                    /* nền sau ảnh sản phẩm */
+  --fg:#15171c;                    /* chữ chính */
+  --ink:#2b2f37;                   /* chữ đoạn văn dài */
+  --muted:#6b7079;                 /* chữ phụ (đạt tương phản 4.5:1 trên --bg) */
+  --on-dark-muted:#b9bdc6;         /* chữ phụ trên nền tối */
+  --line:rgba(21,23,28,.1);        /* đường kẻ mảnh */
+  --line-2:rgba(21,23,28,.18);     /* đường kẻ rõ hơn: viền ô nhập, nút viền */
+  --hover:rgba(21,23,28,.06);      /* nền khi rê chuột lên nút trong suốt */
+  --row-hover:#fafafb;             /* hàng bảng khi rê chuột (quản trị) */
+
+  /* ── Thương hiệu và trạng thái ── */
+  --accent:#0f55bf; --accent-press:#0c4599; --accent-soft:#e8eefa; --accent-tint:#9db8e6; --on-accent:#fff;
+  --on-dark:#fff;                  /* chữ trên nền --fg */
+  --sale:#c8341f;   --sale-soft:#fdf3f1;   /* lỗi, xoá */
+  --ok:#1d7a46;     --ok-soft:#e6f4ec;     /* thành công, hoàn thành */
+  --warn:#a15c00;   --warn-soft:#fff4e0;   /* đã xác nhận */
+  --ship:#5b3cc4;   --ship-soft:#efe9fd;   /* đang giao */
+  --neutral:#585d66; --neutral-soft:#f1f1f3; /* đã huỷ */
+
+  /* ── Viền vẽ bằng box-shadow inset (không đổi kích thước khối) ── */
+  --ring:inset 0 0 0 1px var(--line);
+  --ring-strong:inset 0 0 0 1px var(--line-2);
+  --ring-hover:inset 0 0 0 1px var(--fg);
+  --ring-selected:inset 0 0 0 2px var(--accent);
+
+  /* ── Chữ ── */
+  --display:"Be Vietnam Pro","Helvetica Neue",Arial,sans-serif;  /* tiêu đề, giá */
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+
+  /* ── Bố cục ── */
+  --wrap:1240px;                   /* bề rộng nội dung tối đa */
+  --gutter:20px;                   /* lề hai bên trên điện thoại */
+  --nav-h:60px;                    /* chiều cao vùng đầu trang (để trừ khi cuộn tới neo, khối dính) */
+
+  /* ── Góc bo: nhỏ · thẻ · khối lớn. Có góc squircle thì bán kính lớn hơn để nhìn tròn tương đương ── */
+  --r-sm:10px; --r:16px; --r-lg:28px;
+  --smooth:superellipse(1.6);
+
+  /* ── Lớp chồng (z-index), từ thấp lên cao ── */
+  --z-sticky:50;                   /* thanh mua nhanh dính đáy */
+  --z-header:60;                   /* đầu trang và menu sản phẩm */
+  --z-drawer:90;                   /* ngăn kéo menu điện thoại */
+  --z-toast:100;                   /* thông báo thêm vào giỏ */
+  --z-zoom:120;                    /* ảnh phóng to toàn màn hình */
+  --z-top:200;                     /* link "bỏ qua", ảnh bay vào giỏ */
+
+  /* ── Chuyển động ── */
+  --ease:cubic-bezier(.65,0,.35,1);      /* vào-ra đều: vòng lặp, thanh tiến độ */
+  --ease-out:cubic-bezier(.2,.7,.2,1);   /* phần lớn hiệu ứng: nhanh rồi chậm dần */
+  --spring:cubic-bezier(.16,1,.3,1);     /* hiện khi cuộn tới: như lò xo tắt dần */
+  --press:.15s;                          /* phản hồi khi bấm, rê chuột */
+  /* Nút nhỏ đổi trạng thái nhanh và thu nhẹ khi bấm: transition:var(--tap) và :active{transform:scale(.96)} */
+  --tap:transform var(--press) ease-out,background-color var(--press) ease-out,box-shadow var(--press) ease-out,
+        color var(--press) ease-out,opacity var(--press) ease-out;
+
+  /* ── Đầu trang: viên thuốc kính trắng ── */
+  --island:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.56));
+  --island-fg:var(--fg);
+  --island-soft:var(--hover);
+
+  /* ── Hình bếp vẽ nét (trang chủ) ── */
+  --steel:#9aa1ad; --scene-ink:#5d636e;
+  --flame:#ff8a3d; --oven:#ffcf70; --rack:#e0a446; --led:#f2b84b; --led-on:#2fb36d;
+  --glow:drop-shadow(0 0 2px rgba(15,85,191,.6)) drop-shadow(0 0 9px rgba(15,85,191,.4));
+}
+@supports (corner-shape:squircle){:root{--r-sm:13px;--r:22px;--r-lg:38px}}
+
+/* ── assets/css/base.css ── */
+/* ═════ Nền tảng: mặc định của trình duyệt, chữ, bố cục trang ═════ */
+*,*::before,*::after{box-sizing:border-box}
+/* Không hiện thanh cuộn ở đâu cả (trang, menu, hàng cuộn ngang, ô nhập, bảng quản trị).
+   Vẫn cuộn được bằng chuột, vuốt, bàn phím; hàng cuộn ngang có mép mờ báo còn nội dung (scroller.css).
+   Thanh cuộn không chiếm chỗ nên khoá cuộn khi mở ngăn kéo cũng không làm trang xê dịch. */
+*{scrollbar-width:none}
+::-webkit-scrollbar{display:none}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--nav-h) + 16px);interpolate-size:allow-keywords}   /* cho phép chuyển mượt tới height:auto */
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+
+/* ── Chữ: tiêu đề cân dòng, đoạn ngắn tránh chữ mồ côi ── */
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,.h2{font-family:var(--display);font-weight:600;letter-spacing:-.025em;text-wrap:balance}
+.muted{color:var(--muted);text-wrap:pretty}
+
+/* ── Bố cục: khung nội dung, khoảng cách các phần, tiêu đề phần ── */
+.wrap{max-width:var(--wrap);margin-inline:auto;padding-left:max(var(--gutter),env(safe-area-inset-left,0px));padding-right:max(var(--gutter),env(safe-area-inset-right,0px))}
+.sec{padding-block:clamp(56px,8vw,110px)}
+/* Tiêu đề mục: chữ hoa, căn giữa, không dấu chấm cuối. Nút "Tất cả" hoặc mũi tên ‹ › nằm mép phải cùng hàng
+   (cột giữa auto, hai cột bên bằng nhau nên tiêu đề luôn đúng giữa); điện thoại: xếp dưới tiêu đề, cũng căn giữa. */
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px 24px;margin-bottom:clamp(24px,3.5vw,40px)}
+.sec-head > .h2{grid-column:2;text-align:center}
+.sec-head > :not(.h2){grid-column:3;justify-self:end}
+@media (max-width:700px){
+  .sec-head{grid-template-columns:minmax(0,1fr)}
+  .sec-head > .h2,.sec-head > :not(.h2){grid-column:1;justify-self:center}
+}
+.h2{font-size:clamp(1.9rem,4.2vw,3rem);line-height:1.12}
+/* Chữ hoa trông to hơn chữ thường cùng cỡ: hạ cỡ một chút, nới khoảng chữ, chừa chỗ cho dấu tiếng Việt trên chữ hoa */
+.sec-head .h2,.visit-head .h2,.desc > .h2{text-transform:uppercase;font-size:clamp(1.6rem,3.4vw,2.5rem);letter-spacing:.01em;line-height:1.22}
+.h2 span{color:var(--muted)}
+.h2 .w{color:inherit}
+/* Biến thể: khung hẹp cho trang một cột; phần nối liền phần trên/dưới (bỏ khoảng đệm phía đó) */
+.wrap.narrow{max-width:860px}
+.wrap.slim{max-width:560px}
+.sec.flush-top{padding-top:0}
+.sec.flush-bottom{padding-bottom:0}
+
+/* ── Khả năng truy cập: link "bỏ qua", chữ chỉ cho trình đọc màn hình ── */
+.skip{position:absolute;left:12px;top:12px;z-index:var(--z-top);padding:10px 16px;border-radius:999px;background:var(--fg);color:var(--on-dark);font-weight:500;transform:translateY(-72px);transition:transform .2s var(--ease-out)}
+.skip:focus{transform:none}
+main:focus,h1[tabindex="-1"]:focus{outline:none}   /* chỉ nhận tiêu điểm bằng mã (bỏ qua đến nội dung, giỏ vừa trống): không phải thứ bấm được */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ── assets/css/components/button.css ── */
+/* ═════ Nút, link, nhãn ═════
+   Nút chính là viên thuốc (skill pill-buttons): đầu tròn lấy mất ≈0.21 × nửa chiều cao (48px → ≈5px),
+   nên chữ được bù 5px mỗi bên (padding 31px thay vì 26px) để khoảng trống nhìn đều. */
+
+/* ── Nút chính và các biến thể ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 31px;border-radius:999px;
+  background:var(--accent);color:var(--on-accent);font-weight:600;font-size:15.5px;white-space:nowrap;transition:var(--tap)}
+.btn:hover{background:var(--accent-press)}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--line-2)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--fg)}
+.btn.block{width:100%}
+/* Nút có mũi tên tròn ở cuối (mẫu Framer): vòng tròn cách mép trên, dưới, phải đều 6px, đồng tâm với đầu nút */
+.btn.go{padding-right:6px;gap:20px}
+.btn .ic{position:relative;flex:none;width:36px;height:36px;border-radius:50%;background:var(--surface);color:var(--accent);overflow:hidden}
+.btn .ic svg{position:absolute;inset:0;margin:auto;width:15px;height:15px;transition:transform .45s var(--ease-out)}
+.btn .ic svg + svg{transform:translateX(-170%)}
+@media (hover:hover){
+  .btn.go:hover .ic svg:first-child{transform:translateX(170%)}
+  .btn.go:hover .ic svg + svg{transform:none}
+}
+
+/* ── Link chữ xanh có mũi tên › ── */
+.link{color:var(--accent);font-weight:500;display:inline-flex;align-items:center;gap:4px}
+.link::after{content:"›";font-size:1.25em;line-height:1;transition:transform .3s var(--ease-out)}
+.link:hover::after{transform:translateX(3px)}
+/* Link tới trang Khuyến mãi luôn mang màu thương hiệu (menu sản phẩm, ngăn kéo) */
+.sale-link{color:var(--accent)}
+
+/* ── Nhãn nhỏ kiểu Framer: chữ hoa thưa, chấm màu thương hiệu ── */
+.tag{display:inline-flex;align-items:center;gap:8px;font:600 12px/1.3 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tag i{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+
+/* ── Nút tròn chỉ có biểu tượng ── */
+.icon-btn{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;transition:var(--tap)}
+.icon-btn:hover{background:var(--hover)}
+.icon-btn:active{transform:scale(.96)}
+.icon-btn svg{width:21px;height:21px}
+
+/* ── Chip: lựa chọn dạng viên thuốc (danh mục con, lọc) ── */
+.chip{position:relative;flex:none;height:38px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;background:var(--surface);font-size:14px;font-weight:500;
+  box-shadow:var(--ring);white-space:nowrap;transition:var(--tap)}
+.chip::after{content:"";position:absolute;inset:-2px 0}                /* vùng chạm cao 42px, không đổi kích thước nhìn thấy */
+.chip:hover{box-shadow:var(--ring-strong)}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--fg);color:var(--on-dark);box-shadow:none}
+.chip small{color:var(--muted);margin-left:6px;font-weight:400;font-variant-numeric:tabular-nums}
+.chip.on small{color:var(--on-dark-muted)}
+
+/* ── Nút "Sao chép" nhỏ ── */
+.copy{position:relative;min-height:32px;padding:0 8px;border-radius:8px;font-size:13px;color:var(--accent);font-weight:500;transition:var(--tap)}
+.copy::after{content:"";position:absolute;inset:-4px -2px}             /* vùng chạm 40px */
+.copy:hover{background:var(--accent-soft)}
+.copy:active{transform:scale(.96)}
+
+/* ── assets/css/components/header.css ── */
+/* ═════ Đầu trang: một viên thuốc kính trắng (kiểu Dynamic Island), giống nhau ở mọi vị trí cuộn ═════
+   Ô tìm kiếm thu thành kính lúp; bấm vào thì viên thuốc nở ra để gõ, bấm ra ngoài thì thu lại.
+   JS: assets/js/features/search.js (gợi ý khi gõ), menu.js (menu sản phẩm), cart.js (huy hiệu giỏ). */
+.hdr{position:sticky;top:0;z-index:var(--z-header);padding-top:8px;pointer-events:none}
+.hdr-in{pointer-events:auto;display:flex;align-items:center;gap:4px;width:min(900px,calc(100% - 20px));height:52px;margin-inline:auto;padding:0 6px 0 22px;
+  border-radius:999px;background:var(--island);color:var(--island-fg);
+  -webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(21,23,28,.05),0 0 0 1px rgba(21,23,28,.07),
+    0 10px 30px -12px rgba(21,23,28,.22),0 2px 6px -2px rgba(21,23,28,.06)}
+.brand{font:700 18px/1 var(--display);letter-spacing:.14em;flex:none}
+.hdr .brand{font-size:15px;margin-right:12px}
+
+/* ── Nút "Sản phẩm" mở menu ── */
+.cat-btn{display:inline-flex;align-items:center;gap:11px;height:40px;padding:0 14px 0 11px;border-radius:999px;font-size:14px;font-weight:500;flex:none;transition:var(--tap)}
+.cat-btn:hover,.cat-btn[aria-expanded="true"]{background:var(--island-soft)}
+.cat-btn:active{transform:scale(.96)}
+.cat-btn svg{width:18px;height:18px}
+
+/* ── Ô tìm kiếm thu gọn ── */
+.search{position:relative;flex:0 0 40px;margin-left:auto;transition:flex-basis .3s var(--ease-out)}   /* thu gọn nhanh */
+.search input{width:100%;height:40px;padding:0 0 0 40px;border:0;border-radius:999px;background:transparent;font-size:15px;cursor:pointer;transition:background .2s}
+.search input::placeholder{color:transparent;transition:color .2s}
+.search input:hover{background:var(--island-soft)}
+.search input:focus{outline:none}
+.search:focus-within,.search:has(input:not(:placeholder-shown)){flex-basis:min(360px,54vw);transition:flex-basis .55s var(--spring)}
+.search:focus-within input,.search:has(input:not(:placeholder-shown)) input{background:var(--island-soft);padding-right:16px;cursor:text}
+.search:focus-within input::placeholder{color:var(--muted)}
+.search .ico{position:absolute;left:11.5px;top:50%;width:17px;height:17px;transform:translateY(-50%);pointer-events:none}
+
+/* ── Hộp gợi ý dưới ô tìm kiếm ── */
+.suggest{position:absolute;right:-6px;top:calc(100% + 14px);width:min(440px,calc(100vw - 24px));background:var(--surface);
+  border-radius:calc(var(--r-sm) + 6px);corner-shape:var(--smooth);box-shadow:0 20px 50px rgba(0,0,0,.14);padding:6px;display:grid;gap:2px;max-height:70vh;overflow:auto;transform-origin:100% 0}
+.suggest.fx-out{transform:translateY(-6px) scale(.98)}             /* vào: rơi nhẹ từ ô tìm kiếm; ra: thu về */
+.suggest a{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px;border-radius:var(--r-sm);font-size:14px}
+.suggest a:hover,.suggest a.on{background:var(--bg)}
+.suggest img{width:48px;height:48px;object-fit:contain;border-radius:6px;background:var(--plate);outline:1px solid rgba(0,0,0,.08);outline-offset:-1px}
+.suggest .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+.suggest .pr{font-weight:600;font-size:13.5px;font-variant-numeric:tabular-nums}
+.suggest .all{display:block;text-align:center;color:var(--accent);font-weight:500;padding:10px}
+.suggest .none{padding:12px}
+
+/* ── Nút bên phải: gọi, tra cứu đơn, giỏ hàng ── */
+.hdr-actions{display:flex;align-items:center;gap:6px;flex:none}
+.hdr .icon-btn{width:40px;height:40px}
+.hdr .icon-btn svg{width:20px;height:20px}
+.badge{position:absolute;top:1px;right:-1px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--accent);color:var(--on-accent);
+  font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;display:grid;place-items:center;box-shadow:0 0 0 2px var(--surface);transition:opacity .2s,transform .35s var(--ease-out)}
+.badge.fx-out{opacity:0;transform:scale(.4);transition-duration:.16s}   /* giỏ từ 0 lên 1: nảy ra; về 0: thu lại */
+.badge.bump{animation:bump .5s var(--ease-out)}
+@keyframes bump{30%{transform:scale(1.35)}}
+
+/* ── Điện thoại: nút ☰ thay nút "Sản phẩm"; đang gõ tìm kiếm thì ẩn logo và các nút ── */
+.menu-btn{display:none}
+@media (max-width:820px){
+  .hdr-in{padding:0 6px;gap:2px}
+  .cat-btn{display:none}
+  .menu-btn{display:grid}
+  .hdr .brand{margin-right:auto;font-size:14px}
+  .search:focus-within,.search:has(input:not(:placeholder-shown)){flex:1 1 auto}
+  .hdr-in:has(.search:focus-within) .brand,.hdr-in:has(.search:focus-within) .hdr-actions{display:none}
+}
+
+/* ── assets/css/components/mega.css ── */
+/* ═════ Menu sản phẩm (máy tính): tấm bo góc lớn thả xuống ngay dưới viên thuốc đầu trang ═════
+   JS: assets/js/features/menu.js. Mở chậm và rõ, đóng nhanh và lặng. */
+.mega{position:absolute;left:10px;right:10px;top:calc(100% + 8px);max-width:1180px;margin-inline:auto;pointer-events:auto;background:var(--surface);
+  border-radius:var(--r-lg);corner-shape:var(--smooth);box-shadow:0 0 0 1px var(--line),0 30px 60px rgba(0,0,0,.12);
+  opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .25s,transform .35s var(--ease-out),visibility 0s .35s}
+.mega.open{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.mega:not(.open){transition:opacity .15s,transform .15s,visibility 0s .15s}
+.mega-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px 24px;padding-block:28px 34px;max-height:calc(100vh - 120px);overflow:auto}
+.mega h3{font-size:15px;letter-spacing:-.01em;margin-bottom:10px}
+.mega h3 a:hover{color:var(--accent)}
+.mega ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mega li a{font-size:14px;color:var(--muted);transition:color .2s}
+.mega li a:hover{color:var(--fg)}
+/* Cột cuối: Khuyến mãi, Tin tức (chỉ có tiêu đề, không có danh sách con) */
+.mega-extra{display:grid;gap:10px;align-content:start}
+.mega-extra h3{margin:0}
+@media (max-width:1060px){.mega-in{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ── assets/css/components/drawer.css ── */
+/* ═════ Ngăn kéo menu (điện thoại): trượt từ trái, chữ lớn, từng mục trượt vào lần lượt ═════
+   JS: assets/js/features/drawer.js (mở, đóng, giữ con trỏ bàn phím trong menu). */
+html.drawer-open{overflow:hidden}                                  /* khoá cuộn trang khi ngăn kéo mở */
+.drawer{position:fixed;inset:0;z-index:var(--z-drawer);visibility:hidden;transition:visibility 0s .4s}   /* đóng: chờ trượt ra xong mới ẩn */
+.drawer.open{visibility:visible;transition-delay:0s}
+.drawer-bg{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;transition:opacity .3s}
+.drawer.open .drawer-bg{opacity:1}
+.drawer-panel{position:absolute;left:0;top:0;bottom:0;width:min(88vw,380px);background:var(--surface);overflow:auto;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));
+  transform:translateX(-100%);transition:transform .4s var(--ease-out)}
+.drawer.open .drawer-panel{transform:none}
+/* Đóng nhanh và gọn hơn mở */
+.drawer:not(.open){transition-delay:.25s}
+.drawer:not(.open) .drawer-panel{transition:transform .25s cubic-bezier(.4,0,1,1)}
+.drawer:not(.open) .drawer-bg{transition-duration:.2s}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.drawer details{border-bottom:1px solid var(--line)}
+.drawer summary,.drawer .plain{padding:15px 0;font:600 21px var(--display);letter-spacing:-.025em}
+.drawer summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.drawer summary::-webkit-details-marker{display:none}
+.drawer summary::after{content:"+";font-weight:400;font-size:22px;color:var(--muted);transition:transform .3s}
+.drawer details[open] summary::after{transform:rotate(45deg)}
+.drawer ul{list-style:none;margin:0;padding:0 0 14px;display:grid;gap:2px}
+/* Mở / đóng nhóm danh mục: cao dần và thấp dần (trình duyệt chưa hỗ trợ ::details-content thì mở ngay) */
+.drawer details::details-content{block-size:0;overflow:hidden;transition:block-size .35s var(--ease-out),content-visibility .35s allow-discrete}
+.drawer details[open]::details-content{block-size:auto}
+.drawer li a{display:block;padding:8px 0;color:var(--muted)}
+.drawer .plain{display:block;border-bottom:1px solid var(--line)}
+/* Từng mục trượt vào cách nhau 35ms */
+.drawer.open .drawer-panel > *{animation:dIn .55s var(--ease-out) both}
+.drawer.open .drawer-panel > :nth-child(2){animation-delay:80ms}  .drawer.open .drawer-panel > :nth-child(3){animation-delay:115ms}
+.drawer.open .drawer-panel > :nth-child(4){animation-delay:150ms} .drawer.open .drawer-panel > :nth-child(5){animation-delay:185ms}
+.drawer.open .drawer-panel > :nth-child(6){animation-delay:220ms} .drawer.open .drawer-panel > :nth-child(7){animation-delay:255ms}
+.drawer.open .drawer-panel > :nth-child(8){animation-delay:290ms} .drawer.open .drawer-panel > :nth-child(9){animation-delay:325ms}
+.drawer.open .drawer-panel > :nth-child(10){animation-delay:360ms} .drawer.open .drawer-panel > :nth-child(11){animation-delay:395ms}
+.drawer.open .drawer-panel > :nth-child(12){animation-delay:430ms} .drawer.open .drawer-panel > :nth-child(13){animation-delay:465ms}
+@keyframes dIn{from{opacity:0;transform:translateX(-14px)}}
+
+/* ── assets/css/components/toast.css ── */
+/* ═════ Thông báo: "Đã thêm vào giỏ" nổi góc phải, và dòng thông báo xanh đầu trang (flash) ═════
+   JS: assets/js/features/cart.js (hiện, tự ẩn sau 4,2 giây). */
+.toast{position:fixed;z-index:var(--z-toast);right:max(20px,env(safe-area-inset-right,0px));top:calc(var(--nav-h) + 50px);width:min(360px,calc(100vw - 40px));
+  /* góc ngoài = góc nút viên thuốc bên trong (21px) + lề 12px: hai đường cong đồng tâm */
+  background:var(--surface);border-radius:33px;corner-shape:var(--smooth);box-shadow:0 24px 60px rgba(0,0,0,.18);padding:12px;display:grid;gap:12px;
+  opacity:0;transform:translateY(-10px) scale(.98);visibility:hidden;transition:opacity .15s,transform .15s,visibility 0s .15s}
+.toast.show{opacity:1;transform:none;visibility:visible;transition:opacity .3s,transform .45s var(--ease-out),visibility 0s}   /* ẩn hẳn: nút khuất không nhận Tab */
+.toast-row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center}
+.toast img{width:56px;height:56px;object-fit:contain;border-radius:21px;background:var(--bg);outline:1px solid rgba(0,0,0,.08);outline-offset:-1px}
+.toast .ok{font-size:13px;color:var(--ok);font-weight:600;display:flex;align-items:center;gap:6px}
+.toast .nm{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+.toast-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toast-actions .btn{min-height:42px;font-size:14px;padding:0 18px}
+.toast.err .ok{color:var(--sale)}
+
+/* Ảnh bay vào giỏ: JS đặt vị trí, kích thước và điểm đến (assets/js/features/cart.js) */
+.fly{position:fixed;z-index:var(--z-top);object-fit:contain;border-radius:20px;background:var(--plate);pointer-events:none;
+  transition:transform .75s cubic-bezier(.5,0,.2,1),opacity .75s ease-in}
+
+.flash{background:var(--accent-soft);color:var(--accent-press);border-radius:var(--r);corner-shape:var(--smooth);padding:12px 16px;margin-top:16px;font-size:15px}
+.fieldset .flash,.summary .flash{margin:0}                         /* trong khối đã có gap thì không cần lề */
+
+/* ── assets/css/components/card.css ── */
+/* ═════ Thẻ sản phẩm và lưới thẻ ═════
+   Template: macro card() trong templates/macros.html. Nút + thêm nhanh vào giỏ: assets/js/features/cart.js. */
+/* Số cột cố định 5 / 4 / 2 (không tự co theo bề rộng): 40 thẻ mỗi trang (PER_PAGE, store/catalog.py) chia hết
+   cho cả ba, nên trang nào cũng đủ hàng, trừ trang cuối. Lưới không phân trang (.grid.rows, 10 thẻ): ở 4 cột bớt
+   2 thẻ cuối cho đủ 2 hàng. */
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px 18px}
+@media (max-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .grid.rows > :nth-child(n+9){display:none}}
+@media (max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+  .grid.rows > :nth-child(n+9){display:revert}}
+.card{display:grid;gap:12px;align-content:start;min-width:0;position:relative}
+
+/* ── Ảnh: phủ kín khung; ảnh có viền sẵn được phóng vừa đủ qua style từ fill() (store/templating.py) ── */
+.card .plate{position:relative;aspect-ratio:1/1;border-radius:var(--r);corner-shape:var(--smooth);background:var(--plate);overflow:hidden;
+  transition:box-shadow .4s var(--ease-out),translate .4s var(--ease-out)}
+.card .plate::after{content:"";position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;   /* viền mảnh: ảnh nền trắng không tan vào nền */
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);pointer-events:none;z-index:1}
+/* Ảnh tự bo góc theo khung: khi ảnh phóng lúc rê chuột (lớp riêng), góc vẫn tròn dù mặt nạ của khung vẽ chậm */
+.card .plate img{width:100%;height:100%;object-fit:cover;border-radius:inherit;corner-shape:inherit;transition:transform .7s var(--ease-out)}
+.card:hover .plate img{transform:scale(1.045)}
+@media (hover:hover){.card:hover .plate{translate:0 -3px;box-shadow:0 14px 30px -18px rgba(21,23,28,.35)}}
+.off{position:absolute;left:12px;top:12px;z-index:1;padding:3px 8px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ── Tên, mã, giá ── */
+.card .nm{font-size:14.5px;line-height:1.4;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em;text-wrap:pretty}
+.card .meta{display:grid;gap:3px}
+.card .card-code{min-height:1lh;font-size:12.5px;color:var(--muted);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* dòng mã luôn giữ chỗ (kể cả khi trống) và tên luôn cao 2 dòng: giá của mọi thẻ trong một hàng nằm thẳng nhau */
+.card .fam-n{color:var(--accent);letter-spacing:0}
+.card .pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-variant-numeric:tabular-nums}
+.card .pr b{font:600 16.5px var(--display);letter-spacing:-.01em;font-variant-numeric:tabular-nums}   /* font: đặt lại số, nên khai lại sau */
+.card .pr s{font-size:13px;color:var(--muted)}
+.card .pr .from{font-size:12.5px;color:var(--muted);font-weight:400}
+.card .opts{font-size:12.5px;color:var(--muted)}
+
+/* ── Nút + thêm nhanh: hiện khi rê chuột; màn hình cảm ứng thì luôn hiện ── */
+.quick{position:absolute;right:10px;bottom:10px;z-index:2;width:40px;height:40px;border-radius:50%;background:var(--fg);color:var(--on-dark);display:grid;place-items:center;
+  opacity:0;transform:translateY(6px);transition:opacity .25s,transform .35s var(--ease-out),background .2s}
+.quick svg{width:18px;height:18px}
+.card:hover .quick,.quick:focus-visible{opacity:1;transform:none}
+.quick:hover{background:var(--accent)}
+.quick:active{transform:scale(.92)}
+@media (hover:none){.quick{opacity:1;transform:none}}                 /* giữ 40px: đủ chỗ cho ngón tay */
+
+/* ── assets/css/components/scroller.css ── */
+/* ═════ Hàng cuộn ngang ═════
+   .scroller: hàng chip (danh mục con, cùng dòng sản phẩm). Mép mờ theo vị trí cuộn, nút ‹ › chỉ hiện cho chuột
+              (skill scrollable-tabs). JS: assets/js/features/scrollers.js.
+   .rail:     băng chuyền thẻ sản phẩm ở trang chủ, kèm nút mũi tên .arrows. */
+@property --fade-start{syntax:"<length>";inherits:false;initial-value:0px}
+@property --fade-end{syntax:"<length>";inherits:false;initial-value:0px}
+.scroller{position:relative;min-width:0}
+.scroller-list{--fade:44px;--fade-start:0px;--fade-end:var(--fade);overflow-x:auto;scroll-padding-inline:var(--fade);
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent);
+  mask-image:linear-gradient(to right,transparent,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent)}
+@supports (animation-timeline: scroll()){
+  .scroller-list{--fade-end:0px;animation:scroller-fade linear both;animation-timeline:scroll(self inline)}
+  @keyframes scroller-fade{0%{--fade-start:0px;--fade-end:var(--fade)}10%{--fade-start:var(--fade)}90%{--fade-end:var(--fade)}100%{--fade-start:var(--fade);--fade-end:0px}}
+}
+.scroller-btn{display:none;line-height:1;padding-bottom:2px;transition:var(--tap)}    /* ‹ › nằm thấp trong dòng chữ: nhích lên 2px */
+@media (hover:hover) and (pointer:fine){
+  .scroller-btn{display:grid;place-items:center;position:absolute;top:50%;z-index:2;width:40px;height:40px;margin-top:-20px;border-radius:50%;
+    background:var(--surface);box-shadow:0 2px 10px rgba(0,0,0,.12);font-size:18px;opacity:0;pointer-events:none}
+  .scroller-btn[data-dir="-1"]{left:2px}
+  .scroller-btn[data-dir="1"]{right:2px}
+  .scroller:hover .scroller-btn{opacity:1;pointer-events:auto}
+  .scroller-btn:disabled{cursor:default}
+  .scroller .scroller-btn:disabled:not(:hover){opacity:0;pointer-events:none}
+  .scroller .scroller-btn:disabled:hover{opacity:.4}
+}
+.scroller-btn:active:not(:disabled){transform:scale(.96)}
+.scroller-list :focus-visible{outline-offset:-2px}                  /* vòng tiêu điểm không bị mép cuộn cắt */
+
+/* ── Băng chuyền sản phẩm: chừa chỗ trên/dưới để thẻ nổi lên và bóng đổ không bị cắt mép ── */
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:min(66vw,250px);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;
+  padding-block:16px 28px;margin-block:-12px -20px;
+  padding-left:max(20px,calc((100vw - var(--wrap))/2 + 20px));padding-right:20px;scroll-padding-left:max(20px,calc((100vw - var(--wrap))/2 + 20px))}
+.rail .card{scroll-snap-align:start}
+.arrows{display:flex;gap:10px}
+.arrows button{width:42px;height:42px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:20px;line-height:1;padding-bottom:2px;transition:var(--tap)}
+@media (hover:hover){.arrows button:hover{transform:scale(1.08)}}   /* cảm ứng: không kẹt ở trạng thái phóng */
+.arrows button[disabled]{opacity:.35;transform:none;cursor:default}
+.arrows button:active{transform:scale(.96)}
+
+/* ── assets/css/components/form.css ── */
+/* ═════ Biểu mẫu: khối nhóm, ô nhập, ô chọn, bộ tăng giảm số lượng, lựa chọn thanh toán ═════ */
+.form{display:grid;gap:28px}
+.fieldset{background:var(--surface);border-radius:var(--r);corner-shape:var(--smooth);padding:24px;display:grid;gap:16px;border:0;margin:0}
+.fieldset legend{float:left;width:100%;padding:0;font:600 1.2rem var(--display);letter-spacing:-.015em;margin-bottom:4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.row2{grid-template-columns:minmax(0,1fr)}}
+
+/* ── Ô nhập: nền xám, viền xanh khi gõ, viền đỏ khi sai ── */
+.field{display:grid;gap:6px}
+.field label{font-size:13.5px;font-weight:500}
+.field label span{color:var(--muted);font-weight:400}
+.field input,.field select,.field textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:var(--r-sm);corner-shape:var(--smooth);border:0;background:var(--bg);
+  box-shadow:inset 0 0 0 1px transparent;font-size:16px;transition:box-shadow .2s,background .2s}
+.field textarea{min-height:90px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.field.bad input,.field.bad select,.field.bad textarea{box-shadow:inset 0 0 0 1.5px var(--sale);background:var(--sale-soft)}
+.field .err{font-size:13px;color:var(--sale)}
+
+/* ── Chọn cách thanh toán: cả khối là nhãn bấm được ── */
+.pay{display:grid;gap:10px}
+.pay label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;padding:16px;border-radius:var(--r-sm);corner-shape:var(--smooth);box-shadow:var(--ring-strong);cursor:pointer;transition:var(--tap)}
+.pay label:has(input:checked){box-shadow:var(--ring-selected);background:var(--accent-soft)}
+.pay input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent)}
+.pay b{display:block;font-weight:600}
+.pay small{color:var(--muted);font-size:13.5px}
+.pay label:has(input:checked) small{color:var(--ink)}
+.note{font-size:13px;color:var(--muted)}
+
+/* ── Ô chọn dạng viên thuốc (sắp xếp) ── */
+.select{position:relative}
+.select select{appearance:none;height:40px;padding:0 38px 0 16px;border-radius:999px;border:0;background:var(--surface);box-shadow:var(--ring);font-size:14px;font-weight:500;cursor:pointer}
+.select::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+
+/* ── Bộ tăng giảm số lượng − 1 + (JS: assets/js/features/cart.js) ── */
+.stepper{display:inline-flex;align-items:center;height:48px;border-radius:999px;background:var(--surface);box-shadow:var(--ring-strong)}
+.stepper button{width:44px;height:100%;font-size:20px;display:grid;place-items:center;border-radius:999px;transition:var(--tap)}
+.stepper button:hover{background:var(--bg)}
+.stepper button:active{transform:scale(.96)}
+.stepper input{width:40px;border:0;background:transparent;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+.stepper input:focus{outline:none}
+.stepper:has(input:focus){box-shadow:var(--ring-selected)}   /* thay vòng tiêu điểm của ô số */
+.stepper.sm{height:40px}.stepper.sm button{width:40px;font-size:17px}.stepper.sm input{width:32px;font-size:14px}
+
+/* ── assets/css/components/navigation.css ── */
+/* ═════ Điều hướng trong trang: đường dẫn, tiêu đề trang, thanh công cụ danh sách, phân trang, trạng thái trống ═════ */
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:13.5px;color:var(--muted);padding-top:22px}
+.crumbs a:hover{color:var(--fg)}
+.crumbs span[aria-hidden]{opacity:.5}
+
+/* Tiêu đề trang (liên hệ, chính sách, giỏ hàng, đặt hàng, tra cứu đơn): chữ hoa, căn giữa như tiêu đề mục (base.css) */
+.page-title{font-size:clamp(1.7rem,3.6vw,2.6rem);line-height:1.22;letter-spacing:.01em;text-transform:uppercase;text-align:center;padding-block:28px 26px}
+
+.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-block:22px 18px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.toolbar .count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.pager{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding-block:48px 8px}
+.pager a,.pager span{min-width:42px;height:42px;padding:0 10px;display:grid;place-items:center;border-radius:999px;font-weight:500;font-variant-numeric:tabular-nums}
+.pager a{background:var(--surface);transition:var(--tap)}
+.pager a:hover{box-shadow:var(--ring-strong)}
+.pager a:active{transform:scale(.96)}
+.pager .cur{background:var(--fg);color:var(--on-dark)}
+
+.empty{padding:60px 0;text-align:center;display:grid;gap:14px;justify-items:center}
+.empty h2{font-size:1.6rem}
+.empty p{text-wrap:pretty}
+.empty.full{padding-block:90px}                                     /* trang lỗi: trống cả trang */
+
+/* ── assets/css/components/prose.css ── */
+/* ═════ Văn bản dài lấy từ web cũ: mô tả sản phẩm, trang chính sách, bài viết ═════ */
+.prose{font-size:16px;line-height:1.7;color:var(--ink)}
+.prose p{margin:0 0 1em}
+.prose img{margin:1.4em auto;border-radius:var(--r);corner-shape:var(--smooth);height:auto;background:var(--plate)}
+.prose h2,.prose h3{font-size:1.4rem;margin:1.6em 0 .6em;line-height:1.3}
+.prose a{color:var(--accent)}
+.prose a:has(img){display:block}
+.prose ul,.prose ol{padding-left:1.3em;margin:0 0 1em}
+.prose table{width:100%;border-collapse:collapse;font-size:14.5px;margin:1em 0}
+.prose td,.prose th{border:1px solid var(--line-2);padding:8px 10px;text-align:left}
+
+/* ── assets/css/components/footer.css ── */
+/* ═════ Chân trang ═════
+   Bốn cột liên kết, rồi chữ EUROGOLD lớn tràn chiều ngang, cắt ở đáy (dấu ấn các mẫu Framer).
+   Từng chữ cái trồi lên khi cuộn tới: xem motion.css. */
+.ftr{margin-top:clamp(60px,8vw,110px);border-top:1px solid var(--line);padding-top:52px;font-size:14px;color:var(--muted);overflow:hidden}
+.ftr-grid{display:grid;grid-template-columns:1.5fr repeat(3,minmax(0,1fr));gap:32px}
+.ftr .brand{color:var(--fg);display:inline-block;margin-bottom:12px}
+.ftr h2{font:600 13.5px var(--body);letter-spacing:0;color:var(--fg);margin-bottom:12px}
+.ftr ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ftr a:hover{color:var(--fg)}
+.ftr address{font-style:normal;display:grid;gap:8px}
+.ftr address b{color:var(--fg);font-weight:500}
+.legal{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;margin-top:48px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px}
+@media (max-width:820px){.ftr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ftr-grid > :first-child{grid-column:1/-1}}
+
+/* ── Chữ EUROGOLD lớn: cỡ chữ và chiều cao tính theo bề rộng khung, nên luôn vừa một dòng ── */
+.ftr-mark{max-width:var(--wrap);margin:clamp(28px,4vw,48px) auto 0;padding-inline:max(14px,env(safe-area-inset-left,0px));
+  height:calc((min(100vw,var(--wrap)) - 28px) * .119);overflow:hidden;user-select:none}
+.ftr-mark span{display:block;font:700 calc((min(100vw,var(--wrap)) - 28px) * .174)/.8 var(--display);letter-spacing:-.045em;
+  white-space:nowrap;text-align:center;color:var(--fg);overflow:visible;padding:0}
+/* Màu chữ cái: kiểu .mark dùng chung (components/mark.css); khung .ftr-mark tự cắt ở đáy */
+
+/* ── assets/css/components/mark.css ── */
+/* ═════ Chữ lớn tô chuyển xanh: dấu ấn của web ═════
+   Cùng kiểu với chữ EUROGOLD ở chân trang: chữ đậm cỡ lớn, mỗi chữ cái tô xanh đậm sang xanh nhạt từ trên xuống.
+   Dùng cho con số và từ ngắn thay cho câu dài: cam kết ở trang chủ, mã lỗi, lời cảm ơn sau khi đặt hàng.
+   HTML: macro mark() trong templates/macros.html tách từng chữ cái thành <i style="--k:…">.
+   Vào: chữ cái trồi lên lần lượt khi khối chứa hiện ra (.rv-pre của reveal.js), hoặc ngay khi tải trang (.mark.in).
+   Ra: khối mờ đi khi cuộn qua (.rv-exit của reveal.js), hoặc cùng chuyển trang. Cỡ chữ: biến --size. */
+.mark{display:block;font:700 var(--size,clamp(64px,11vw,140px))/.95 var(--display);letter-spacing:-.045em;white-space:nowrap;
+  overflow:hidden;padding-block:.1em .02em;user-select:none}
+.mark i{font-style:normal;display:inline-block;
+  background:linear-gradient(180deg,var(--accent) 30%,var(--accent-tint));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  transition:transform .9s var(--spring);transition-delay:calc(var(--k,0) * 45ms + var(--i,0) * 120ms)}
+.rv-pre .mark i{transform:translateY(110%)}
+.mark.in i{animation:markIn .9s var(--spring) calc(var(--k,0) * 45ms + .1s) both}
+@keyframes markIn{from{transform:translateY(110%)}}
+
+/* ── assets/css/pages/home.css ── */
+/* ═════ Trang chủ: tiêu đề và hình bếp, danh mục, băng chuyền, cam kết, showroom ═════
+   Template: templates/shop/home.html. Hình bếp: pages/scene.css và assets/js/scene.js. */
+
+/* ── Đầu trang: tiêu đề hiện từng chữ, hình bếp trồi lên sau ── */
+.hero{padding-block:clamp(48px,8vw,96px) 0;text-align:center}
+.hero-copy{display:grid;justify-items:center;gap:20px}
+.hero h1{font-size:clamp(2.7rem,7.6vw,5.6rem);line-height:1.06;letter-spacing:-.045em}
+.hero h1 .ln{display:block}
+.hero h1 .wd{display:inline-block;animation:rise 1s var(--ease-out) both;animation-delay:calc(var(--i) * 80ms + 80ms)}
+.stage{margin-top:clamp(36px,5vw,64px);animation:rise 1.2s var(--ease-out) .4s both}
+.stage-clip{overflow:hidden;border-radius:var(--r-lg);corner-shape:var(--smooth)}
+
+/* ── Danh mục: ảnh phủ kín ô, tên và số sản phẩm bên dưới ── */
+.cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.cat-tile{display:grid;gap:10px;justify-items:center;text-align:center;padding:0 0 16px;overflow:hidden;border-radius:var(--r);corner-shape:var(--smooth);background:var(--surface);
+  transition:transform .45s var(--ease-out),box-shadow .45s}
+.cat-tile:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,.06)}
+.cat-tile:active{transform:scale(.98)}
+.cat-tile .im{display:block;width:100%;aspect-ratio:1/1;overflow:hidden;border-radius:var(--r) var(--r) 0 0;corner-shape:var(--smooth)}
+.cat-tile img{width:100%;height:100%;object-fit:cover;border-radius:inherit;corner-shape:inherit;transition:transform .5s var(--ease-out)}
+@media (hover:hover){.cat-tile:hover .im img{transform:translateY(-4px) scale(1.04)}}
+.cat-tile b{font:600 15px/1.25 var(--display);letter-spacing:-.01em;padding-inline:12px;text-wrap:pretty}
+.cat-tile small{color:var(--muted);font-size:12.5px;margin-top:-8px;padding-inline:12px}
+@media (max-width:1000px){.cats{gap:10px}.cat-tile b{font-size:13.5px;padding-inline:8px}}
+@media (max-width:700px){.cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cat-tile b{font-size:15px}}   /* 5 / 2 cột: 10 ô luôn đủ hàng */
+/* Điện thoại: ô danh mục nằm ngang, ảnh nhỏ bên trái, gọn trong khoảng một màn hình */
+@media (max-width:560px){
+  .cats{grid-template-columns:minmax(0,1fr);gap:8px}
+  .cat-tile{grid-template-columns:76px minmax(0,1fr) auto;justify-items:start;align-items:center;text-align:left;gap:4px 14px;padding:0 16px 0 0}
+  .cat-tile .im{grid-row:span 2;width:76px;height:76px;border-radius:var(--r) 0 0 var(--r)}   /* ảnh nằm mép trái: chỉ bo hai góc trái */
+  .cat-tile b{align-self:end;padding-inline:0}
+  .cat-tile small{margin:0;align-self:start;grid-column:2;padding-inline:0}
+  .cat-tile::after{content:"›";grid-column:3;grid-row:1 / span 2;color:var(--muted);font-size:20px}
+}
+
+/* ── Cam kết: đường kẻ trên chạy từ trái sang khi cuộn tới, rồi tiêu đề và mô tả hiện ── */
+.promise{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 28px}
+.promise div{position:relative;display:grid;gap:6px;align-content:start;padding-top:18px}
+.promise div::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:var(--line-2);transform-origin:left;
+  transition:transform 1.1s var(--ease-out);transition-delay:calc(var(--i,0) * 120ms + .15s)}
+.promise div > *{transition:opacity .7s var(--spring),transform .9s var(--spring);transition-delay:calc(var(--i,0) * 120ms + .25s)}
+.promise div.rv-pre{opacity:1;transform:none;filter:none}
+.promise div.rv-pre::before{transform:scaleX(0)}
+.promise div.rv-pre > :not(.mark){opacity:0;transform:translateY(14px)}
+.promise .mark{--size:clamp(52px,6.2vw,84px)}                       /* con số lớn: components/mark.css */
+.promise p{font-size:14.5px;color:var(--muted)}
+@media (max-width:860px){.promise{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ── Showroom: khung trắng bo lớn. Nhãn, tiêu đề, nút căn giữa như các tiêu đề mục; bên dưới ba cột bằng nhau
+   (hai showroom, hẹn giờ) ngăn bằng vạch dọc. Hẹp hơn 820px: xếp chồng, ngăn bằng vạch ngang. ── */
+.visit-in{background:var(--surface);border-radius:var(--r-lg);corner-shape:var(--smooth);padding:clamp(28px,5.5vw,72px);display:grid;
+  gap:clamp(32px,4.5vw,56px)}
+.visit-head{display:grid;gap:18px;justify-items:center;text-align:center}
+.visit-list{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.vrow{display:grid;align-content:start;justify-items:center;text-align:center;gap:10px;padding-inline:clamp(16px,2.5vw,36px);border-left:1px solid var(--line)}
+.vrow:first-child{border-left:0}
+.vrow dt{font-size:13.5px;color:var(--muted)}
+.vrow dd{margin:0;display:grid;gap:10px;justify-items:center}
+.vrow b{font:600 clamp(1.12rem,1.7vw,1.32rem)/1.35 var(--display);letter-spacing:-.02em;text-wrap:balance}
+.vrow .muted{font-size:14px}
+.vlink{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:500;color:var(--accent)}
+.vlink svg{width:12px;height:12px;transition:transform .3s var(--ease-out)}
+@media (hover:hover){.vlink:hover svg{transform:translate(2px,-2px)}}
+.vtel{font:600 clamp(1.5rem,2.6vw,2rem)/1 var(--display);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.vtel:hover{color:var(--accent)}
+@media (max-width:820px){
+  .visit-list{grid-template-columns:minmax(0,1fr)}
+  .vrow{border-left:0;border-top:1px solid var(--line);padding:22px 0}
+  .vrow:first-child{border-top:0;padding-top:0}
+  .vrow:last-child{padding-bottom:0}
+}
+
+/* ── assets/css/pages/scene.css ── */
+/* ═════ Hình bếp vẽ nét ở trang chủ ═════
+   SVG, điểm chạm và nhịp chuyển động do assets/js/scene.js dựng. Trạng thái trên #scene:
+   .drawing  lần đầu vẽ nét;  .open  tủ đang mở (JS bật tắt theo nhịp);  .idle  ra khỏi màn hình, dừng hết.
+   Món đang được chọn: chính nét vẽ của món đó chuyển xanh và phát sáng (.lit), nhãn hiện (.hs.on).
+   Mở và đóng tủ đi bằng transition nên chỉ tốn sức lúc đổi trạng thái; vòng lặp liên tục chỉ còn vài chi tiết nhỏ. */
+.scene{display:block;width:100%;height:auto;fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.scene *{vector-effect:non-scaling-stroke}
+.scene.idle,.scene.idle *{animation-play-state:paused!important}
+
+/* ── Nét và nền ── */
+.scene .w{stroke:var(--steel)} .scene .i{stroke:var(--scene-ink)}
+.scene .bk,.scene .fr{fill:var(--bg)} .scene .bk{stroke:var(--steel)} .scene .fr{stroke:var(--scene-ink)}
+.scene .pn{fill:var(--surface)}
+.scene .bg{stroke:none}
+.scene .oven{stroke:var(--scene-ink);fill:var(--oven);fill-opacity:.05;animation:oven 6s ease-in-out infinite}
+.scene .dw{fill:var(--fg);fill-opacity:.04}
+.scene .ledl{stroke:var(--led);stroke-width:2}
+.scene .fl0,.scene .fl1{stop-color:var(--flame)} .scene .fl0{stop-opacity:.85} .scene .fl1{stop-opacity:0}
+
+/* ── 1. Vẽ nét lần đầu ──
+   scene.js đặt pathLength=1 và độ trễ --t cho từng nét (trái sang phải); màu nền hiện ở 30% cuối mỗi nét,
+   lên đúng độ đậm của chính nó. Nền, đèn, chi tiết nhỏ và điểm chạm hiện dần sau cùng. */
+.scene.drawing [pathLength]{stroke-dasharray:1 1;animation:draw 1.3s var(--ease-out) var(--t,0s) both}
+@keyframes draw{0%{stroke-dashoffset:1;fill-opacity:0}70%{fill-opacity:0}100%{stroke-dashoffset:0}}
+.scene .bg,.scene .ledl,.scene .fxl,.scene .spots{transition:opacity 1s var(--ease-out)}
+.scene .ledl{transition:opacity 1s var(--ease-out),stroke .3s var(--ease-out),filter .35s var(--ease-out)}   /* sáng theo điểm Đèn led tủ */
+.scene.drawing :is(.bg,.ledl,.fxl,.spots){opacity:0}
+
+/* ── 2. Mở và đóng tủ ──
+   Mở: cánh tủ khép về phía bản lề và mờ đi, mặt ngăn kéo kéo ra; đồ bên trong nảy lên, giỏ kéo ra, nắp thùng rác
+   bật, giá bát hạ xuống. Đóng: ngược lại, giá bát lên trước rồi cánh tủ mới đóng.
+   Một khai báo transition dùng chung; từng món chỉ đổi --md (độ trễ) và --mt (thời lượng). */
+.scene .art > *,.scene .door{transition:transform var(--mt,.8s) var(--ease) var(--md,0s),opacity .6s var(--ease) var(--md,0s),
+  stroke .3s var(--ease-out),filter .35s var(--ease-out)}
+.scene .door{transform-box:fill-box;--mt:.9s;--md:calc(1.1s + var(--d) * 50ms)}
+.scene .door.hl{transform-origin:left center} .scene .door.hr{transform-origin:right center}
+.scene .door.dr{transform-origin:center bottom}
+.scene.open .door{--md:calc(var(--d) * 80ms);opacity:0}
+.scene.open .door.hl,.scene.open .door.hr{transform:scaleX(.4)}
+.scene.open .door.dr{transform:translateY(8px) scale(1.04)}
+.scene .lift{--mt:1.4s}
+.scene.open .lift{--md:1s;transform:translateY(104px)}
+.scene.open .lift.short{transform:translateY(64px)}   /* giá gia vị: hạ vừa đủ ra khỏi tủ, không chạm vòi rửa */
+.scene .bkt,.scene .i{transform-box:fill-box;transform-origin:center bottom}
+.scene.open .bkt{--md:calc(var(--s,0s) + .5s);transform:translateY(2px) scale(1.035)}
+.scene .tlid{stroke:var(--scene-ink);transform-box:fill-box;transform-origin:left bottom;--mt:.6s}
+.scene.open .tlid{--md:calc(var(--s,0s) + .7s);transform:rotate(-12deg)}
+.scene.open .art .i{animation:pop .8s var(--ease-out) calc(var(--s,0s) + .45s) both}
+@keyframes pop{0%{transform:none}35%{transform:translateY(-5px) scaleY(1.04)}70%,100%{transform:none}}
+.scene .led{opacity:.35;transition:opacity 1.2s var(--ease) .3s}
+.scene.open .led{opacity:1}
+
+/* ── 3. Chi tiết nhỏ luôn chạy (dừng khi .idle): hơi nước, nắp nồi rung, bếp ấm, giọt nước, lò, máy rửa bát ──
+   Mỗi vòng lặp kết thúc đúng chỗ bắt đầu (độ lệch nét đứt bằng đúng một chu kỳ) nên không giật khi lặp lại. */
+.scene .steam{stroke:var(--steel);stroke-dasharray:14 40;animation:steam 3.2s linear infinite;animation-delay:calc(var(--d) * -1.1s)}
+@keyframes steam{from{stroke-dashoffset:14}to{stroke-dashoffset:-40}}
+.scene .lid{transform-box:fill-box;transform-origin:center bottom;animation:lid 1.6s ease-in-out infinite}
+@keyframes lid{0%,60%,100%{transform:none}70%{transform:translateY(-2px) rotate(-1.5deg)}80%{transform:translateY(-1px) rotate(1deg)}90%{transform:none}}
+.scene .flame{stroke:none;animation:flame 1.8s ease-in-out infinite}
+@keyframes flame{0%,100%{opacity:.45}50%{opacity:.9}}
+.scene .drop{fill:var(--accent);stroke:none;animation:drop 2.8s cubic-bezier(.5,0,1,1) infinite}
+@keyframes drop{0%,55%{transform:translateY(0);opacity:0}60%{opacity:1}85%{transform:translateY(17px);opacity:1}90%,100%{transform:translateY(17px);opacity:0}}
+@keyframes oven{0%,100%{fill-opacity:.05}50%{fill-opacity:.28}}
+.scene .rack{stroke:var(--rack);stroke-dasharray:4 6;animation:rack 3s linear infinite}
+@keyframes rack{to{stroke-dashoffset:-20}}
+.scene .dw-led{fill:var(--led-on);stroke:none;animation:dwled 2.4s ease-in-out infinite}
+@keyframes dwled{0%,100%{opacity:.3}50%{opacity:1}}
+
+
+/* ── Điểm chạm và nhãn ──
+   Vòng sáng chỉ lan ra ở món đang chọn; các điểm khác giữ quầng tĩnh cho đỡ rối mắt. Nhãn ra nhanh hơn vào. */
+.scene .hs{cursor:pointer;outline:none}
+.scene .hs-hit{fill:transparent;stroke:none;pointer-events:all}      /* vùng bấm rộng quanh chấm (r=30) */
+.scene .hs-dot{fill:var(--accent);stroke:var(--surface);stroke-width:2;transition:fill .2s var(--ease-out)}
+.scene .hs-ring{fill:var(--accent);fill-opacity:.14;stroke:none;transform-box:fill-box;transform-origin:center}
+.scene .hs.on .hs-ring,.scene .hs:hover .hs-ring{animation:ring 2s var(--ease-out) infinite}
+@keyframes ring{from{transform:none;opacity:1}to{transform:scale(1.9);opacity:0}}
+.scene .hs:focus-visible .hs-ring{fill-opacity:.35}
+.scene .hs-tag{opacity:0;transform:translateY(6px);transition:opacity .16s ease-in,transform .16s ease-in;pointer-events:none}
+.scene .hs-tag rect{fill:var(--fg);stroke:none}
+.scene .hs-tag text{fill:var(--on-dark);stroke:none;font:500 14px var(--body);letter-spacing:-.01em}
+.scene .hs.on .hs-tag,.scene .hs:hover .hs-tag,.scene .hs:focus-visible .hs-tag{opacity:1;transform:none;
+  transition:opacity .25s var(--ease-out),transform .35s var(--ease-out)}
+.scene .hs:hover .hs-dot,.scene .hs:focus-visible .hs-dot,.scene .hs.on .hs-dot{fill:var(--fg)}
+
+/* Món đang được chọn: chính nét vẽ của món đó chuyển xanh và phát sáng */
+.scene .lit,.scene .lit *{stroke:var(--accent)!important}
+.scene .lit{filter:var(--glow)}
+
+@media (max-width:720px){
+  .scene .hs-tag text{font-size:19px}
+  .scene .hs-tag rect{height:38px;transform:translateY(-8px)}
+  .scene .hs-dot{r:8}
+  .stage-clip{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 86%,transparent)}
+  .scene{width:820px;max-width:none;margin-left:-34px}
+}
+
+/* ── assets/css/pages/listing.css ── */
+/* ═════ Trang danh sách: danh mục, khuyến mãi, kết quả tìm kiếm ═════
+   Template: templates/shop/listing.html. Thẻ sản phẩm: components/card.css. Thanh sắp xếp, phân trang: components/navigation.css. */
+.list-head{display:grid;gap:8px;padding-block:14px 22px}
+.list-head h1{font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.1}
+.chips{display:flex;gap:8px;padding-block:4px}
+/* Tab danh mục: nền tối của tab đang chọn là phần tử riêng (.chip-pill) neo vào .chip.on bằng CSS anchor.
+   Khi chuyển trang, chữ từng tab đứng yên, viên nền trượt từ tab cũ sang tab mới (tên chuyển cảnh: motion.css).
+   Trình duyệt chưa có anchor: viên nền ẩn, tab đang chọn tự tô nền như cũ (button.css). */
+.chip-pill{display:none}
+@supports (anchor-name:--a) and (position-anchor:--a){
+  .chips{position:relative}
+  .chip-pill ~ .chip{z-index:1}
+  .chip-pill ~ .chip.on{anchor-name:--chip-on;background:none}
+  .chip-pill{display:block;position:absolute;position-anchor:--chip-on;top:anchor(top);bottom:anchor(bottom);left:anchor(left);right:anchor(right);
+    border-radius:999px;background:var(--fg);pointer-events:none}
+}
+
+/* Nút "Xem thêm" ở trang tìm kiếm của bản xem thử tĩnh (assets/js/features/search.js) */
+.sr-more{display:flex;justify-content:center;padding-block:40px 8px}
+
+/* ── assets/css/pages/product.css ── */
+/* ═════ Trang sản phẩm: thư viện ảnh, thông tin, chọn phân loại, mua, mô tả, thanh mua nhanh ═════
+   Template: templates/shop/product.html. JS: assets/js/product/ (gallery.js, buy.js, description.js). */
+.pdp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start;padding-top:18px}
+@media (max-width:900px){.pdp{grid-template-columns:minmax(0,1fr)}}
+/* Ảnh và từng khối thông tin hiện lần lượt */
+.pdp .info > *{animation:rise .7s var(--ease-out) both}
+.pdp .info > :nth-child(1){animation-delay:.08s}.pdp .info > :nth-child(2){animation-delay:.14s}
+.pdp .info > :nth-child(3){animation-delay:.2s}.pdp .info > :nth-child(4){animation-delay:.26s}
+.pdp .info > :nth-child(5){animation-delay:.32s}.pdp .info > :nth-child(n+6){animation-delay:.38s}
+
+/* ── Thư viện ảnh: vuốt ngang, nút ‹ › khi rê chuột, ảnh nhỏ bên dưới ── */
+.gallery{position:sticky;top:calc(var(--nav-h) + 20px);display:grid;gap:12px}
+@media (max-width:900px){.gallery{position:static}}
+.g-main{position:relative;border-radius:var(--r);corner-shape:var(--smooth);background:var(--plate);overflow:hidden}
+.g-main::after{content:"";position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);pointer-events:none;z-index:1}
+.g-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth}
+.g-track figure{margin:0;flex:0 0 100%;aspect-ratio:1/1;scroll-snap-align:center;display:grid;place-items:center;overflow:hidden;
+  border-radius:var(--r);corner-shape:var(--smooth)}   /* mỗi ảnh tự bo góc: dải ảnh cuộn là lớp riêng, không chờ mặt nạ của .g-main */
+.g-zoom{position:relative;isolation:isolate;display:block;width:100%;height:100%;cursor:zoom-in}
+.g-zoom:focus-visible{outline-offset:-4px}
+/* Ảnh phủ kín khung như thẻ sản phẩm. Ảnh lệch hẳn (.loose, hàm loose() trong store/templating.py): hiện trọn ảnh,
+   nền sau là chính ảnh đó phóng to và làm mờ, không để dải trắng trên dưới */
+.g-track img{width:100%;height:100%;object-fit:cover}
+.g-track .loose img{object-fit:contain}
+.g-track .g-bg{position:absolute;inset:0;z-index:-1;object-fit:cover;scale:1.25;filter:blur(32px) saturate(1.15);opacity:.6}
+.g-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 4px 16px rgba(0,0,0,.1);
+  display:grid;place-items:center;font-size:20px;line-height:1;padding-bottom:2px;opacity:0;transition:var(--tap)}
+.g-main:hover .g-nav,.g-main:focus-within .g-nav{opacity:1}       /* bàn phím cũng thấy nút */
+@media (hover:none){.g-nav{display:none}}                          /* cảm ứng: vuốt, không có nút vô hình chắn tay */
+.g-nav:active{transform:translateY(-50%) scale(.94)}
+.g-nav.prev{left:14px}.g-nav.next{right:14px}
+.g-count{position:absolute;right:14px;bottom:14px;padding:3px 10px;border-radius:999px;background:rgba(21,23,28,.7);color:var(--on-dark);font-size:12px;font-variant-numeric:tabular-nums}
+.g-thumbs{display:flex;gap:10px;overflow-x:auto;padding:2px}
+.g-thumbs button{position:relative;flex:0 0 72px;height:72px;border-radius:var(--r-sm);corner-shape:var(--smooth);background:var(--plate);overflow:hidden;transition:var(--tap)}
+/* viền vẽ ở lớp ::after nằm trên ảnh: bóng đổ inset của nút bị ảnh nền trắng che mất */
+.g-thumbs button::after{content:"";position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;box-shadow:var(--ring);pointer-events:none;transition:box-shadow var(--press) ease-out}
+.g-thumbs button.on::after{box-shadow:inset 0 0 0 2px var(--fg)}
+.g-thumbs :focus-visible{outline-offset:-2px}                       /* hàng cuộn cắt mất vòng ngoài */
+.g-thumbs button:active{transform:scale(.96)}
+.g-thumbs img{width:100%;height:100%;object-fit:cover;border-radius:inherit;outline:1px solid rgba(0,0,0,.08);outline-offset:-1px}
+.zoom{position:fixed;inset:0;z-index:var(--z-zoom);background:rgba(255,255,255,.97);display:grid;place-items:center;padding:24px;cursor:zoom-out}
+.zoom img{max-height:92vh;object-fit:contain;transition:transform .4s var(--ease-out)}
+.zoom-x{position:absolute;top:max(16px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;
+  display:grid;place-items:center;background:var(--surface);box-shadow:var(--ring);transition:var(--tap)}
+.zoom-x:active{transform:scale(.94)}
+.zoom-x svg{width:20px;height:20px}
+.zoom.fx-out{transform:none}                                          /* vào/ra: nền mờ dần, ảnh phóng nhẹ */
+.zoom.fx-out img{transform:scale(.96);transition-duration:.16s}
+
+/* ── Cột thông tin: tên, mã, giá ── */
+.info{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-content:start;min-width:0}
+.info > *,.family{min-width:0}
+.info h1{font-size:clamp(1.6rem,3vw,2.3rem);line-height:1.18}
+.pdp-title{display:grid;gap:10px}
+.sku{font-size:13.5px;color:var(--muted);letter-spacing:.02em}
+.pricebox{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.pricebox .now{font:600 clamp(1.8rem,3.4vw,2.4rem)/1 var(--display);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.pricebox s{color:var(--muted);font-size:16px;font-variant-numeric:tabular-nums}
+.pricebox .save{font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;color:var(--accent-press);background:var(--accent-soft);padding:3px 9px;border-radius:999px}
+
+/* ── Cùng dòng sản phẩm (các cỡ, các mã khác) ── */
+.fam-list{display:flex;gap:8px;padding-block:3px}
+.fam{flex:none;display:grid;grid-template-columns:44px auto;gap:10px;align-items:center;padding:5px 14px 5px 5px;border-radius:999px;background:var(--surface);
+  box-shadow:var(--ring);transition:var(--tap)}
+.fam:hover{box-shadow:var(--ring-hover)}
+.fam.on{box-shadow:var(--ring-selected);background:var(--accent-soft)}
+.fam.on small{color:var(--ink)}                                   /* chữ xám trên nền xanh nhạt không đủ tương phản */
+.fam:active{transform:scale(.96)}
+.fam img{width:44px;height:44px;object-fit:contain;border-radius:50%;background:var(--plate);outline:1px solid rgba(0,0,0,.08);outline-offset:-1px}
+.fam b{display:block;font-size:13.5px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
+.fam small{display:block;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ── Chọn phân loại ── */
+.opt-label{font-size:14px;font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px}
+.opt-label span{font-weight:400;color:var(--muted)}
+.opt-label .need{color:var(--sale)}                                 /* nhắc chọn phân loại */
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;padding:8px 16px;border-radius:var(--r-sm);corner-shape:var(--smooth);background:var(--surface);box-shadow:var(--ring-strong);font-size:14px;text-align:left;line-height:1.3;transition:var(--tap)}
+.opt:hover{box-shadow:var(--ring-hover)}
+.opt[aria-pressed="true"]{box-shadow:var(--ring-selected);background:var(--accent-soft)}
+.opt[aria-pressed="true"] small{color:var(--ink)}
+.opt[disabled]{opacity:.45;text-decoration:line-through;cursor:not-allowed}
+.opt:active:not(:disabled){transform:scale(.96)}
+.opt small{display:block;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+
+/* ── Mua: số lượng + nút thêm vào giỏ; gọi báo giá; cam kết ── */
+.buy-form{display:grid;gap:22px}
+.buy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}
+.call{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--line-2);font-weight:600;font-variant-numeric:tabular-nums;transition:var(--tap)}
+.call:active{transform:scale(.97)}
+.call:hover{box-shadow:inset 0 0 0 1.5px var(--fg)}
+.perks{display:grid;gap:0;border-radius:var(--r);corner-shape:var(--smooth);background:var(--surface);padding:6px 20px}
+.perks div{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;padding:14px 0;font-size:14px}
+.perks div + div{border-top:1px solid var(--line)}
+.perks svg{width:20px;height:20px;color:var(--accent);margin-top:1px}
+.perks span{text-wrap:pretty}
+.perks b{font-weight:600}
+
+/* ── Mô tả chi tiết: dài thì thu gọn, có nút "Xem thêm" ── */
+.desc{max-width:820px;margin-inline:auto}
+.desc > .h2{text-align:center;margin-bottom:28px}
+.desc-fold{position:relative;max-height:1100px;overflow:hidden;transition:max-height .6s var(--ease)}
+.desc-fold.open{max-height:none;max-height:max-content}               /* mở ra mượt nhờ interpolate-size (base.css) */
+.desc-fold:focus{outline:none}                                         /* nhận tiêu điểm bằng mã sau "Xem thêm" */
+.desc-fold::after{content:"";position:absolute;left:0;right:0;bottom:0;height:160px;background:linear-gradient(transparent,var(--bg));pointer-events:none;transition:opacity .4s}
+.desc-fold.open::after{opacity:0}
+.more-row{display:flex;justify-content:center;margin-top:18px}
+
+/* ── Thanh mua nhanh dính đáy (điện thoại), hiện khi nút "Thêm vào giỏ" đã cuộn khuất ── */
+.sticky-buy{position:fixed;left:0;right:0;bottom:0;z-index:var(--z-sticky);background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  display:none;align-items:center;gap:12px;transform:translateY(110%);visibility:hidden;transition:transform .25s var(--ease-out),visibility 0s .25s}
+.sticky-buy.show{transform:none;visibility:visible;transition:transform .4s var(--ease-out),visibility 0s}   /* ẩn hẳn: nút khuất không nhận Tab; ra nhanh hơn vào */
+.sticky-buy .p{flex:1;min-width:0;font:600 17px var(--display);font-variant-numeric:tabular-nums}
+.sticky-buy .p small{display:block;font:400 12px var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:900px){.sticky-buy{display:flex}}
+
+/* ── assets/css/pages/cart.css ── */
+/* ═════ Giỏ hàng và đặt hàng: danh sách dòng hàng bên trái, khối tóm tắt dính bên phải ═════
+   Template: templates/cart/cart.html, templates/orders/checkout.html. JS: assets/js/features/cart.js (sửa số lượng tại chỗ). */
+.cart{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start}
+@media (max-width:900px){.cart{grid-template-columns:minmax(0,1fr)}}
+
+/* ── Các dòng hàng ── */
+.lines{display:grid;gap:0;background:var(--surface);border-radius:var(--r);corner-shape:var(--smooth);padding:4px 22px}
+.line{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:18px;align-items:center;padding:18px 0;transition:opacity .3s,transform .4s var(--ease-out),height .3s var(--ease),padding .3s var(--ease),border-color .3s}
+.line + .line{border-top:1px solid var(--line)}
+.line.gone{opacity:0;transform:translateX(-12px)}                    /* đang xoá: mờ và lùi sang trái */
+.line.shut{padding-block:0;overflow:hidden;border-color:transparent}  /* rồi co lại (JS đặt chiều cao về 0) */
+.line img{width:96px;height:96px;object-fit:contain;border-radius:var(--r-sm);corner-shape:var(--smooth);background:var(--bg);outline:1px solid rgba(0,0,0,.08);outline-offset:-1px}
+.line .nm{font-weight:500;line-height:1.4}
+.line .nm:hover{color:var(--accent)}
+.line .var{font-size:13.5px;color:var(--muted)}
+.line .unit{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.line .ctrl{display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap}
+.line .rm{position:relative;min-height:28px;padding:0 4px;font-size:13.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.line .rm::after{content:"";position:absolute;inset:-6px -4px}       /* vùng bấm 40px, chữ vẫn nhỏ */
+.line .rm:hover{color:var(--sale)}
+.line .tot{font:600 16px var(--display);font-variant-numeric:tabular-nums;align-self:start;padding-top:2px;text-align:right}
+@media (max-width:560px){.line{grid-template-columns:72px minmax(0,1fr)}.line img{width:72px;height:72px}.line .tot{grid-column:2;text-align:left;padding:0}}
+
+/* ── Khối tóm tắt: thanh miễn phí vận chuyển, tạm tính, tổng ── */
+.summary{position:sticky;top:calc(var(--nav-h) + 20px);background:var(--surface);border-radius:var(--r);corner-shape:var(--smooth);padding:24px;display:grid;gap:14px}
+.summary h2{font-size:1.3rem}
+.sum-row{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-variant-numeric:tabular-nums}
+.sum-row.sep{border-top:1px solid var(--line);padding-top:14px}            /* dòng mở đầu nhóm mới */
+.sum-row.total{border-top:1px solid var(--line);padding-top:14px;font:600 1.25rem var(--display);letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.ship-bar{display:grid;gap:8px;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ship-bar .bar{height:6px;border-radius:9px;background:var(--bg);overflow:hidden}
+/* thanh đầy theo --p (0–100%), trượt bằng transform thay vì đổi chiều rộng */
+.ship-bar .bar i{display:block;height:100%;width:100%;background:var(--accent);border-radius:9px;transform:translateX(calc(var(--p,0%) - 100%));transition:transform .6s var(--ease)}
+.ship-bar.done{color:var(--ok)}
+.ship-bar.done .bar i{background:var(--ok)}
+.summary > .link{justify-self:center}
+
+/* ── Danh sách rút gọn (trang đặt hàng, trang đơn hàng) ── */
+.mini{display:grid;gap:12px;max-height:380px;overflow:auto;padding-top:6px}   /* chừa chỗ cho số lượng nhô lên ở dòng đầu */
+.mini .it{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px}
+.mini .im{position:relative}
+.mini img{width:56px;height:56px;object-fit:contain;border-radius:8px;background:var(--bg);outline:1px solid rgba(0,0,0,.08);outline-offset:-1px}
+.mini .q{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:99px;background:var(--muted);color:var(--on-dark);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;display:grid;place-items:center}
+.mini .nm{line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini small{color:var(--muted);display:block}
+.mini b{font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ── assets/css/pages/order.css ── */
+/* ═════ Đơn hàng: trang đặt thành công, tra cứu, trạng thái, thông tin chuyển khoản ═════
+   Template: templates/orders/order.html, lookup.html. Nhãn trạng thái cũng dùng trong trang quản trị. */
+.order-page .bank,.order-page .summary{margin-top:28px}
+.order-page .summary{position:static}
+.order-page .mini{max-height:none}
+.back-row{text-align:center;margin-top:28px}
+
+.done-head{display:grid;justify-items:center;text-align:center;gap:14px;padding-block:40px 30px}
+.done-head h1{font-size:clamp(1.8rem,4vw,2.6rem)}
+.done-head .mark{--size:clamp(64px,13vw,128px)}                  /* "Cảm ơn" lớn: components/mark.css */
+/* Dấu tích tự vẽ: vòng tròn trước, nét tích sau */
+.tick{width:72px;height:72px}
+.tick circle{fill:none;stroke:var(--ok);stroke-width:2;stroke-dasharray:200;stroke-dashoffset:200;animation:tickDraw 1s var(--ease-out) forwards}
+.tick path{fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:tickDraw .6s var(--ease-out) .6s forwards}
+@keyframes tickDraw{to{stroke-dashoffset:0}}
+.code{font:600 1.1rem var(--display);letter-spacing:.06em;padding:6px 14px;border-radius:10px;background:var(--surface)}
+
+/* ── Thanh tiến trình: Mới → Xác nhận → Đang giao → Hoàn thành ── */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 4px;counter-reset:s}
+.steps div{display:grid;gap:8px;font-size:13px;color:var(--muted)}
+.steps div::before{content:"";height:4px;border-radius:9px;background:var(--line)}
+.steps .on{color:var(--fg);font-weight:500}
+.steps .on::before{background:var(--ok)}
+
+/* ── Nhãn trạng thái: tên lớp trùng mã trạng thái trong store/orders.py (ORDER_STATUS) ── */
+.summary-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sum-row.ship-to{display:grid;gap:4px;justify-content:start}
+.ship-to b{font-weight:600}
+
+.status{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--bg)}
+.status.moi{background:var(--accent-soft);color:var(--accent-press)}
+.status.xac-nhan{background:var(--warn-soft);color:var(--warn)}
+.status.dang-giao{background:var(--ship-soft);color:var(--ship)}
+.status.hoan-thanh{background:var(--ok-soft);color:var(--ok)}
+.status.huy{background:var(--neutral-soft);color:var(--neutral)}
+
+/* ── Thông tin chuyển khoản, mỗi dòng có nút Sao chép ── */
+.bank{display:grid;gap:10px;background:var(--surface);border-radius:var(--r);corner-shape:var(--smooth);padding:22px}
+.bank h2{font-size:1.25rem}
+.bank dl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 16px;margin:0;align-items:center}
+.bank dt{color:var(--muted);font-size:14px}
+.bank dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+/* ── assets/css/pages/content.css ── */
+/* ═════ Trang nội dung: chính sách, giới thiệu, liên hệ, tin tức, bài viết ═════
+   Template: templates/content/. Văn bản dài trong bài: components/prose.css. */
+
+/* ── Trang chính sách: mục lục dính bên trái, bài bên phải ── */
+.doc{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;align-items:start;padding-bottom:40px}
+.doc nav{position:sticky;top:calc(var(--nav-h) + 24px);display:grid;gap:2px}
+.doc nav a{padding:9px 14px;border-radius:var(--r-sm);corner-shape:var(--smooth);color:var(--muted);font-size:14.5px}
+.doc nav a:hover{color:var(--fg)}
+.doc nav a.on{background:var(--surface);color:var(--fg);font-weight:500}
+.doc article{background:var(--surface);border-radius:var(--r);corner-shape:var(--smooth);padding:clamp(22px,4vw,44px)}
+@media (min-width:821px){.doc nav.scroller-list{-webkit-mask-image:none;mask-image:none;animation:none}}   /* cột dọc: không cần mép mờ */
+@media (max-width:820px){.doc{grid-template-columns:minmax(0,1fr)}.doc nav{position:static;display:flex;overflow-x:auto}.doc nav a{white-space:nowrap}}
+
+/* ── Showroom và liên hệ: hai cột, điện thoại một cột ── */
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+@media (max-width:820px){.contact{grid-template-columns:minmax(0,1fr)}}
+.contact-col{display:grid;gap:14px;align-content:start}
+.contact .kicker{font-size:14px}
+.contact .addr{font:600 1.4rem/1.3 var(--display);letter-spacing:-.02em}
+.contact .hotline{font:600 2rem var(--display);letter-spacing:-.02em}
+.contact .box-title{font:600 1.2rem var(--display)}
+
+/* ── Tin tức: bài nổi bật lớn, rồi lưới bài ── */
+.list-head.news-head{padding-bottom:34px}
+.news-head p{max-width:36em}
+/* 3 cột, hẹp hơn 700px thì 1 cột (không có 2 cột: 3 bài ở trang chủ sẽ lẻ hàng).
+   .posts.duo: hàng đôi bài lớn ở trang tin tức, nhận phần lẻ để lưới 3 cột phía sau luôn đủ hàng (news.html). */
+.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 22px}
+.posts.duo{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:36px}
+.posts.duo h2{font-size:clamp(1.15rem,1.8vw,1.4rem)}
+@media (max-width:700px){.posts,.posts.duo{grid-template-columns:minmax(0,1fr)}}
+.post-card{display:grid;gap:10px;align-content:start;min-width:0}
+.post-im{position:relative;display:block;aspect-ratio:3/2;border-radius:var(--r);corner-shape:var(--smooth);overflow:hidden;background:var(--surface)}
+.post-im::after{content:"";position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);pointer-events:none;z-index:1}
+.post-im img{width:100%;height:100%;object-fit:cover;border-radius:inherit;corner-shape:inherit;transition:transform .5s var(--ease-out)}
+.post-card:hover img,.post-lead:hover img{transform:scale(1.04)}
+.post-card time,.post-lead time,.post-head time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.post-card h2{font-size:1.15rem;line-height:1.35;letter-spacing:-.015em}
+.post-card p,.post-card h3{text-wrap:pretty}
+.post-card:hover h2{color:var(--accent)}
+.post-lead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(22px,4vw,48px);align-items:center;margin-bottom:56px}
+.post-lead .post-tx{display:grid;gap:12px;justify-items:start}
+.post-lead h2{font-size:clamp(1.6rem,3.2vw,2.4rem);line-height:1.15}
+.post-lead p{color:var(--muted);font-size:16.5px}
+@media (max-width:760px){.post-lead{grid-template-columns:minmax(0,1fr)}}
+
+/* ── Bài viết: tiêu đề, ảnh lớn, nội dung, lời mời gọi, bài trước/sau ── */
+.post{max-width:820px}
+.post-head{display:grid;gap:14px;padding-block:18px 28px}
+.post-head h1{font-size:clamp(2rem,4.6vw,3.1rem);line-height:1.12}
+.post-head .lede{font-size:clamp(1.05rem,1.6vw,1.22rem);color:var(--muted)}
+.post-hero{margin:0 0 36px;border-radius:var(--r);corner-shape:var(--smooth);overflow:hidden;background:var(--surface);aspect-ratio:16/9}
+.post-hero img{width:100%;height:100%;object-fit:cover}
+.post-body{font-size:17px}
+.post-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;margin-top:40px;padding:24px 26px;border-radius:var(--r);corner-shape:var(--smooth);background:var(--surface)}
+.post-cta div{display:grid;gap:4px}
+.post-cta b{font:600 1.15rem var(--display);letter-spacing:-.015em}
+.post-cta span{color:var(--muted);font-size:15px}
+.post-nav{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.post-nav a{display:grid;gap:4px;font-weight:500;line-height:1.35}
+.post-nav a:hover{color:var(--accent)}
+.post-nav .r{text-align:right}
+.post-nav small{color:var(--muted);font-weight:400;font-size:13px}
+@media (max-width:560px){.post-nav{grid-template-columns:minmax(0,1fr)}.post-nav .r{text-align:left}}
+
+/* ── assets/css/motion.css ── */
+/* ═════ Chuyển động dùng chung ═════
+   File này nằm cuối gói CSS để các trạng thái ẩn/hiện ở đây đè được lên kiểu của thành phần.
+
+   ── Hiện dần khi cuộn tới ──
+   Hiện dần khi cuộn tới (kiểu Framer): mờ sang rõ, trồi lên, đường cong "lò xo" tắt dần, các khối so le.
+   JS (assets/js/features/reveal.js) gắn .rv cho khối nằm dưới màn hình rồi gỡ khi đã hiện xong, để độ trễ so le không làm chậm hiệu ứng rê chuột. */
+.rv{transition:opacity .7s var(--spring),transform 1s var(--spring),filter .7s var(--spring);transition-delay:calc(var(--i,0) * 70ms)}
+.rv-pre{opacity:0;transform:translateY(36px) scale(.97);filter:blur(6px)}
+.card.rv-pre,.cat-tile.rv-pre,.post-card.rv-pre{filter:none}          /* khối có ảnh: chỉ mờ và trồi, nhẹ máy */
+.rail .card.rv-pre{transform:translateX(64px)}                       /* hàng cuộn ngang: thẻ trượt vào từ phải */
+.rv-pre:has(.w){opacity:1;transform:none;filter:none}               /* tiêu đề đã tách chữ: để từng chữ tự hiện */
+/* Tiêu đề: chữ hiện lần lượt, từ mờ sang rõ */
+.w{display:inline-block;transition:opacity .6s var(--ease-out),filter .6s var(--ease-out),transform .6s var(--ease-out);
+  transition-delay:calc(var(--w,0) * 35ms + 60ms)}
+.rv-pre .w{opacity:0;filter:blur(8px);transform:translateY(.32em)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes pagein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* Trang con hiện ra nhẹ khi vào (trình duyệt chưa có chuyển trang) */
+@supports not (view-transition-name:none){
+  main > .wrap:first-child{animation:pagein .5s var(--ease-out) both}
+  .pdp .gallery{animation:rise .8s var(--ease-out) .05s both}
+}
+
+/* ── Chuyển trang mượt (View Transitions) ──
+   Viên thuốc đầu trang đứng yên; nội dung cũ lui nhanh, nội dung mới trồi lên.
+   Ảnh sản phẩm bay từ thẻ sang ảnh lớn ở trang chi tiết (và ngược lại khi Quay lại). */
+@view-transition{navigation:auto}
+.hdr{view-transition-name:hdr}
+.g-main figure:first-child img:not(.g-bg),.vt-photo{view-transition-name:pimg}   /* .vt-photo: ảnh thẻ được bấm (page-transition.js) */
+::view-transition-group(hdr),::view-transition-old(hdr),::view-transition-new(hdr){animation:none}
+::view-transition-old(root){animation:vt-out .16s ease-in both}
+::view-transition-new(root){animation:vt-in .38s var(--ease-out) .06s both}
+@keyframes vt-out{to{opacity:0;transform:translateY(-8px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(14px)}}
+::view-transition-group(pimg){animation-duration:.5s;animation-timing-function:var(--ease-out);z-index:2}
+::view-transition-old(pimg),::view-transition-new(pimg){height:100%;object-fit:cover;animation-duration:.5s}
+/* Tab danh mục (listing.html): chữ từng tab đứng yên tại chỗ, viên nền trượt sang tab mới chọn */
+.chip-pill{view-transition-name:chip-pill}
+.chip-pill ~ .chip{view-transition-class:chip}
+.chip-pill ~ a:nth-of-type(1){view-transition-name:chip-1}
+.chip-pill ~ a:nth-of-type(2){view-transition-name:chip-2}
+.chip-pill ~ a:nth-of-type(3){view-transition-name:chip-3}
+.chip-pill ~ a:nth-of-type(4){view-transition-name:chip-4}
+.chip-pill ~ a:nth-of-type(5){view-transition-name:chip-5}
+.chip-pill ~ a:nth-of-type(6){view-transition-name:chip-6}
+.chip-pill ~ a:nth-of-type(7){view-transition-name:chip-7}
+.chip-pill ~ a:nth-of-type(8){view-transition-name:chip-8}
+.chip-pill ~ a:nth-of-type(9){view-transition-name:chip-9}
+.chip-pill ~ a:nth-of-type(10){view-transition-name:chip-10}
+.chip-pill ~ a:nth-of-type(11){view-transition-name:chip-11}
+.chip-pill ~ a:nth-of-type(12){view-transition-name:chip-12}
+.chip-pill ~ a:nth-of-type(13){view-transition-name:chip-13}
+.chip-pill ~ a:nth-of-type(14){view-transition-name:chip-14}
+.chip-pill ~ a:nth-of-type(15){view-transition-name:chip-15}
+.chip-pill ~ a:nth-of-type(16){view-transition-name:chip-16}
+::view-transition-group(chip-pill){animation-duration:.5s;animation-timing-function:var(--spring)}
+::view-transition-group(*.chip){animation-duration:.5s;animation-timing-function:var(--spring)}
+
+/* ── Chuyển động theo cuộn (chỉ CSS, chạy trên luồng đồ họa) ──
+   Tiêu đề đầu trang lùi xa, hình bếp phóng tới, khung showroom phóng lên, chữ EUROGOLD trồi lên từng chữ cái.
+   Không làm ảnh trôi hay phóng bên trong khung bo góc: lớp ảnh tách riêng cần mặt nạ bo góc, quay lại tab thì
+   góc hiện vuông một nhịp rồi mới bo. Trình duyệt chưa hỗ trợ: trang đứng yên, không lỗi. */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .hero-copy{animation:heroOut linear both;animation-timeline:scroll(root);animation-range:0 70vh}
+    @keyframes heroOut{to{opacity:0;transform:translateY(-48px) scale(.94)}}
+    .stage-clip{transform-origin:50% 0;animation:stageIn linear both;animation-timeline:scroll(root);animation-range:0 60vh}
+    @keyframes stageIn{from{transform:scale(.94)}to{transform:none}}
+    .visit-in{animation:boxIn linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
+    @keyframes boxIn{from{transform:scale(.9);opacity:.4}to{transform:none;opacity:1}}
+    .ftr-mark{view-timeline:--mark}
+    .ftr-mark i{animation:letterUp linear both;animation-timeline:--mark;
+      animation-range:entry calc(var(--k) * 6%) entry calc(55% + var(--k) * 6%)}
+    @keyframes letterUp{from{transform:translateY(105%)}to{transform:none}}
+  }
+}
+
+/* ── Mờ đi khi cuộn qua: hiệu ứng ra của "hiện dần khi cuộn tới" ──
+   Khối trôi lên dưới đầu trang thì mờ và lùi nhẹ, chạy theo thanh cuộn (cuộn ngược lại thì hiện lại).
+   Chỉ mờ trong 120px cuối của khối, nên khối cao vẫn đọc được tới dòng cuối. Vùng tính bắt đầu dưới đầu trang
+   (--nav-h). JS (reveal.js) gắn .rv-exit; ra ở mép dưới khi cuộn lên cũng do reveal.js lo. */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .rv-exit{animation:rv-exit linear forwards;animation-timeline:view(block var(--nav-h) 0px);
+      animation-range:exit calc(100% - 120px) exit 100%}
+    @keyframes rv-exit{to{opacity:0;transform:translateY(-14px) scale(.98)}}
+  }
+}
+
+/* ── Hiện / ẩn có hiệu ứng vào và ra ──
+   Quy tắc của cả web: thứ gì có hiệu ứng vào thì có hiệu ứng ra, và ra nhanh hơn vào.
+   Phần tử có class .fx được bật tắt bằng EG.show(el, on) (assets/js/core.js); .fx-out vừa là điểm đầu khi vào,
+   vừa là điểm cuối khi ra. Mặc định bên dưới: mờ dần và trôi 6px. Viết bằng :where() (độ ưu tiên 0), nên thành phần
+   muốn dáng riêng chỉ cần viết .ten.fx-out trong file của nó (header.css: gợi ý, huy hiệu; product.css: ảnh phóng to).
+   Đang dùng .fx: hộp gợi ý, ảnh phóng to, huy hiệu giỏ, giá gốc và "Tiết kiệm", nút "Xem thêm", ghi chú phí ship,
+   khối giỏ hàng và trạng thái giỏ trống. Thành phần có cách riêng: menu sản phẩm (mega.css), ngăn kéo (drawer.css),
+   thông báo (toast.css), thanh mua dính và mô tả (product.css), dòng trong giỏ (cart.css). */
+:where(.fx){transition:opacity .28s var(--ease-out),transform .4s var(--ease-out)}
+:where(.fx.fx-out){opacity:0;transform:translateY(6px);transition-duration:.16s}
+
+/* ── Người dùng bật "giảm chuyển động": tắt hết ── */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .tick circle,.tick path{stroke-dashoffset:0}
+  @view-transition{navigation:none}
+}
