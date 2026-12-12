@@ -757,6 +757,9 @@ html.drawer-open{overflow:hidden}                                  /* khoá cu�
     border-radius:999px;background:var(--fg);pointer-events:none}
 }
 
+/* Nút "Xem thêm" ở trang tìm kiếm của bản xem thử tĩnh (assets/js/features/search.js) */
+.sr-more{display:flex;justify-content:center;padding-block:40px 8px}
+
 /* ── assets/css/pages/product.css ── */
 /* ═════ Trang sản phẩm: thư viện ảnh, thông tin, chọn phân loại, mua, mô tả, thanh mua nhanh ═════
    Template: templates/shop/product.html. JS: assets/js/product/ (gallery.js, buy.js, description.js). */

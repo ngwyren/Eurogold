@@ -2,7 +2,7 @@
    Dùng View Transitions giữa các trang (@view-transition trong assets/css/motion.css). Trang chi tiết đặt tên
    "pimg" cho ảnh đầu tiên bằng CSS; ở trang danh sách, file này gắn .vt-photo cho đúng ảnh thẻ được bấm. */
 EG.feature("page-transition", function () {
-  var isProduct = function (path) { return path.indexOf("/sp/") === 0; };
+  var isProduct = function (path) { return path.indexOf(EG.base + "/sp/") === 0; };
   var onProductPage = !!EG.$(".g-main");
 
   function cardImage(path) {

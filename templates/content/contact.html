@@ -19,7 +19,7 @@
         <a href="tel:+84{{ (cfg.HOTLINE|replace(' ', ''))[1:] }}" class="hotline">{{ cfg.HOTLINE }}</a>
         <span>Cố định: {{ cfg.TEL }}</span><span>Email: {{ cfg.EMAIL }}</span>
       </div>
-      {% if catalogues %}
+      {% if catalogues and not cfg.STATIC_SITE %}
       <div class="fieldset"><b class="box-title">Catalogue</b>
         {% for c in catalogues %}<a class="link" href="{{ c.url }}" target="_blank" rel="noopener">{{ c.title }} (PDF, {{ (c.size / 1048576)|round|int }} MB)</a>{% endfor %}
       </div>

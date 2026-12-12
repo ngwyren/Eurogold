@@ -1,13 +1,14 @@
 {# Khung chung của mọi trang cửa hàng. Trang con điền các block: title, description, robots, canonical, head, main, scripts.
    Các phần lớn nằm riêng trong partials/: header.html, drawer.html, footer.html, toast.html. -#}
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi"{% if cfg.STATIC_SITE %} data-static data-base="{{ cfg.STATIC_BASE }}"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{% block title %}Eurogold Việt Nam · Phụ kiện tủ bếp, tủ áo chính hãng{% endblock %}</title>
 <meta name="description" content="{% block description %}Phụ kiện tủ bếp, tủ áo, thiết bị bếp và phụ kiện cửa Eurogold chính hãng. Miễn phí vận chuyển cho đơn từ {{ cfg.FREE_SHIPPING_FROM|vnd }}.{% endblock %}">
-<meta name="csrf" content="{{ csrf_token() }}">
+{# Bản xem thử tĩnh (tools/export_static.py): không có phiên, không cho máy tìm kiếm lập chỉ mục #}
+{% if cfg.STATIC_SITE %}<meta name="robots" content="noindex">{% else %}<meta name="csrf" content="{{ csrf_token() }}">{% endif %}
 {% block robots %}{% endblock %}
 {% block canonical %}<link rel="canonical" href="{% block canonical_href %}{{ abs_url(request.path) }}{% endblock %}">{% endblock %}
 <meta property="og:site_name" content="Eurogold Việt Nam">
@@ -40,7 +41,7 @@
 
 {% include "partials/footer.html" %}
 
-{% include "partials/toast.html" %}
+{% if not cfg.STATIC_SITE %}{% include "partials/toast.html" %}{% endif %}{# hộp báo đã thêm vào giỏ #}
 <script src="{{ asset('js/site.js') }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>

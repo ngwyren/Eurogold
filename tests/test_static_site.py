@@ -1,0 +1,82 @@
+"""Bản xem thử tĩnh (STATIC_SITE, tools/export_static.py): không còn phần cần máy chủ, phân trang thành file riêng."""
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from store import create_app
+
+from .base import StoreTest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+SERVER_ONLY = re.compile(r'(href|action)="/(gio-hang|thanh-toan|tra-cuu-don|don-hang|quan-tri|api/)')
+
+
+class StaticSiteTest(StoreTest):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.static = create_app({"TESTING": True, "DATABASE": cls.db_path, "STATIC_SITE": True, "STATIC_BASE": "/x"})
+
+    def get(self, path):
+        r = self.static.test_client().get(path)
+        self.assertEqual(r.status_code, 200, path)
+        return r.get_data(as_text=True)
+
+    def test_no_server_features(self):
+        p = self.simple_product()
+        for path in ("/", "/danh-muc/phu-kien-tu-ao", f"/sp/{p['slug']}", "/lien-he", "/tim-kiem"):
+            html = self.get(path)
+            self.assertIsNone(SERVER_ONLY.search(html), path)
+            self.assertNotIn('name="csrf"', html, path)
+            self.assertNotIn("data-add=", html, path)
+            self.assertIn('<html lang="vi" data-static data-base="/x">', html, path)
+            self.assertIn('<meta name="robots" content="noindex">', html, path)
+        self.assertNotIn('id="addBtn"', self.get(f"/sp/{p['slug']}"))
+        self.assertNotIn('id="sort"', self.get("/danh-muc/phu-kien-tu-ao"))
+        self.assertIn('id="srGrid"', self.get("/tim-kiem"))
+
+    def test_pager_links_to_separate_files(self):
+        html = self.get("/danh-muc/phu-kien-tu-ao?trang=2")
+        pager = re.search(r'<nav class="pager".*?</nav>', html, re.S).group(0)
+        self.assertIn('href="/danh-muc/phu-kien-tu-ao"', pager)            # trang 1: không có đuôi
+        self.assertIn('href="/danh-muc/phu-kien-tu-ao-trang-3"', pager)
+        self.assertNotIn("?trang=", pager)
+
+    def test_normal_site_unchanged(self):
+        html = self.client.get("/danh-muc/phu-kien-tu-ao").get_data(as_text=True)
+        self.assertIn('name="csrf"', html)
+        self.assertIn("?trang=2", html)
+        self.assertNotIn("data-static", html)
+
+
+class ExportTest(unittest.TestCase):
+    """Chạy tools/export_static.py thật trên một thư mục tạm (mất khoảng 15 giây, cần sips/swift của macOS)."""
+
+    @unittest.skipUnless(sys.platform == "darwin", "cần swift của macOS để đổi ảnh")
+    def test_export(self):
+        with tempfile.TemporaryDirectory(prefix="eurogold-static-") as out:
+            run = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "export_static.py"), out,
+                                  "--base", "/x", "--site", "https://example.test/x"],
+                                 capture_output=True, text=True, cwd=ROOT)
+            self.assertEqual(run.returncode, 0, run.stderr[-2000:])
+            self.assertNotIn("Link hỏng", run.stdout)
+            self.assertNotIn("Thiếu file", run.stdout)
+            self.assertNotIn("Không đổi được", run.stdout)
+            for name in ("index.html", "404.html", "tim-kiem.html", "tin-tuc.html", "tin-tuc/index.html", ".nojekyll"):
+                self.assertTrue(os.path.isfile(os.path.join(out, name)), name)
+            with open(os.path.join(out, "index.html"), encoding="utf-8") as f:
+                home = f.read()
+            # mọi đường dẫn tuyệt đối đều nằm trong thư mục con /x
+            self.assertEqual(re.findall(r'=["\']/(?!/|x["\'/])[^"\']*', home), [])
+            with open(os.path.join(out, "search.json"), encoding="utf-8") as f:
+                index = json.load(f)
+            self.assertTrue(index and all(it["u"].startswith("/x/sp/") for it in index))
+            self.assertFalse(any(it.get("i", "").endswith(".png") for it in index))
+            for it in index[:50]:
+                if "i" in it:
+                    self.assertTrue(os.path.isfile(os.path.join(out, it["i"][len("/x/"):])), it["i"])

@@ -4,6 +4,8 @@
 
    EG.$(sel, root), EG.$$(sel, root)   tìm một / mọi phần tử (EG.$$ trả về mảng thường)
    EG.reduce, EG.behavior              người dùng bật "giảm chuyển động"; "auto" hoặc "smooth" cho scrollTo
+   EG.isStatic, EG.base                bản xem thử tĩnh trên GitHub Pages (<html data-static data-base>): không có máy chủ;
+                                       mọi đường dẫn ghép trong JS phải thêm EG.base ở đầu ("" khi chạy bằng Flask)
    EG.esc(text)                        thoát ký tự HTML khi ghép chuỗi vào innerHTML
    EG.post(url, data)                  gửi POST kèm CSRF, luôn trả về Promise<{ok, error?, ...}> (không bao giờ reject).
                                        Các yêu cầu xếp hàng chạy lần lượt, nên bấm nhanh nhiều lần không làm giỏ hàng lệch.
@@ -107,6 +109,8 @@
 
   window.EG = {
     $: $, $$: $$, esc: esc, post: post, feature: feature, show: show,
-    reduce: reduce, behavior: reduce ? "auto" : "smooth"
+    reduce: reduce, behavior: reduce ? "auto" : "smooth",
+    isStatic: document.documentElement.hasAttribute("data-static"),
+    base: document.documentElement.getAttribute("data-base") || ""
   };
 })();

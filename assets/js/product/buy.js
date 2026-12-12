@@ -2,10 +2,11 @@
    Chọn phân loại: cập nhật giá, giá gốc, mức tiết kiệm, mã, và chuyển tới ảnh của phân loại đó.
    Sản phẩm có phân loại mà chưa chọn: cuộn tới ô chọn và nhắc bằng chữ đỏ, không gửi.
    Thanh mua nhanh (điện thoại) hiện khi nút "Thêm vào giỏ" đã cuộn khuất phía trên; hai nút cùng khoá khi đang gửi.
+   Bản xem thử tĩnh không có nút mua (chỉ gọi đặt hàng): vẫn chọn phân loại để xem giá, mã, ảnh.
    HTML: templates/shop/product.html (#buyForm, .opt, #stickyBuy). CSS: assets/css/pages/product.css. */
 EG.feature("buy", function () {
   var form = EG.$("#buyForm"), addBtn = EG.$("#addBtn");
-  if (!form || !addBtn) return;
+  if (!form) return;
   var opts = EG.$$(".opt"), variation = EG.$("#variationId"), picked = EG.$("#optPicked");
   var now = EG.$("#priceNow"), old = EG.$("#priceOld"), save = EG.$("#priceSave"), sku = EG.$("#sku");
   var sticky = EG.$("#stickyBuy"), stickyAdd = EG.$("#stickyAdd"), stickyPrice = EG.$("#stickyPrice");
@@ -48,7 +49,8 @@ EG.feature("buy", function () {
     EG.addToCart({ product_id: form.product_id.value, variation_id: variation ? variation.value : "", qty: EG.$("#qty").value },
                  EG.gallery && EG.gallery.currentImage(), buttons);
   }
-  form.addEventListener("submit", function (e) { e.preventDefault(); submit(); });
+  form.addEventListener("submit", function (e) { e.preventDefault(); if (addBtn) submit(); });
+  if (!addBtn) return;                                 // bản xem thử tĩnh: không có nút mua, thanh mua nhanh
 
   /* Thanh mua dính hiện khi nút "Thêm vào giỏ" đã trôi lên trên khung nhìn.
      Vùng quan sát kéo dài xuống rất xa, nên nút chỉ "ra khỏi vùng" khi nó nằm phía trên;

@@ -89,8 +89,8 @@
       </div>
       {% endif %}
 
-      <form id="buyForm" action="{{ url_for('cart.add') }}" method="post" class="buy-form">
-        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <form id="buyForm"{% if not cfg.STATIC_SITE %} action="{{ url_for('cart.add') }}" method="post"{% endif %} class="buy-form">
+        {% if not cfg.STATIC_SITE %}<input type="hidden" name="csrf" value="{{ csrf_token() }}">{% endif %}
         <input type="hidden" name="product_id" value="{{ p.id }}">
         <input type="hidden" name="variation_id" id="variationId" value="">
         {% if p.variations %}
@@ -107,7 +107,7 @@
         </div>
         {% endif %}
 
-        {% if buyable %}
+        {% if buyable and not cfg.STATIC_SITE %}
         <div class="buy">
           <div class="stepper">
             <button type="button" data-qty="-1" aria-label="Giảm số lượng">−</button>
@@ -151,7 +151,7 @@
   {% endif %}
 </div>
 
-{% if buyable %}
+{% if buyable and not cfg.STATIC_SITE %}
 <div class="sticky-buy" id="stickyBuy">
   <p class="p"><span id="stickyPrice">{{ p.price|vnd }}</span><small>{{ p.name }}</small></p>
   <button class="btn" type="button" id="stickyAdd">Thêm vào giỏ</button>

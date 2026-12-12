@@ -64,6 +64,33 @@ Mỗi bài có dữ liệu cấu trúc BlogPosting và có trong sitemap. Dữ l
 Giới hạn số lần thử được đếm riêng trong từng tiến trình. Chạy 3 tiến trình gunicorn thì con số thực tế cao hơn tối đa 3 lần.
 Nếu cần chặt hơn, đặt thêm `limit_req` ở Nginx.
 
+## Cho khách xem thử
+
+Hai cách:
+
+**Link cố định trên GitHub Pages** (không cần bật máy): https://ngwyren.github.io/Eurogold-xem-thu/
+
+```bash
+./tools/publish_pages.sh
+```
+
+Xuất mọi trang thành file tĩnh (`tools/export_static.py`) vào `../Eurogold-xem-thu`, rồi đẩy lên kho công khai
+`ngwyren/Eurogold-xem-thu`; khoảng 1 phút sau link có bản mới. Chạy lại sau mỗi lần sửa web hoặc sửa sản phẩm.
+Bản tĩnh không có máy chủ (cấu hình `STATIC_SITE`): không có giỏ hàng, đặt hàng, tra cứu đơn, quản trị, catalogue PDF;
+khách gọi hotline để đặt. Tìm kiếm lọc `search.json` ngay trên trình duyệt; trang 2 trở đi của danh sách là file
+`<đường dẫn>-trang-2`. Ảnh đổi sang JPEG nền trắng và thu nhỏ (`tools/jpeg.swift`, cần macOS): khoảng 285 MB thay vì 1,1 GB.
+Trang có thẻ `noindex` để Google không lập chỉ mục bản xem thử.
+
+**Link tạm có đủ giỏ hàng, đặt hàng** (máy phải bật):
+
+```bash
+./tools/share.sh
+```
+
+In ra link tạm `https://….trycloudflare.com` (đường hầm Cloudflare, cần `cloudflared`), mở được ở mọi nơi khi máy còn bật.
+Web chạy bằng gunicorn trên bản sao dữ liệu `instance/preview.db`: đơn đặt thử không lẫn vào dữ liệu thật.
+Link đổi mỗi lần chạy; Ctrl+C để tắt.
+
 ## Đưa lên máy chủ
 
 Mã nguồn: https://github.com/ngwyren/Eurogold (kho công khai). Không có trong Git (xem `.gitignore`):
@@ -159,7 +186,7 @@ static/                       file trình duyệt tải
   fonts/ media/ thumbs/       font, ảnh gốc và catalogue PDF, ảnh thu nhỏ 520px
 data/                         dữ liệu đã chuẩn hóa từ web cũ: catalog.json, pages.json, posts.json
 tests/                        kiểm thử tự động
-tools/                        script lấy dữ liệu và tạo ảnh thu nhỏ
+tools/                        script lấy dữ liệu, tạo ảnh thu nhỏ, cho khách xem thử (share.sh, publish_pages.sh)
 index.html                    bản concept trang chủ (một file) làm ở bước trước
 ```
 

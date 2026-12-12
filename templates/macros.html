@@ -4,7 +4,8 @@
     {% if p.discount %}<span class="off">−{{ p.discount }}%</span>{% endif %}
     {% if p.image %}<img src="{{ thumb(p.image) }}" alt="" {% if eager %}{% if i == 0 %}fetchpriority="high"{% endif %}{% else %}loading="lazy" {% endif %}decoding="async" width="520" height="520"{% if fill(p.image) %} style="{{ fill(p.image) }}"{% endif %}>{% endif %}
   </a>
-  {% if p.price and p.in_stock and p.type == 'simple' %}
+  {# macro nạp không kèm context: dùng config (biến chung của Flask), không có cfg #}
+  {% if p.price and p.in_stock and p.type == 'simple' and not config.STATIC_SITE %}
   <button class="quick" type="button" data-add="{{ p.id }}" aria-label="Thêm {{ p.name }} vào giỏ">
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>
   </button>
@@ -25,15 +26,20 @@
 </article>
 {%- endmacro %}
 
+{# Bản xem thử tĩnh không đọc được ?trang=: trang 2 trở đi là file riêng "<đường dẫn>-trang-2" (tools/export_static.py) #}
+{% macro page_href(n) -%}
+{% if config.STATIC_SITE %}{{ request.path }}{% if n > 1 %}-trang-{{ n }}{% endif %}{% else %}?{{ qs(trang=n) }}{% endif %}
+{%- endmacro %}
+
 {% macro pager(page, pages) -%}
 {% if pages > 1 %}
 <nav class="pager" aria-label="Phân trang">
   {% set lo = [1, page - 2]|max %}{% set hi = [pages, page + 2]|min %}
-  {% if page > 1 %}<a href="?{{ qs(trang=page - 1) }}" aria-label="Trang trước">‹</a>{% endif %}
-  {% if lo > 1 %}<a href="?{{ qs(trang=1) }}">1</a>{% if lo > 2 %}<span>…</span>{% endif %}{% endif %}
-  {% for n in range(lo, hi + 1) %}{% if n == page %}<span class="cur" aria-current="page">{{ n }}</span>{% else %}<a href="?{{ qs(trang=n) }}">{{ n }}</a>{% endif %}{% endfor %}
-  {% if hi < pages %}{% if hi < pages - 1 %}<span>…</span>{% endif %}<a href="?{{ qs(trang=pages) }}">{{ pages }}</a>{% endif %}
-  {% if page < pages %}<a href="?{{ qs(trang=page + 1) }}" aria-label="Trang sau">›</a>{% endif %}
+  {% if page > 1 %}<a href="{{ page_href(page - 1) }}" aria-label="Trang trước">‹</a>{% endif %}
+  {% if lo > 1 %}<a href="{{ page_href(1) }}">1</a>{% if lo > 2 %}<span>…</span>{% endif %}{% endif %}
+  {% for n in range(lo, hi + 1) %}{% if n == page %}<span class="cur" aria-current="page">{{ n }}</span>{% else %}<a href="{{ page_href(n) }}">{{ n }}</a>{% endif %}{% endfor %}
+  {% if hi < pages %}{% if hi < pages - 1 %}<span>…</span>{% endif %}<a href="{{ page_href(pages) }}">{{ pages }}</a>{% endif %}
+  {% if page < pages %}<a href="{{ page_href(page + 1) }}" aria-label="Trang sau">›</a>{% endif %}
 </nav>
 {% endif %}
 {%- endmacro %}

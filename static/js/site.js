@@ -7,6 +7,8 @@
 
    EG.$(sel, root), EG.$$(sel, root)   tìm một / mọi phần tử (EG.$$ trả về mảng thường)
    EG.reduce, EG.behavior              người dùng bật "giảm chuyển động"; "auto" hoặc "smooth" cho scrollTo
+   EG.isStatic, EG.base                bản xem thử tĩnh trên GitHub Pages (<html data-static data-base>): không có máy chủ;
+                                       mọi đường dẫn ghép trong JS phải thêm EG.base ở đầu ("" khi chạy bằng Flask)
    EG.esc(text)                        thoát ký tự HTML khi ghép chuỗi vào innerHTML
    EG.post(url, data)                  gửi POST kèm CSRF, luôn trả về Promise<{ok, error?, ...}> (không bao giờ reject).
                                        Các yêu cầu xếp hàng chạy lần lượt, nên bấm nhanh nhiều lần không làm giỏ hàng lệch.
@@ -110,7 +112,9 @@
 
   window.EG = {
     $: $, $$: $$, esc: esc, post: post, feature: feature, show: show,
-    reduce: reduce, behavior: reduce ? "auto" : "smooth"
+    reduce: reduce, behavior: reduce ? "auto" : "smooth",
+    isStatic: document.documentElement.hasAttribute("data-static"),
+    base: document.documentElement.getAttribute("data-base") || ""
   };
 })();
 
@@ -202,7 +206,34 @@ EG.feature("drawer", function () {
    Gõ từ 2 ký tự: sau 160ms hỏi /api/goi-y, hiện tối đa vài sản phẩm và link "Xem tất cả".
    Yêu cầu cũ bị huỷ khi gõ tiếp hoặc xoá ô, nên gợi ý không bao giờ thuộc về chữ đã xoá.
    Hộp hiện ra và thu lại có hiệu ứng (EG.show). Bàn phím: ↑ ↓ chọn, Enter mở, Esc đóng. Theo mẫu combobox của WAI-ARIA (aria-expanded, aria-activedescendant).
-   HTML: templates/partials/header.html (#q, #suggest). CSS: assets/css/components/header.css. */
+   Bản xem thử tĩnh (EG.isStatic): không có /api/goi-y, nên đọc search.json (tools/export_static.py) một lần
+   và lọc ngay trên trình duyệt, bỏ dấu giống fold() ở store/db.py; trang /tim-kiem cũng vẽ kết quả từ đó.
+   HTML: templates/partials/header.html (#q, #suggest), templates/shop/listing.html (#srGrid).
+   CSS: assets/css/components/header.css. */
+(function () {
+  var index;   // Promise<[{n tên, u link, i ảnh, f style ảnh, p giá, r giá gốc, d % giảm, v có phân loại, c mã, m số mẫu, s chữ tìm}]>
+  function load() {
+    if (!index) {
+      index = fetch(EG.base + "/search.json").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+      index.catch(function () { index = null; });   // lỗi mạng: lần gõ sau thử tải lại
+    }
+    return index;
+  }
+  function fold(text) {
+    return String(text || "").replace(/[đĐ]/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/\s+/g, " ").trim();
+  }
+  /* Mọi từ của q đều phải có trong chữ tìm của sản phẩm, như list_products(q=...). Giữ thứ tự "nổi bật" của file. */
+  EG.findProducts = function (q) {
+    var words = fold(q).split(" ").filter(Boolean);
+    return load().then(function (items) {
+      return words.length ? items.filter(function (it) {
+        return words.every(function (w) { return it.s.indexOf(w) >= 0; });
+      }) : [];
+    });
+  };
+})();
+
 EG.feature("search", function () {
   var input = EG.$("#q"), box = EG.$("#suggest");
   if (!input || !box) return;
@@ -247,12 +278,21 @@ EG.feature("search", function () {
         '<span class="pr">' + EG.esc(it.price) + "</span></a>";
     }).join("");
     if (d.total > d.items.length) {
-      html += '<a id="sg-all" role="option" aria-selected="false" class="all" href="/tim-kiem?q=' + encodeURIComponent(q) + '">' +
+      html += '<a id="sg-all" role="option" aria-selected="false" class="all" href="' + EG.base + '/tim-kiem?q=' + encodeURIComponent(q) + '">' +
         "Xem tất cả " + d.total + " kết quả</a>";
     }
     show(html);
   }
   function lookup(q) {
+    if (EG.isStatic) {
+      EG.findProducts(q).then(function (list) {
+        if (input.value.trim() !== q) return;
+        render({ total: list.length, items: list.slice(0, 6).map(function (it) {
+          return { name: it.n, url: it.u, image: it.i, price: it.p || "Liên hệ" };
+        }) }, q);
+      }, hide);
+      return;
+    }
     if (request) request.abort();
     request = "AbortController" in window ? new AbortController() : null;
     fetch("/api/goi-y?q=" + encodeURIComponent(q), { signal: request && request.signal, headers: { "Accept": "application/json" } })
@@ -289,6 +329,49 @@ EG.feature("search", function () {
   document.addEventListener("click", function (e) { if (!form.contains(e.target)) hide(); });
   form.addEventListener("focusout", function (e) {
     if (e.relatedTarget && !form.contains(e.relatedTarget)) hide();
+  });
+});
+
+/* Trang /tim-kiem của bản xem thử tĩnh: đọc ?q=, vẽ thẻ sản phẩm giống macro card (templates/macros.html),
+   mỗi lần 40 thẻ (đủ hàng 5, 4, 2 cột), nút "Xem thêm" vẽ tiếp. */
+EG.feature("search-page", function () {
+  var grid = EG.$("#srGrid");
+  if (!grid || !EG.findProducts) return;
+  var PAGE = 40, esc = EG.esc;
+  var q = (new URLSearchParams(location.search).get("q") || "").trim().slice(0, 80);
+  var title = EG.$("#srTitle"), count = EG.$("#srCount"), empty = EG.$("#srEmpty"), more = EG.$("#srMore");
+  var input = EG.$("#q");
+  if (input) input.value = q;
+  if (q) {
+    title.textContent = "Kết quả cho “" + q + "”";
+    document.title = title.textContent + " · Eurogold Việt Nam";
+  }
+  function card(it) {
+    var plate = '<a class="plate" href="' + esc(it.u) + '" tabindex="-1" aria-hidden="true">' +
+      (it.d ? '<span class="off">−' + it.d + "%</span>" : "") +
+      (it.i ? '<img src="' + esc(it.i) + '" alt="" loading="lazy" decoding="async" width="520" height="520"' +
+              (it.f ? ' style="' + esc(it.f) + '"' : "") + ">" : "") + "</a>";
+    var code = esc(it.c || "") + (it.c && it.m ? " · " : "") + (it.m ? '<span class="fam-n">' + it.m + " mẫu</span>" : "");
+    var price = it.p ? (it.v ? '<span class="from">Từ</span>' : "") + "<b>" + esc(it.p) + "</b>" + (it.r ? "<s>" + esc(it.r) + "</s>" : "")
+                     : "<b>Liên hệ</b>";
+    return '<article class="card">' + plate +
+      '<div class="meta"><a class="nm" href="' + esc(it.u) + '">' + esc(it.n) + '</a><span class="card-code">' + code + "</span></div>" +
+      '<div class="pr">' + price + "</div></article>";
+  }
+  var list = [], shown = 0;
+  function next() {
+    grid.insertAdjacentHTML("beforeend", list.slice(shown, shown + PAGE).map(card).join(""));
+    shown = Math.min(list.length, shown + PAGE);
+    EG.show(more, shown < list.length);
+  }
+  EG.$("button", more).addEventListener("click", next);
+  EG.findProducts(q).then(function (found) {
+    list = found;
+    count.textContent = list.length + " sản phẩm";
+    EG.show(empty, !list.length);
+    next();
+  }, function () {
+    count.textContent = "Chưa tải được danh sách sản phẩm. Vui lòng tải lại trang.";
   });
 });
 
@@ -706,7 +789,7 @@ EG.feature("reveal", function () {
    Dùng View Transitions giữa các trang (@view-transition trong assets/css/motion.css). Trang chi tiết đặt tên
    "pimg" cho ảnh đầu tiên bằng CSS; ở trang danh sách, file này gắn .vt-photo cho đúng ảnh thẻ được bấm. */
 EG.feature("page-transition", function () {
-  var isProduct = function (path) { return path.indexOf("/sp/") === 0; };
+  var isProduct = function (path) { return path.indexOf(EG.base + "/sp/") === 0; };
   var onProductPage = !!EG.$(".g-main");
 
   function cardImage(path) {

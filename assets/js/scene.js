@@ -171,9 +171,10 @@
     [870,440,'Máy rửa bát','may-rua-bat',[810,340,120,170]],
     [990,432,'Giá chai lọ tẩy rửa','gia-dao-thot-chai-lo-gia-vi-gia-dung-chai-lo-tay-rua',[930,340,120,170]]
   ];
+  var base = document.documentElement.getAttribute('data-base') || '';   // bản xem thử tĩnh nằm trong thư mục con
   var hs = '<g class="spots">';
   spots.forEach(function(p,n){
-    hs += '<a class="hs" href="/danh-muc/'+p[3]+'" data-i="'+n+'">'
+    hs += '<a class="hs" href="'+base+'/danh-muc/'+p[3]+'" data-i="'+n+'">'
       + '<circle class="hs-hit" cx="'+p[0]+'" cy="'+p[1]+'" r="30"/>'
       + '<circle class="hs-ring" cx="'+p[0]+'" cy="'+p[1]+'" r="13"/>'
       + '<circle class="hs-dot" cx="'+p[0]+'" cy="'+p[1]+'" r="6"/>'

@@ -15,7 +15,7 @@
     <span aria-hidden="true">/</span><span>{{ title }}</span>
   </nav>
   <header class="list-head">
-    <h1>{{ title }}</h1>
+    <h1 id="srTitle">{{ title }}</h1>
   </header>
 
   {% if siblings %}
@@ -32,29 +32,41 @@
   </div>
   {% endif %}
 
-  <div class="toolbar">
-    <span class="count" aria-live="polite">{{ total }} sản phẩm</span>
-    {% if total %}
-    <form class="select" method="get">
-      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
-      <label class="sr" for="sort">Sắp xếp</label>
-      <select id="sort" name="sap-xep" data-autosubmit>
-        {% for k, v in sorts.items() %}<option value="{{ k }}" {% if k == sort %}selected{% endif %}>{{ v[0] }}</option>{% endfor %}
-      </select>
-      <noscript><button class="chip" type="submit">Áp dụng</button></noscript>
-    </form>
-    {% endif %}
+  {% if cfg.STATIC_SITE and q is defined %}
+  {# Bản xem thử tĩnh: không có máy chủ, assets/js/features/search.js đọc ?q= và lọc search.json ngay trên trình duyệt #}
+  <div class="toolbar"><span class="count" id="srCount" aria-live="polite"></span></div>
+  <div class="grid" id="srGrid"></div>
+  <div class="sr-more fx" id="srMore" hidden><button class="btn" type="button">Xem thêm</button></div>
+  <div class="empty fx" id="srEmpty" hidden>
+    <h2>Không tìm thấy sản phẩm phù hợp</h2>
+    <p class="muted">Thử từ khóa ngắn hơn, hoặc nhập mã sản phẩm như “EVI160G”.</p>
+    <a class="btn" href="{{ url_for('shop.home') }}#danh-muc">Xem các danh mục</a>
   </div>
-
-  {% if products %}
-    <div class="grid">{% for p in products %}{{ card(p, loop.index0, eager=loop.index <= 4) }}{% endfor %}</div>
-    {{ pager(page, pages) }}
   {% else %}
-    <div class="empty">
-      <h2>{% if q %}Không tìm thấy sản phẩm phù hợp{% else %}Danh mục đang cập nhật{% endif %}</h2>
-      <p class="muted">{% if q %}Thử từ khóa ngắn hơn, hoặc nhập mã sản phẩm như “EVI160G”.{% else %}Gọi {{ cfg.HOTLINE }} để được tư vấn sản phẩm phù hợp.{% endif %}</p>
-      <a class="btn" href="{{ url_for('shop.home') }}#danh-muc">Xem các danh mục</a>
+    <div class="toolbar">
+      <span class="count" aria-live="polite">{{ total }} sản phẩm</span>
+      {% if total and not cfg.STATIC_SITE %}
+      <form class="select" method="get">
+        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+        <label class="sr" for="sort">Sắp xếp</label>
+        <select id="sort" name="sap-xep" data-autosubmit>
+          {% for k, v in sorts.items() %}<option value="{{ k }}" {% if k == sort %}selected{% endif %}>{{ v[0] }}</option>{% endfor %}
+        </select>
+        <noscript><button class="chip" type="submit">Áp dụng</button></noscript>
+      </form>
+      {% endif %}
     </div>
+
+    {% if products %}
+      <div class="grid">{% for p in products %}{{ card(p, loop.index0, eager=loop.index <= 4) }}{% endfor %}</div>
+      {{ pager(page, pages) }}
+    {% else %}
+      <div class="empty">
+        <h2>{% if q %}Không tìm thấy sản phẩm phù hợp{% else %}Danh mục đang cập nhật{% endif %}</h2>
+        <p class="muted">{% if q %}Thử từ khóa ngắn hơn, hoặc nhập mã sản phẩm như “EVI160G”.{% else %}Gọi {{ cfg.HOTLINE }} để được tư vấn sản phẩm phù hợp.{% endif %}</p>
+        <a class="btn" href="{{ url_for('shop.home') }}#danh-muc">Xem các danh mục</a>
+      </div>
+    {% endif %}
   {% endif %}
 </div>
 {% endblock %}

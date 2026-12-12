@@ -14,3 +14,6 @@
   .chip-pill{display:block;position:absolute;position-anchor:--chip-on;top:anchor(top);bottom:anchor(bottom);left:anchor(left);right:anchor(right);
     border-radius:999px;background:var(--fg);pointer-events:none}
 }
+
+/* Nút "Xem thêm" ở trang tìm kiếm của bản xem thử tĩnh (assets/js/features/search.js) */
+.sr-more{display:flex;justify-content:center;padding-block:40px 8px}

@@ -16,7 +16,7 @@
       {% else %}<a class="plain" href="{{ url_for('shop.category', slug=g.slug) }}">{{ g.label }}</a>{% endif %}
     {% endfor %}
     <a class="plain" href="{{ url_for('content.news') }}">Tin tức</a>
-    <a class="plain" href="{{ url_for('orders.lookup') }}">Tra cứu đơn hàng</a>
+    {% if not cfg.STATIC_SITE %}<a class="plain" href="{{ url_for('orders.lookup') }}">Tra cứu đơn hàng</a>{% endif %}
     <a class="plain" href="{{ url_for('content.contact') }}">Showroom và liên hệ</a>
   </nav>
 </div>

@@ -61,6 +61,10 @@ def load(env=os.environ):
         # Triển khai
         "SITE_URL": site_url,  # nên đặt khi chạy thật, xem README
         "TRUST_PROXY": env.get("TRUST_PROXY") == "1",
+        # Bản xem thử tĩnh (tools/export_static.py): ẩn giỏ hàng, tra cứu đơn; tìm kiếm chạy trên trình duyệt.
+        # STATIC_BASE: thư mục con của trang trên GitHub Pages, ví dụ "/Eurogold-xem-thu".
+        "STATIC_SITE": env.get("STATIC_SITE") == "1",
+        "STATIC_BASE": env.get("STATIC_BASE", "").rstrip("/"),
 
         # Bán hàng. Ngưỡng miễn phí vận chuyển tối thiểu 1₫ để thanh tiến độ không chia cho 0.
         "FREE_SHIPPING_FROM": max(1, int(env.get("FREE_SHIPPING_FROM", 5_000_000))),

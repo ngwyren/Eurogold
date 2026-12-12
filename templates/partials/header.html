@@ -21,6 +21,7 @@
       <a class="icon-btn" href="tel:+84{{ (cfg.HOTLINE|replace(' ', ''))[1:] }}" aria-label="Gọi {{ cfg.HOTLINE }}" title="Gọi {{ cfg.HOTLINE }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6.6 3.5h3l1.6 4.2-2.1 1.4a11 11 0 0 0 5.8 5.8l1.4-2.1 4.2 1.6v3a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg>
       </a>
+      {% if not cfg.STATIC_SITE %}{# bản xem thử tĩnh: không có giỏ hàng, tra cứu đơn #}
       <a class="icon-btn" href="{{ url_for('orders.lookup') }}" aria-label="Tra cứu đơn hàng" title="Tra cứu đơn hàng">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>
       </a>
@@ -28,6 +29,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>
         <span class="badge fx" id="cartBadge" {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span>
       </a>
+      {% endif %}
     </div>
   </div>
   <nav class="mega" id="mega" aria-label="Danh mục sản phẩm">

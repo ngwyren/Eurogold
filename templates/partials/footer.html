@@ -16,7 +16,7 @@
         <li><a href="{{ url_for('shop.on_sale') }}">Khuyến mãi</a></li>
       </ul></div>
       <div><h2>Hỗ trợ khách hàng</h2><ul>
-        <li><a href="{{ url_for('orders.lookup') }}">Tra cứu đơn hàng</a></li>
+        {% if not cfg.STATIC_SITE %}<li><a href="{{ url_for('orders.lookup') }}">Tra cứu đơn hàng</a></li>{% endif %}
         {% for s, t in PAGE_LINKS if s.startswith('huong-dan') %}<li><a href="{{ url_for('content.page', slug=s) }}">{{ t }}</a></li>{% endfor %}
         <li><a href="{{ url_for('content.contact') }}">Showroom và catalogue</a></li>
         <li><a href="{{ url_for('content.news') }}">Tin tức</a></li>
