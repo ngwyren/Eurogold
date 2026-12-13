@@ -36,6 +36,9 @@ class StaticSiteTest(StoreTest):
             self.assertNotIn("data-add=", html, path)
             self.assertIn('<html lang="vi" data-static data-base="/x">', html, path)
             self.assertIn('<meta name="robots" content="noindex">', html, path)
+            self.assertEqual(html.count('name="robots"'), 1, path)
+            self.assertEqual(html.count('property="og:image"'), 1, path)
+        self.assertIn("Nhận catalogue bản mới nhất", self.get("/lien-he"))
         product = self.get(f"/sp/{p['slug']}")
         self.assertNotIn('id="addBtn"', product)
         self.assertIn('id="stickyCall"', product)                 # có giá nhưng không mua được: thanh gọi, Zalo
@@ -69,7 +72,7 @@ class ExportTest(unittest.TestCase):
             self.assertNotIn("Link hỏng", run.stdout)
             self.assertNotIn("Thiếu file", run.stdout)
             self.assertNotIn("Không đổi được", run.stdout)
-            for name in ("index.html", "404.html", "tim-kiem.html", "tin-tuc.html", "tin-tuc/index.html", ".nojekyll"):
+            for name in ("index.html", "404.html", "tim-kiem.html", "tin-tuc.html", "tin-tuc/index.html", ".nojekyll", "static/og-cover.jpg"):
                 self.assertTrue(os.path.isfile(os.path.join(out, name)), name)
             with open(os.path.join(out, "index.html"), encoding="utf-8") as f:
                 home = f.read()

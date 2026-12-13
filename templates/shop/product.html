@@ -3,10 +3,8 @@
 {% block title %}{{ p.name }} · Eurogold Việt Nam{% endblock %}
 {% block description %}{{ product_description(p) }}{% endblock %}
 {% block og_type %}product{% endblock %}
-{% block twitter_card %}{{ 'summary_large_image' if p.image else 'summary' }}{% endblock %}
+{% block og_image %}{% if p.image %}<meta property="og:image" content="{{ abs_url(p.image) }}">{% else %}{{ super() }}{% endif %}{% endblock %}
 {% block head %}
-{% if p.image %}<meta property="og:image" content="{{ abs_url(p.image) }}">
-{% endif %}
 {% set priced = p.variations|selectattr('price')|list %}
 {% set avail = "https://schema.org/InStock" if p.in_stock else "https://schema.org/OutOfStock" %}
 {% set ld = {

@@ -2,10 +2,8 @@
 {% block title %}{{ p.title }} · Eurogold Việt Nam{% endblock %}
 {% block description %}{{ p.excerpt|truncate(155) }}{% endblock %}
 {% block og_type %}article{% endblock %}
-{% block twitter_card %}{{ 'summary_large_image' if p.image else 'summary' }}{% endblock %}
+{% block og_image %}{% if p.image %}<meta property="og:image" content="{{ abs_url(p.image) }}">{% else %}{{ super() }}{% endif %}{% endblock %}
 {% block head %}
-{% if p.image %}<meta property="og:image" content="{{ abs_url(p.image) }}">
-{% endif %}
 <script type="application/ld+json">{{ {
   "@context": "https://schema.org", "@type": "BlogPosting", "headline": p.title,
   "datePublished": p.date, "dateModified": p.modified, "description": p.excerpt|truncate(300),

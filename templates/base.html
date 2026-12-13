@@ -8,8 +8,8 @@
 <title>{% block title %}Eurogold Việt Nam · Phụ kiện tủ bếp, tủ áo chính hãng{% endblock %}</title>
 <meta name="description" content="{% block description %}Phụ kiện tủ bếp, tủ áo, chậu vòi, bếp từ, hút mùi, máy rửa bát Eurogold chính hãng. Miễn phí vận chuyển cho đơn từ {{ cfg.FREE_SHIPPING_FROM|vnd }}.{% endblock %}">
 {# Bản xem thử tĩnh (tools/export_static.py): không có phiên, không cho máy tìm kiếm lập chỉ mục #}
-{% if cfg.STATIC_SITE %}<meta name="robots" content="noindex">{% else %}<meta name="csrf" content="{{ csrf_token() }}">{% endif %}
-{% block robots %}{% endblock %}
+{% if cfg.STATIC_SITE %}<meta name="robots" content="noindex">{% else %}<meta name="csrf" content="{{ csrf_token() }}">
+{% block robots %}{% endblock %}{% endif %}
 {% block canonical %}<link rel="canonical" href="{% block canonical_href %}{{ abs_url(request.path) }}{% endblock %}">{% endblock %}
 <meta property="og:site_name" content="Eurogold Việt Nam">
 <meta property="og:locale" content="vi_VN">
@@ -17,7 +17,8 @@
 <meta property="og:url" content="{{ self.canonical_href() }}">
 <meta property="og:title" content="{{ self.title() }}">
 <meta property="og:description" content="{{ self.description() }}">
-<meta name="twitter:card" content="{% block twitter_card %}summary{% endblock %}">
+{% block og_image %}<meta property="og:image" content="{{ abs_url('/static/og-cover.jpg') }}">{% endblock %}
+<meta name="twitter:card" content="{% block twitter_card %}summary_large_image{% endblock %}">
 {# Nạp trước font cho tiêu đề đầu trang và chữ thường (tiếng Việt + Latin) #}
 <link rel="preload" href="{{ url_for('static', filename='fonts/be-vietnam-pro-v12-600-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ url_for('static', filename='fonts/be-vietnam-pro-v12-600-vietnamese.woff2') }}" as="font" type="font/woff2" crossorigin>
