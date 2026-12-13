@@ -569,6 +569,7 @@ html.drawer-open{overflow:hidden}                                  /* khoá cu�
 .hero h1 .wd{display:inline-block;animation:rise 1s var(--ease-out) both;animation-delay:calc(var(--i) * 80ms + 80ms)}
 .stage{margin-top:clamp(36px,5vw,64px);animation:rise 1.2s var(--ease-out) .4s both}
 .stage-clip{overflow:hidden;border-radius:var(--r-lg);corner-shape:var(--smooth)}
+.hero-hint{font-size:15px;color:var(--muted);text-wrap:pretty;animation:rise 1s var(--ease-out) .32s both}
 
 /* ── Danh mục: ảnh phủ kín ô, tên và số sản phẩm bên dưới ── */
 .cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
