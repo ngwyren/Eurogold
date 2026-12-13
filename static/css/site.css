@@ -719,11 +719,12 @@ html.drawer-open{overflow:hidden}                                  /* khoá cu�
 .scene .lit,.scene .lit *{stroke:var(--accent)!important}
 .scene .lit{filter:var(--glow)}
 
-/* Điện thoại: cả gian bếp vừa khít bề ngang, tràn sát hai mép màn hình. Món đang chọn chỉ đổi màu nét, bỏ bóng
+/* Điện thoại: cả gian bếp vừa khít bề ngang (scene.js cắt bớt lề hai bên), tràn sát hai mép màn hình. Món đang chọn chỉ đổi màu nét, bỏ bóng
    sáng (filter trên SVG làm iPhone vẽ lại chậm). */
 @media (max-width:720px){
   .scene .lit{filter:none}
   .stage-clip{margin-inline:calc(var(--gutter) * -1);border-radius:0}
+  .scene{aspect-ratio:1108/510}   /* khớp khung cắt CROP trong scene.js, giữ sẵn chiều cao để trang không xô khi JS chạy */
 }
 
 /* ── assets/css/pages/listing.css ── */
@@ -809,6 +810,7 @@ html.drawer-open{overflow:hidden}                                  /* khoá cu�
 .pricebox .now{font:600 clamp(1.8rem,3.4vw,2.4rem)/1 var(--display);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
 .pricebox s{color:var(--muted);font-size:16px;font-variant-numeric:tabular-nums}
 .pricebox .save{font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;color:var(--accent-press);background:var(--accent-soft);padding:3px 9px;border-radius:999px}
+.pricebox .now.ask{font:500 17px/1.3 var(--body);letter-spacing:0;color:var(--muted)}   /* chưa có giá: tên sản phẩm vẫn là chữ to nhất */
 
 /* ── Cùng dòng sản phẩm (các cỡ, các mã khác) ── */
 .fam-list{display:flex;gap:8px;padding-block:3px}
@@ -843,6 +845,14 @@ html.drawer-open{overflow:hidden}                                  /* khoá cu�
 .call:hover{box-shadow:inset 0 0 0 1.5px var(--fg)}
 .calls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 .call.zalo{padding:0 24px;color:var(--accent)}
+.call.main{background:var(--accent);color:var(--on-accent);box-shadow:none}   /* nút chính của trang khi chưa có giá */
+.call.main:hover{background:var(--accent-press);box-shadow:none}
+/* Chép tên, mã, link sản phẩm để dán vào Zalo (buy.js); chữ đổi thành "Đã chép" trong chốc lát */
+.copy-code{justify-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;margin-top:-4px;
+  border-radius:999px;font-size:14px;font-weight:500;color:var(--muted);transition:var(--tap),color var(--press) ease-out}
+.copy-code:hover{color:var(--fg);background:var(--hover)}
+.copy-code:active{transform:scale(.97)}
+.copy-code.done{color:var(--ok)}
 .perks{display:grid;gap:0;border-radius:var(--r);corner-shape:var(--smooth);background:var(--surface);padding:6px 20px}
 .perks div{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;padding:14px 0;font-size:14px}
 .perks div + div{border-top:1px solid var(--line)}

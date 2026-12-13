@@ -21,7 +21,7 @@
 <link rel="preload" href="/Eurogold/static/fonts/be-vietnam-pro-v12-600-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/Eurogold/static/fonts/inter-v21-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/Eurogold/static/fonts/inter-v21-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/Eurogold/static/css/site.css?v=ee69e2cc0f">
+<link rel="stylesheet" href="/Eurogold/static/css/site.css?v=cd98529f48">
 <link rel="icon" href="/Eurogold/static/favicon.svg" type="image/svg+xml">
 
 <meta property="og:image" content="https://ngwyren.github.io/Eurogold/static/media/comvn/2026/10/ban-le-kinh-304-thang-ewg101-eurogold.jpg">
@@ -179,8 +179,41 @@
 
       <div class="pricebox" aria-live="polite">
         
-          <span class="now">Liên hệ báo giá</span>
+          <span class="now ask">Liên hệ báo giá</span>
         
+      </div>
+
+      
+
+      <form id="buyForm" class="buy-form">
+        
+        <input type="hidden" name="product_id" value="10560">
+        <input type="hidden" name="variation_id" id="variationId" value="">
+        
+
+        
+        
+        <div class="calls">
+          <a class="call main" id="callBtn" href="tel:19000125">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+            Gọi báo giá 1900 0125
+          </a>
+          <a class="call zalo" href="https://zalo.me/0942561256" target="_blank" rel="noopener" aria-label="Nhắn Zalo 0942 561 256">Zalo</a>
+        </div>
+        
+        <button class="copy-code" id="copyCode" type="button" data-name="Bản lề kính thẳng">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+          <span aria-live="polite">Sao chép tên để gửi Zalo</span>
+        </button>
+      </form>
+
+      <div class="perks">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>
+          <span><b>Giao miễn phí</b> từ 5.000.000₫</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+          <span><b>Chính hãng</b>, giả hoàn 150%&nbsp;·&nbsp;<a class="link" href="/Eurogold/trang/chinh-sach-bao-hanh">Bảo hành</a></span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+          <span><b>Kiểm hàng</b> rồi mới trả tiền</span></div>
       </div>
 
       <div class="prose"><ul>
@@ -220,34 +253,6 @@
 </div>
 </li>
 </ul></div>
-
-      
-
-      <form id="buyForm" class="buy-form">
-        
-        <input type="hidden" name="product_id" value="10560">
-        <input type="hidden" name="variation_id" id="variationId" value="">
-        
-
-        
-        
-        <div class="calls">
-          <a class="call" id="callBtn" href="tel:19000125">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
-            Gọi báo giá 1900 0125
-          </a>
-          <a class="call zalo" href="https://zalo.me/0942561256" target="_blank" rel="noopener" aria-label="Nhắn Zalo 0942 561 256">Zalo</a>
-        </div>
-      </form>
-
-      <div class="perks">
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>
-          <span><b>Giao miễn phí</b> từ 5.000.000₫</span></div>
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
-          <span><b>Chính hãng</b>, giả hoàn 150%&nbsp;·&nbsp;<a class="link" href="/Eurogold/trang/chinh-sach-bao-hanh">Bảo hành</a></span></div>
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
-          <span><b>Kiểm hàng</b> rồi mới trả tiền</span></div>
-      </div>
     </div>
   </div>
 
@@ -538,6 +543,6 @@
 
 
 <script src="/Eurogold/static/js/site.js?v=84fda78af1" defer></script>
-<script src="/Eurogold/static/js/product.js?v=adaebd969f" defer></script>
+<script src="/Eurogold/static/js/product.js?v=9408347cef" defer></script>
 </body>
 </html>

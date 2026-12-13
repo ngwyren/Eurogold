@@ -191,7 +191,14 @@
 
   // --k = bề rộng viewBox chia bề rộng đang hiện, để bù độ dày nét lúc vẽ (scene.css). Đo lại mỗi khi hình đổi cỡ:
   // Safari có khi chạy tệp này trước khi CSS nạp xong (hình lúc đó chưa đúng cỡ), rồi xoay máy, đổi cỡ cửa sổ.
-  var fit = function(){ svg.style.setProperty('--k', (W / (svg.clientWidth || W)).toFixed(3)); };
+  // Điện thoại: cắt bớt lề hai bên (tủ nằm trong x 80–1160), hình to thêm ~12% cho dễ chạm từng món.
+  var narrow = matchMedia('(max-width: 720px)'), FULL = '0 0 1240 540', CROP = '66 20 1108 510';
+  var fit = function(){
+    var vb = narrow.matches ? CROP : FULL;
+    if(svg.getAttribute('viewBox') !== vb) svg.setAttribute('viewBox', vb);
+    var vw = +vb.split(' ')[2];
+    svg.style.setProperty('--k', (vw / (svg.clientWidth || vw)).toFixed(3));
+  };
   fit();
   if('ResizeObserver' in window) new ResizeObserver(fit).observe(svg); else addEventListener('resize', fit);
   var box = function(el){ try { return el.getBBox(); } catch(e){ return null; } };
