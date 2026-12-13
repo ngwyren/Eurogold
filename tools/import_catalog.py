@@ -2,8 +2,8 @@
 
 Từ 12/12/2026 sản phẩm lấy theo eurogold.com.vn (tools/import_comvn.py). Công cụ này chỉ còn lấy trang chính sách,
 hướng dẫn và tin tức; sản phẩm của eurogold.vn chỉ lấy khi thêm --products (ghi đè data/catalog.json).
-Chú ý: chạy lại thì data/pages.json bị ghi đè, mất trang Giới thiệu và Hướng dẫn thanh toán đã viết lại theo
-eurogold.com.vn (12/12/2026).
+Chú ý: chạy lại thì data/pages.json bị ghi đè, mất trang Giới thiệu, Hướng dẫn thanh toán (viết lại theo
+eurogold.com.vn, 12/12/2026) và Hướng dẫn mua hàng (viết lại theo cách hỏi giá qua điện thoại, Zalo, 13/12/2026).
 
 Chạy:  python3 tools/import_catalog.py [--skip-images] [--products]
 

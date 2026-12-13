@@ -221,7 +221,7 @@ trong `store/assets.py` (lệnh `flask --app app assets` và kiểm thử đều
 | Thẻ sản phẩm, lưới thẻ (5 / 4 / 2 cột, 40 thẻ mỗi trang: `PER_PAGE`) | `templates/macros.html`, `css/components/card.css` |
 | Trang sản phẩm; ảnh lệch khung (`loose()`) và ảnh có viền sẵn (`fill()`) | `templates/shop/product.html`, `css/pages/product.css`, `js/product/`, `store/templating.py` |
 | Giỏ hàng, đặt hàng | `templates/cart/`, `templates/orders/`, `css/pages/cart.css`, `css/pages/order.css`, `js/features/cart-page.js` |
-| Hình bếp ở trang chủ, điểm chạm dẫn tới danh mục (mảng `spots`) | `templates/shop/home.html`, `css/pages/scene.css`, `js/scene.js` |
+| Hình bếp ở trang chủ, bấm vào món để mở danh mục (mảng `spots`) | `templates/shop/home.html`, `css/pages/scene.css`, `js/scene.js` |
 | Hiện dần khi cuộn, chuyển trang, viên nền trượt khi đổi tab danh mục (hàng tab giữ vị trí cuộn) | `css/motion.css`, `js/features/reveal.js`, `js/features/page-transition.js`, `js/features/scrollers.js`, `css/pages/listing.css` |
 | Kính lỏng (liquid glass): thanh đầu trang, menu Sản phẩm, thông báo giỏ hàng, thanh mua nhanh trên điện thoại; mép thấu kính chỉ bật trên máy tính dùng Chrome, Edge | `css/components/glass.css`, `js/features/glass.js` |
 | Gợi ý tìm kiếm (danh mục khớp chữ gõ đứng đầu, đọc từ ngăn kéo menu) | `js/features/search.js`, `css/components/header.css` |

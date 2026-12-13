@@ -3,6 +3,7 @@
    Sản phẩm có phân loại mà chưa chọn: cuộn tới ô chọn và nhắc bằng chữ đỏ, không gửi.
    Thanh mua nhanh (điện thoại) hiện khi nút "Thêm vào giỏ" đã cuộn khuất phía trên; hai nút cùng khoá khi đang gửi.
    Bản xem thử tĩnh không có nút mua (chỉ gọi đặt hàng): vẫn chọn phân loại để xem giá, mã, ảnh.
+   Nút "Sao chép mã" (#copyCode): chép tên, mã, link để khách dán vào Zalo.
    HTML: templates/shop/product.html (#buyForm, .opt, #stickyBuy). CSS: assets/css/pages/product.css. */
 EG.feature("buy", function () {
   var form = EG.$("#buyForm"), addBtn = EG.$("#addBtn");
@@ -57,6 +58,33 @@ EG.feature("buy", function () {
       var e = entries[0];
       stickyCall.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top < 0);
     }, { rootMargin: "0px 0px 10000% 0px" }).observe(callBtn);
+  }
+  // Chép tên, mã (theo phân loại đang chọn) và link trang để khách dán vào Zalo hay tin nhắn
+  var copyBtn = EG.$("#copyCode");
+  if (copyBtn) {
+    var label = copyBtn.querySelector("span"), idle = label.textContent, copyT;
+    var copied = function (ok) {
+      label.textContent = ok ? "Đã chép, dán vào Zalo để hỏi giá" : "Chưa chép được, hãy chụp màn hình gửi Zalo";
+      copyBtn.classList.toggle("done", ok);
+      clearTimeout(copyT);
+      copyT = setTimeout(function () { label.textContent = idle; copyBtn.classList.remove("done"); }, 2600);
+    };
+    // Cách cũ (execCommand) cho trình duyệt chặn navigator.clipboard, ví dụ trang nhúng trong ứng dụng khác
+    var legacy = function (text) {
+      var t = document.createElement("textarea");
+      t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      t.remove(); copyBtn.focus({ preventScroll: true });
+      return ok;
+    };
+    copyBtn.addEventListener("click", function () {
+      var code = sku && sku.textContent.trim();
+      var text = copyBtn.dataset.name + (code ? "\n" + code : "") + "\n" + location.href.split("#")[0];
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { copied(true); }, function () { copied(legacy(text)); });
+      } else copied(legacy(text));
+    });
   }
   if (!addBtn) return;
 

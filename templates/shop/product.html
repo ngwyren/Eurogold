@@ -65,11 +65,9 @@
           <s class="fx" id="priceOld" {% if not p.discount %}hidden{% endif %}>{{ p.regular_price|vnd }}</s>
           <span class="save fx" id="priceSave" {% if not p.discount %}hidden{% endif %}>Tiết kiệm {{ (p.regular_price - p.price)|vnd }} ({{ p.discount }}%)</span>
         {% else %}
-          <span class="now">Liên hệ báo giá</span>
+          <span class="now ask">Liên hệ báo giá</span>
         {% endif %}
       </div>
-
-      {% if p.short_description %}<div class="prose">{{ p.short_description|rich }}</div>{% endif %}
 
       {% if family %}
       <div class="family">
@@ -120,12 +118,17 @@
         {% endif %}
         {% set zalo = 'https://zalo.me/' ~ cfg.ZALO|replace(' ', '') %}
         <div class="calls">
-          <a class="call" id="callBtn" href="{{ cfg.HOTLINE|tel }}">
+          <a class="call main" id="callBtn" href="{{ cfg.HOTLINE|tel }}">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
             {% if buyable %}Gọi đặt hàng{% else %}Gọi báo giá{% endif %} {{ cfg.HOTLINE }}
           </a>
           <a class="call zalo" href="{{ zalo }}" target="_blank" rel="noopener" aria-label="Nhắn Zalo {{ cfg.ZALO }}">Zalo</a>
         </div>
+        {# Chép tên, mã, link để dán vào Zalo hay tin nhắn: cửa hàng biết ngay khách hỏi món nào (buy.js) #}
+        <button class="copy-code" id="copyCode" type="button" data-name="{{ p.name }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+          <span aria-live="polite">{% if p.sku or p.code %}Sao chép mã để gửi Zalo{% else %}Sao chép tên để gửi Zalo{% endif %}</span>
+        </button>
       </form>
 
       <div class="perks">
@@ -136,6 +139,8 @@
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
           <span><b>Kiểm hàng</b> rồi mới trả tiền</span></div>
       </div>
+
+      {% if p.short_description %}<div class="prose">{{ p.short_description|rich }}</div>{% endif %}
     </div>
   </div>
 
