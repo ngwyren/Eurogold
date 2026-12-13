@@ -2,23 +2,23 @@
 
 /* ── assets/js/scene.js ── */
 /* ═════ Trang chủ: hình bếp vẽ nét ═════
-   Dựng SVG gian bếp (tủ, bếp, lò, máy rửa bát…) và các điểm chạm dẫn tới danh mục. Chuyển động theo trạng thái,
+   Dựng SVG gian bếp (tủ, bếp, lò, máy rửa bát…); mỗi món là một vùng bấm dẫn tới danh mục. Chuyển động theo trạng thái,
    chỉ chạy lúc đổi trạng thái nên nhẹ máy:
    1. .drawing  lần đầu: nét vẽ chạy từ trái sang phải, mỗi nét một lần; màu nền hiện ở cuối nét.
    2. .open     JS bật tắt theo nhịp: cánh tủ mở và mờ đi, đồ bên trong nảy lên, giỏ kéo ra, giá bát hạ xuống;
                 tắt thì mọi thứ về chỗ theo thứ tự ngược lại.
-   3. Kể chuyện: lần lượt từng món sáng xanh kèm nhãn (.lit, .on); rê chuột hay Tab vào điểm chạm thì dừng ở món đó.
-   4. Điện thoại: ảnh toàn cảnh vuốt ngang; kể chuyện đi từ trái sang phải và tự lướt tới món đang sáng.
+   3. Rê chuột hay Tab vào một món: nét vẽ của món đó sáng xanh (.lit). Không chấm, không nhãn, không tự chạy
+      từng món (chủ shop muốn hình yên, gọn). Chạm trên điện thoại thì mở danh mục luôn.
    Ra khỏi màn hình thì dừng hết (.idle). Cảnh đứng yên với con trỏ (chủ shop không muốn khung lung lay theo chuột).
    Người dùng bật "giảm chuyển động": hiện sẵn tủ mở, không chạy gì.
-   Món nào shop có bán mà đã vẽ thì phải có điểm chạm (mảng spots).
+   Món nào shop có bán mà đã vẽ thì phải có vùng bấm (mảng spots).
    Gói riêng js/scene.js, chỉ trang chủ nạp. HTML: #scene (templates/shop/home.html). CSS: assets/css/pages/scene.css. */
 (function(){
   var svg = document.getElementById('scene'); if(!svg) return;
 
   var W = 1240;                                 // bề rộng viewBox, dùng để so le theo chiều ngang
   var DRAW_S = 1.3;                             // thời lượng vẽ một nét (khớp @keyframes draw trong scene.css)
-  var FIRST_OPEN_MS = 700, OPEN_MS = 8000, CLOSED_MS = 3200, STORY_MS = 2600;
+  var FIRST_OPEN_MS = 700, OPEN_MS = 8000, CLOSED_MS = 3200;
 
   /* ── Bút vẽ ── */
   var R = function(x,y,w,h,c,r){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"'+(r?' rx="'+r+'"':'')+(c?' class="'+c+'"':'')+'/>'; };
@@ -156,55 +156,44 @@
     + '</g>';
   var leds = L(214,211,486,211,'ledl') + L(774,211,1156,211,'ledl');
 
-  /* ── Điểm chạm: [x, y, nhãn, danh mục, khung vùng của món (x, y, rộng, cao)] ──
-     Danh mục theo menu của eurogold.com.vn. Lò nướng và dải đèn dưới tủ trên chỉ là hình vẽ: web không bán hai món này.
+  /* ── Vùng bấm: [x, y (tâm món, không còn dùng để vẽ), tên món, danh mục, khung vùng của món (x, y, rộng, cao),
+     khung bấm nếu rộng hơn khung vùng] ──
+     Khung vùng quyết định nét nào sáng theo món. Khung bấm phủ kín cả mảng tủ quanh món (không chừa khe giữa các
+     món), vì trên điện thoại cả gian bếp chỉ rộng bằng màn hình: món nhỏ như vòi rửa, bếp phải có chỗ chạm đủ to.
+     Danh mục theo menu của eurogold.com.vn. Web không bán lò nướng và dải đèn dưới tủ trên: hai món này không có danh mục riêng (chạm vào lò thì ra Bếp từ).
      Khung vùng tính theo vị trí khi tủ đóng (giá nâng hạ đo ở chỗ chưa hạ). Hai tủ trên cao 178 chứ không 180:
      dải đèn ngay dưới (y=211) không sáng theo giá bát hay giá gia vị. */
   var spots = [
     [145,150,'Tủ đồ khô','ke-tu-kho',[80,30,130,480]],
-    [350,150,'Giá bát nâng hạ','gia-de-bat-dia',[210,30,280,178]],
-    [910,96,'Giá gia vị nâng hạ','gia-dao-thot-gia-vi',[770,30,280,178]],
+    [350,150,'Giá bát nâng hạ','gia-de-bat-dia',[210,30,280,178],[210,30,280,180]],
+    [910,96,'Giá gia vị nâng hạ','gia-dao-thot-gia-vi',[770,30,280,178],[770,30,390,180]],   // gồm cả tủ kính bên phải
     [330,432,'Giá để xoong nồi','gia-xoong-noi-bat-dia',[210,340,240,170]],
     [490,432,'Giá gia vị, chai lọ','gia-dao-thot-gia-vi',[450,340,80,170]],
     [770,432,'Giá dao thớt','gia-dao-thot-gia-vi',[730,340,80,170]],
     [1105,452,'Thùng rác','thung-rac',[1050,340,110,170]],
-    [630,96,'Máy hút mùi','may-hut-mui-bep',[522,30,216,144]],
-    [686,318,'Bếp từ','bep-dien-tu',[556,270,148,62]],
-    [947,312,'Chậu và vòi rửa','chau-voi-bep',[908,274,66,58]],
+    [630,96,'Máy hút mùi','may-hut-mui-bep',[522,30,216,144],[490,30,280,200]],
+    [686,318,'Bếp từ','bep-dien-tu',[556,270,148,62],[530,230,200,280]],   // chạm cả vào lò bên dưới cũng ra bếp
+    [947,312,'Chậu và vòi rửa','chau-voi-bep',[908,274,66,58],[850,230,170,110]],
     [870,440,'Máy rửa bát','may-rua-bat',[810,340,120,170]],
     [990,432,'Giá chai lọ tẩy rửa','gia-dung-chai-lo-tay-rua',[930,340,120,170]]
   ];
   var base = document.documentElement.getAttribute('data-base') || '';   // bản xem thử tĩnh nằm trong thư mục con
   var hs = '<g class="spots">';
   spots.forEach(function(p,n){
-    var z = p[4];
+    var z = p[5] || p[4];
     hs += '<a class="hs" href="'+base+'/danh-muc/'+p[3]+'" data-i="'+n+'">'
-      + '<rect class="hs-zone" x="'+z[0]+'" y="'+z[1]+'" width="'+z[2]+'" height="'+z[3]+'"/>'   // chỉ bấm được trên màn cảm ứng
-      + '<circle class="hs-hit" cx="'+p[0]+'" cy="'+p[1]+'" r="30"/>'
-      + '<circle class="hs-ring" cx="'+p[0]+'" cy="'+p[1]+'" r="13"/>'
-      + '<circle class="hs-dot" cx="'+p[0]+'" cy="'+p[1]+'" r="6"/>'
-      + '<g class="hs-tag"><rect y="'+(p[1]-50)+'" height="30" rx="6"/><text x="'+p[0]+'" y="'+(p[1]-30)+'" text-anchor="middle">'+p[2]+'</text></g>'
+      + '<rect class="hs-zone" x="'+z[0]+'" y="'+z[1]+'" width="'+z[2]+'" height="'+z[3]+'"/>'
       + '<title>'+p[2]+'</title></a>';
   });
   hs += '</g>';
 
   svg.innerHTML = defs + bg + leds + '<g class="art" aria-hidden="true">' + s + '</g>' + doors + '<g class="fxl" aria-hidden="true">' + fx + '</g>' + hs;
 
-  // Ô nhãn rộng theo chữ; --k = bề rộng viewBox chia bề rộng đang hiện, để bù độ dày nét lúc vẽ (scene.css).
-  // Đo lại khi font tải xong và mỗi khi hình đổi cỡ: Safari có khi chạy tệp này trước khi CSS nạp xong (hình lúc đó
-  // chưa đúng cỡ, nhãn chưa đúng cỡ chữ), rồi xoay máy, đổi cỡ cửa sổ, qua lại mốc 720px.
-  var measure = function(){
-    [].forEach.call(svg.querySelectorAll('.hs'), function(a){
-      var t = a.querySelector('text'), r = a.querySelector('.hs-tag rect');
-      var w = t.getComputedTextLength() + 24, cx = +t.getAttribute('x');
-      r.setAttribute('x', cx - w/2); r.setAttribute('width', w);
-    });
-  };
-  var fit = function(){ measure(); svg.style.setProperty('--k', (W / (svg.clientWidth || W)).toFixed(3)); };
+  // --k = bề rộng viewBox chia bề rộng đang hiện, để bù độ dày nét lúc vẽ (scene.css). Đo lại mỗi khi hình đổi cỡ:
+  // Safari có khi chạy tệp này trước khi CSS nạp xong (hình lúc đó chưa đúng cỡ), rồi xoay máy, đổi cỡ cửa sổ.
+  var fit = function(){ svg.style.setProperty('--k', (W / (svg.clientWidth || W)).toFixed(3)); };
   fit();
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   if('ResizeObserver' in window) new ResizeObserver(fit).observe(svg); else addEventListener('resize', fit);
-  var narrow = matchMedia('(max-width: 720px)');
   var box = function(el){ try { return el.getBBox(); } catch(e){ return null; } };
   // Đồ vật nảy, giỏ kéo ra, nắp thùng rác bật lần lượt từ trái sang phải (--s)
   [].forEach.call(svg.querySelectorAll('.art .i, .art .bkt, .art .tlid'), function(el){
@@ -226,9 +215,9 @@
     }, ms);
   };
 
-  /* ── 3. Món đang chọn: nét vẽ sáng xanh và hiện nhãn ──
-     Gán từng nét vẽ vào món chứa trọn nó (theo khung vùng của điểm chạm); tính một lần khi cần. */
-  var list = svg.querySelectorAll('.hs'), members = null, lit = [], cur = -1, hold = false, storyT = null;
+  /* ── 3. Món đang chọn: nét vẽ sáng xanh ──
+     Gán từng nét vẽ vào món chứa trọn nó (theo khung vùng của món); tính một lần khi cần. */
+  var list = svg.querySelectorAll('.hs'), members = null, lit = [];
   var collect = function(){
     members = spots.map(function(){ return []; });
     [].forEach.call(svg.querySelectorAll('.art > *, .door, .ledl'), function(el){
@@ -241,64 +230,30 @@
   };
   var select = function(n){
     if(n >= 0 && !members) collect();
-    cur = n;
-    [].forEach.call(list, function(a, m){ a.classList.toggle('on', m === n); });
     lit.forEach(function(el){ el.classList.remove('lit'); });
     lit = n >= 0 ? members[n] : [];
     lit.forEach(function(el){ el.classList.add('lit'); });
   };
-  var running = function(){ return started && !still() && !reduce; };
-
-  /* ── 4. Điện thoại (≤720px): hình là ảnh toàn cảnh vuốt ngang (.stage-clip cuộn ngang, xem scene.css).
-     Kể chuyện đi lần lượt từ trái sang phải và tự lướt tới món đang sáng. Khách vừa chạm hay vuốt hình thì
-     để yên PAN_REST_MS rồi mới lướt tiếp. ── */
-  var clip = svg.parentNode, touchedAt = 0, PAN_REST_MS = 6000;
-  ['touchstart', 'pointerdown', 'wheel'].forEach(function(t){
-    clip.addEventListener(t, function(){ touchedAt = Date.now(); }, { passive: true });
-  });
-  var order = spots.map(function(p, n){ return n; });
-  var byX = order.slice().sort(function(a, b){ return spots[a][0] - spots[b][0] || spots[a][1] - spots[b][1]; });
-  var seq = function(){ return narrow.matches ? byX : order; };
-  var pan = function(n){
-    var room = clip.scrollWidth - clip.clientWidth;
-    if(!narrow.matches || room <= 0 || Date.now() - touchedAt < PAN_REST_MS) return;
-    var k = (svg.clientWidth || W) / W;
-    var left = Math.max(0, Math.min(room, spots[n][0] * k - clip.clientWidth / 2));
-    if(Math.abs(left - clip.scrollLeft) > 2) clip.scrollTo({ left: left, behavior: 'smooth' });
-  };
-  var next = function(){
-    var q = seq(), n = q[(q.indexOf(cur) + 1) % q.length];
-    select(n); pan(n);
-  };
-
-  var story = function(){
-    clearInterval(storyT); storyT = null;
-    if(running()) storyT = setInterval(function(){ if(!hold) next(); }, STORY_MS);
-  };
   [].forEach.call(list, function(a, n){
-    var on = function(){ hold = true; select(n); story(); };
-    var off = function(){ hold = false; if(running()) story(); else select(-1); };   // đang kể thì để món này thêm một nhịp
-    // Chỉ chuột mới "rê vào". Chạm trên điện thoại thì mở danh mục luôn: nếu lúc chạm mà nhãn hiện ra, iPhone coi
-    // lần chạm đầu là rê chuột và không mở link.
+    var on = function(){ select(n); }, off = function(){ select(-1); };
+    // Chỉ chuột mới "rê vào". Chạm trên điện thoại thì mở danh mục luôn: nếu lúc chạm mà giao diện đổi,
+    // iPhone coi lần chạm đầu là rê chuột và không mở link.
     var mouse = function(fn){ return function(e){ if(e.pointerType === 'mouse') fn(); }; };
     if(window.PointerEvent){ a.addEventListener('pointerenter', mouse(on)); a.addEventListener('pointerleave', mouse(off)); }
     else { a.addEventListener('mouseenter', on); a.addEventListener('mouseleave', off); }
     a.addEventListener('focus', on); a.addEventListener('blur', off);
   });
+  // Quay lại trang bằng nút Back (trang lấy từ bộ nhớ đệm): bỏ món còn sáng do lần bấm trước
+  addEventListener('pageshow', function(e){ if(e.persisted) select(-1); });
 
   // Ra khỏi màn hình: dừng mọi chuyển động (đỡ vẽ lại liên tục khi đang xem phần dưới trang)
-  var apply = function(){
-    svg.classList.toggle('idle', still());
-    schedule(isOpen ? OPEN_MS : CLOSED_MS); story();
-  };
   if('IntersectionObserver' in window){
     new IntersectionObserver(function(es){
       visible = es[es.length - 1].isIntersecting;   // mục mới nhất: một lần gọi có thể gộp cả "ra" lẫn "vào"
-      apply();
+      svg.classList.toggle('idle', still());
+      schedule(isOpen ? OPEN_MS : CLOSED_MS);
     }).observe(svg);
   }
-  // Quay lại trang bằng nút Back (trang lấy từ bộ nhớ đệm): bỏ món đang giữ do lần chạm trước
-  addEventListener('pageshow', function(e){ if(e.persisted){ hold = false; story(); } });
 
   if(reduce){ svg.classList.add('open'); return; }
 
@@ -313,11 +268,10 @@
     el.style.setProperty('--t', t.toFixed(2) + 's');
   });
   svg.classList.add('drawing');
-  // Bỏ .drawing khi nét cuối cùng đã vẽ xong, rồi mới bắt đầu nhịp mở tủ và kể chuyện
+  // Bỏ .drawing khi nét cuối cùng đã vẽ xong, rồi mới bắt đầu nhịp mở tủ
   setTimeout(function(){
     svg.classList.remove('drawing');
     started = true;
     schedule(FIRST_OPEN_MS);
-    setTimeout(function(){ if(!hold && cur < 0) next(); story(); }, FIRST_OPEN_MS + 1200);
   }, (last + DRAW_S) * 1000 + 50);
 })();
