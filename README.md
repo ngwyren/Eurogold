@@ -79,8 +79,8 @@ Nếu cần chặt hơn, đặt thêm `limit_req` ở Nginx.
 ./tools/publish_pages.sh
 ```
 
-Xuất mọi trang thành file tĩnh (`tools/export_static.py`) vào `../Eurogold-pages`, rồi đẩy lên kho công khai
-`ngwyren/Eurogold`; khoảng 1 phút sau link có bản mới. Chạy lại sau mỗi lần sửa web hoặc sửa sản phẩm.
+Xuất mọi trang thành file tĩnh (`tools/export_static.py`) vào `../Eurogold-pages`, rồi đẩy lên nhánh `gh-pages`
+của kho `ngwyren/Eurogold`; khoảng 1 phút sau link có bản mới. Chạy lại sau mỗi lần sửa web hoặc sửa sản phẩm.
 Bản tĩnh không có máy chủ (cấu hình `STATIC_SITE`): không có giỏ hàng, đặt hàng, tra cứu đơn, quản trị, catalogue PDF;
 khách gọi hotline để đặt. Tìm kiếm lọc `search.json` ngay trên trình duyệt; trang 2 trở đi của danh sách là file
 `<đường dẫn>-trang-2`. Ảnh đổi sang JPEG nền trắng và thu nhỏ (`tools/jpeg.swift`, cần macOS): khoảng 70 MB.
@@ -101,7 +101,7 @@ Link đổi mỗi lần chạy; Ctrl+C để tắt.
 
 ## Đưa lên máy chủ
 
-Mã nguồn: https://github.com/ngwyren/Eurogold-source (kho riêng tư; tên `Eurogold` dành cho kho bản web GitHub Pages). Không có trong Git (xem `.gitignore`):
+Mã nguồn: https://github.com/ngwyren/Eurogold, nhánh `main` (kho công khai; nhánh `gh-pages` là bản web tĩnh do script sinh ra). Không có trong Git (xem `.gitignore`):
 - `instance/`: dữ liệu chạy thật, đơn hàng, mật khẩu quản trị, khoá ký phiên. Chỉ nằm trên máy chủ, sao lưu riêng.
 - `static/media/`, `static/thumbs/`: ảnh sản phẩm, ảnh thu nhỏ, catalogue PDF (~1,1 GB). Chép thẳng lên máy chủ:
   `rsync -a static/media static/thumbs <user>@<máy-chủ>:/srv/eurogold/static/`

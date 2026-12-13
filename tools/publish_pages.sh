@@ -1,7 +1,8 @@
 #!/bin/sh
 # Xuất lại bản web tĩnh và đưa lên GitHub Pages: https://ngwyren.github.io/Eurogold/
 # Chạy sau mỗi lần sửa web hoặc sửa sản phẩm trong quản trị:  ./tools/publish_pages.sh
-# Bản xuất nằm ở thư mục ../Eurogold-pages (kho công khai ngwyren/Eurogold). Đừng sửa tay trong đó.
+# Bản xuất nằm ở thư mục ../Eurogold-pages, là nhánh gh-pages của kho ngwyren/Eurogold (nhánh main là mã nguồn).
+# Đừng sửa tay trong đó.
 # Cần macOS (đổi ảnh bằng tools/jpeg.swift) và gh/git đã đăng nhập GitHub.
 set -eu
 cd "$(dirname "$0")/.."
