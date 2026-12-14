@@ -201,10 +201,19 @@
   };
   fit();
   if('ResizeObserver' in window) new ResizeObserver(fit).observe(svg); else addEventListener('resize', fit);
-  var box = function(el){ try { return el.getBBox(); } catch(e){ return null; } };
+  // Khung của từng nét, đo một lần rồi dùng lại. Đo hết trước khi ghi: getBBox ngay sau một lần đổi style bắt trình
+  // duyệt tính lại cả hình, xen đọc, ghi với vài trăm nét làm điện thoại khựng lúc mở trang.
+  var boxes = new Map();
+  var box = function(el){
+    if(!boxes.has(el)){ var b = null; try { b = el.getBBox(); } catch(e){} boxes.set(el, b); }
+    return boxes.get(el);
+  };
+  var measure = function(sel){
+    return [].map.call(svg.querySelectorAll(sel), function(el){ return { el: el, b: box(el) }; }).filter(function(m){ return m.b; });
+  };
   // Đồ vật nảy, giỏ kéo ra, nắp thùng rác bật lần lượt từ trái sang phải (--s)
-  [].forEach.call(svg.querySelectorAll('.art .i, .art .bkt, .art .tlid'), function(el){
-    var b = box(el); if(b) el.style.setProperty('--s', ((b.x / W) * 0.9).toFixed(2) + 's');
+  measure('.art .i, .art .bkt, .art .tlid').forEach(function(m){
+    m.el.style.setProperty('--s', ((m.b.x / W) * 0.9).toFixed(2) + 's');
   });
 
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -266,13 +275,11 @@
 
   /* ── 1. Vẽ nét lần đầu, từ trái sang phải ── */
   var last = 0;
-  [].forEach.call(svg.querySelectorAll('.art *, .door *'), function(el){
-    if(el.tagName === 'g') return;
-    var b = box(el); if(!b) return;
-    var t = 0.35 + (b.x / W) * 1.1 + Math.random() * 0.15;
+  measure('.art *:not(g), .door *:not(g)').forEach(function(m){
+    var t = 0.35 + (m.b.x / W) * 1.1 + Math.random() * 0.15;
     last = Math.max(last, t);
-    el.setAttribute('pathLength', '1');
-    el.style.setProperty('--t', t.toFixed(2) + 's');
+    m.el.setAttribute('pathLength', '1');
+    m.el.style.setProperty('--t', t.toFixed(2) + 's');
   });
   svg.classList.add('drawing');
   // Bỏ .drawing khi nét cuối cùng đã vẽ xong, rồi mới bắt đầu nhịp mở tủ

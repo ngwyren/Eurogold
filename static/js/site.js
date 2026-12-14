@@ -793,6 +793,7 @@ EG.feature("scrollers", function () {
       lọt vào thì so le theo đường chéo (hàng + cột).
    4. Hiệu ứng ra: khối trôi lên dưới đầu trang thì mờ đi theo thanh cuộn (.rv-exit, chỉ CSS); khối ra khỏi
       mép dưới khi cuộn lên thì ẩn lại (.rv-pre), lần sau cuộn tới lại hiện dần.
+   5. Lúc mở trang: đo mọi khối trước rồi mới đổi class (không xen đọc, ghi), để trình duyệt chỉ tính bố cục một lần.
    Người dùng bật "giảm chuyển động" thì bỏ qua toàn bộ. CSS: assets/css/motion.css. */
 EG.feature("reveal", function () {
   if (EG.reduce || !("IntersectionObserver" in window)) return;
@@ -864,13 +865,18 @@ EG.feature("reveal", function () {
     });
   }, { rootMargin: "0px 0px -5% 0px" });
 
-  EG.$$(".rv").forEach(function (el) {
+  // Đọc hết rồi mới ghi: đổi class xen giữa các lần đo bắt trình duyệt tính lại bố cục cả trang cho từng khối
+  // (trang danh mục có hàng chục khối: điện thoại khựng cả trăm mili giây lúc mở trang).
+  var fold = window.innerHeight * 0.95;
+  EG.$$(".rv").map(function (el) {
     // Mờ khi trôi lên dưới đầu trang. Bỏ qua khối dính (tóm tắt giỏ hàng, mục lục) và khối đã có hiệu ứng riêng.
     var cs = getComputedStyle(el);
-    if (cs.position !== "sticky" && cs.animationName === "none") el.classList.add("rv-exit");
-    if (el.getBoundingClientRect().top > window.innerHeight * 0.95) el.classList.add("rv-pre");
-    else el.classList.remove("rv");
-    observer.observe(el);
+    return { el: el, exit: cs.position !== "sticky" && cs.animationName === "none", below: el.getBoundingClientRect().top > fold };
+  }).forEach(function (it) {
+    if (it.exit) it.el.classList.add("rv-exit");
+    if (it.below) it.el.classList.add("rv-pre");
+    else it.el.classList.remove("rv");
+    observer.observe(it.el);
   });
 });
 
