@@ -21,6 +21,24 @@
   .btn.go:hover .ic svg + svg{transform:none}
 }
 
+/* Nút trên nền đen: trắng chữ đen, rê chuột chuyển xanh; vòng tròn mũi tên đổi theo */
+.dark .btn:not(.ghost){background:var(--white);color:var(--night)}
+.dark .btn:not(.ghost):hover{background:var(--accent-on-dark);color:var(--white)}
+.dark .btn .ic{background:var(--night);color:var(--white)}
+/* Nút đen (nền sáng): hành động phụ cạnh nút xanh, hoặc nút duy nhất của khối trung tính */
+.btn.ink{background:var(--fg);color:var(--on-dark)}
+.btn.ink:hover{background:var(--accent)}
+.btn.ink .ic{background:var(--surface);color:var(--fg)}
+
+/* ── Link trong ngoặc vuông kiểu Framer: [ TẤT CẢ ] — chữ đơn cách; rê chuột thì ngoặc dãn ra, chữ chuyển xanh ── */
+.bracket{display:inline-flex;align-items:center;gap:.6em;min-height:40px;font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;
+  transition:color var(--press) ease-out}
+.bracket::before,.bracket::after{content:"[";transition:transform .35s var(--spring)}
+.bracket::after{content:"]"}
+.bracket:hover{color:var(--accent)}
+.bracket:hover::before{transform:translateX(-4px)}
+.bracket:hover::after{transform:translateX(4px)}
+
 /* ── Link chữ xanh có mũi tên › ── */
 .link{color:var(--accent);font-weight:500;display:inline-flex;align-items:center;gap:4px}
 .link::after{content:"›";font-size:1.25em;line-height:1;transition:transform .3s var(--ease-out)}

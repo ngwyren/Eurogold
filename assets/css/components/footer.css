@@ -1,10 +1,10 @@
-/* ═════ Chân trang ═════
+/* ═════ Chân trang: nền đen (class .dark trong base.css) ═════
    Bốn cột liên kết, rồi chữ EUROGOLD lớn tràn chiều ngang, cắt ở đáy (dấu ấn các mẫu Framer).
    Từng chữ cái trồi lên khi cuộn tới: xem motion.css. */
-.ftr{margin-top:clamp(60px,8vw,110px);border-top:1px solid var(--line);padding-top:52px;font-size:14px;color:var(--muted);overflow:hidden}
+.ftr{margin-top:clamp(60px,8vw,110px);padding-top:64px;font-size:14px;color:var(--muted);overflow:hidden}
 .ftr-grid{display:grid;grid-template-columns:1.5fr repeat(3,minmax(0,1fr));gap:32px}
 .ftr .brand{color:var(--fg);display:inline-block;margin-bottom:12px}
-.ftr h2{font:600 13.5px var(--body);letter-spacing:0;color:var(--fg);margin-bottom:12px}
+.ftr h2{font:500 11.5px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg);margin-bottom:16px}
 .ftr ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .ftr a:hover{color:var(--fg)}
 .ftr address{font-style:normal;display:grid;gap:8px}

@@ -24,6 +24,15 @@
 /* Thanh đầu trang: trong hơn, nhưng chữ và biểu tượng vẫn rõ khi trôi qua ảnh tối */
 .hdr-in.glass{--glass-a:.56;--glass-b:.4}
 
+/* Đầu trang nằm trên phần nền đen (tone.js gắn .on-dark): kính tối, chữ trắng, viền sáng mờ hơn */
+.hdr-in.glass{transition:background .35s var(--ease-out),color .35s var(--ease-out),box-shadow .35s var(--ease-out)}
+.hdr.on-dark .hdr-in.glass{--island-fg:var(--white);--island-soft:rgba(255,255,255,.1);--muted:var(--on-dark-muted);color:var(--white);
+  background:linear-gradient(180deg,rgba(34,34,38,.62),rgba(20,20,22,.5));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(255,255,255,.05),0 10px 30px -10px rgba(0,0,0,.55)}
+.hdr.on-dark .hdr-in.glass::before{background:radial-gradient(220px circle at var(--gx,18%) var(--gy,0%),rgba(255,255,255,.12),rgba(255,255,255,0) 70%)}
+.hdr.on-dark .hdr-in.glass::after{background:linear-gradient(160deg,rgba(255,255,255,.35),rgba(255,255,255,.08) 40%,rgba(255,255,255,.04) 65%,rgba(255,255,255,.18))}
+.hdr.on-dark .badge{box-shadow:0 0 0 2px var(--night-ring)}
+
 /* Trình duyệt không làm mờ được, hoặc người dùng tắt hiệu ứng trong suốt / cần tương phản cao: nền trắng đặc */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--surface)}}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){

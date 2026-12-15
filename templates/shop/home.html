@@ -10,43 +10,103 @@
   "telephone": b.phone, "email": cfg.EMAIL, "url": abs_url("/"), "parentOrganization": {"@id": abs_url("/#org")},
   "address": {"@type": "PostalAddress", "streetAddress": b.address, "addressRegion": b.city, "addressCountry": "VN"}}) %}{% endfor %}
 <script type="application/ld+json">{{ {"@context": "https://schema.org", "@graph": graph}|tojson }}</script>
+{# Gian bếp 3D: nạp trước Three.js (cũng để bản xuất tĩnh chép kèm các file này) #}
+<link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/three.core.js') }}">
+<link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/three.module.js') }}">
+<link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/addons/RoomEnvironment.js') }}">
+<link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/addons/RoundedBoxGeometry.js') }}">
 {% endblock %}
 {% block main %}
-<section class="hero">
-  <div class="wrap hero-copy">
+{# 1. Mở đầu nền đen: tiêu đề lớn lệch trái, gian bếp 3D trải hết chiều ngang #}
+<section class="hero dark" data-tone="dark">
+  <div class="wrap wide hero-top">
+    <p class="kicker">Eurogold · Phụ kiện tủ bếp chính hãng</p>
     <h1>
       <span class="ln"><span class="wd" style="--i:0">Gọn</span> <span class="wd" style="--i:1">gàng,</span></span>
-      <span class="ln"><span class="wd" style="--i:2">từ</span> <span class="wd" style="--i:3">bên</span> <span class="wd" style="--i:4">trong.</span></span>
+      <span class="ln"><span class="wd" style="--i:2">từ</span> <span class="wd" style="--i:3">bên</span> <span class="wd" style="--i:4">trong</span></span>
     </h1>
-    <p class="hero-hint">Chọn một khu vực trong gian bếp để xem phụ kiện</p>
+    <p class="hero-hint">Chọn một món trong gian bếp để xem phụ kiện</p>
   </div>
-  <div class="wrap stage">
-    <div class="stage-clip">
-      <svg class="scene" id="scene" viewBox="0 0 1240 540" role="group" aria-label="Gian bếp: chọn một món để xem danh mục"></svg>
+  <div class="k3" data-kitchen>
+    <canvas class="k3-canvas" aria-hidden="true"></canvas>
+    <a class="k3-tip" href="#" tabindex="-1" aria-hidden="true"><b></b><small></small></a>
+    <ol class="k3-zones" aria-label="Các món trong gian bếp">
+      {% for z in zones %}
+      <li><a data-k="{{ z.key }}" href="{{ url_for('shop.category', slug=z.slug) }}">
+        <span class="im"><img src="{{ thumb(z.image) }}" alt="" loading="lazy" decoding="async"></span>
+        <b>{{ z.label }}</b><small>{{ z.count }} sản phẩm</small>
+      </a></li>
+      {% endfor %}
+    </ol>
+  </div>
+  <div class="wrap wide hero-foot" aria-hidden="true">
+    <span class="kicker bare">[ Kéo để xoay ]</span>
+    <span class="kicker bare">{{ zones|length }} món · {{ tiles|sum(attribute='count') }} sản phẩm</span>
+  </div>
+</section>
+
+{# 2. Về Eurogold: nhãn bên trái, câu chính và bốn con số bên phải #}
+<section class="sec intro" aria-label="Cam kết của Eurogold">
+  <div class="wrap wide intro-in">
+    <p class="kicker">01 · Về Eurogold</p>
+    <div class="intro-body">
+      <h2 class="lead rv">Phụ kiện tủ bếp, tủ áo chính hãng. Lắp đặt tận nhà, kiểm hàng khi nhận.</h2>
+      <div class="promise">
+        <div class="rv">{{ mark('0₫') }}<p>Phí giao hàng, đơn từ {{ cfg.FREE_SHIPPING_FROM|vnd }}</p></div>
+        <div class="rv">{{ mark('24/7') }}<p>Tư vấn, lắp đặt tại nhà</p></div>
+        <div class="rv">{{ mark('100%') }}<p>Chính hãng, kiểm hàng khi nhận</p></div>
+        <div class="rv">{{ mark('150%') }}<p>Hoàn tiền nếu là hàng giả</p></div>
+      </div>
     </div>
   </div>
 </section>
 
+{# Dải chữ lớn chạy ngang theo cuộn trang, hai hàng ngược chiều (trang trí: trình đọc màn hình bỏ qua) #}
+<div class="marquee" aria-hidden="true">
+  {% for row in [0, 1] %}<div class="mq-row"><span>{% for _ in range(3) %}{% for t in tiles %}{{ t.label }}<i></i>{% endfor %}{% endfor %}</span></div>{% endfor %}
+</div>
 
-<section class="sec" id="danh-muc">
+{# 3. Danh mục dạng bento: ô đầu (nhóm lớn nhất) to gấp bốn #}
+<section class="sec flush-top" id="danh-muc">
   <div class="wrap wide">
-    <div class="sec-head"><h2 class="h2 rv">Danh mục</h2></div>
+    <div class="sec-head"><p class="kicker">02 · Danh mục</p><h2 class="h2 rv">Danh mục</h2></div>
     <div class="cats">
       {% for t in tiles %}
       <a class="cat-tile rv" href="{{ url_for('shop.category', slug=t.slug) }}">
         <span class="im">{% if t.image %}<img src="{{ thumb(t.image) }}" alt="" loading="lazy" decoding="async">{% endif %}</span>
-        <b>{{ t.label }}</b><small>{{ t.count }} sản phẩm</small>
+        <span class="cat-n">{{ '%02d'|format(loop.index) }}</span>
+        <span class="cat-label"><b>{{ t.label }}</b><small>{{ t.count }} sản phẩm</small></span>
+        <span class="cat-go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span>
       </a>
       {% endfor %}
     </div>
   </div>
 </section>
 
+{# 4. Lưới sản phẩm #}
 {% if featured %}
 <section class="sec flush-top">
   <div class="wrap wide">
-    <div class="sec-head"><h2 class="h2 rv">Bán chạy</h2></div>
+    <div class="sec-head"><p class="kicker">03 · Sản phẩm</p><h2 class="h2 rv">Bán chạy</h2></div>
     <div class="grid rows">{% for p in featured %}{{ card(p, loop.index0) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{# 5. Sản phẩm tiêu điểm: ảnh lớn bên trái, tên và nút bên phải #}
+{% if spotlight %}
+<section class="sec flush-top">
+  <div class="wrap wide">
+    <a class="spot rv" href="{{ url_for('shop.product', slug=spotlight.slug) }}">
+      <span class="spot-im"><img src="{{ thumb(spotlight.image) }}" alt="" loading="lazy" decoding="async"{% if fill(spotlight.image) %} style="{{ fill(spotlight.image) }}"{% endif %}></span>
+      <span class="spot-body">
+        <span class="kicker">04 · Tiêu điểm</span>
+        <span class="spot-name">{{ spotlight.name }}</span>
+        {% if spotlight.code %}<span class="spot-code">{{ spotlight.code }}</span>{% endif %}
+        <span class="spot-pr">{% if spotlight.price %}{{ spotlight.price|vnd }}{% else %}Liên hệ báo giá{% endif %}</span>
+        <span class="btn ink go">Xem sản phẩm<span class="ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></span>
+      </span>
+    </a>
   </div>
 </section>
 {% endif %}
@@ -54,34 +114,26 @@
 {% if sale %}
 <section class="sec flush-top">
   <div class="wrap wide">
-    <div class="sec-head"><h2 class="h2 rv">Giảm đến {{ sale[0].discount }}%</h2><a class="link" href="{{ url_for('shop.on_sale') }}">Tất cả</a></div>
+    <div class="sec-head"><p class="kicker">Khuyến mãi</p><h2 class="h2 rv">Giảm đến {{ sale[0].discount }}%</h2><a class="bracket" href="{{ url_for('shop.on_sale') }}">Tất cả</a></div>
     <div class="grid rows">{% for p in sale %}{{ card(p, loop.index0) }}{% endfor %}</div>
   </div>
 </section>
 {% endif %}
 
-<section class="wrap wide" aria-label="Cam kết của Eurogold">
-  <div class="promise">
-    <div class="rv">{{ mark('0₫') }}<p>Phí giao hàng, đơn từ {{ cfg.FREE_SHIPPING_FROM|vnd }}</p></div>
-    <div class="rv">{{ mark('24/7') }}<p>Tư vấn, lắp đặt tại nhà</p></div>
-    <div class="rv">{{ mark('100%') }}<p>Chính hãng, kiểm hàng khi nhận</p></div>
-    <div class="rv">{{ mark('150%') }}<p>Hoàn tiền nếu là hàng giả</p></div>
-  </div>
-</section>
-
 {% if newest %}
-<section class="sec">
+<section class="sec flush-top">
   <div class="wrap wide">
-    <div class="sec-head"><h2 class="h2 rv">Mới về</h2></div>
+    <div class="sec-head"><p class="kicker">05 · Hàng mới</p><h2 class="h2 rv">Mới về</h2></div>
     <div class="grid rows">{% for p in newest %}{{ card(p, loop.index0) }}{% endfor %}</div>
   </div>
 </section>
 {% endif %}
 
+{# 6. Mẹo cho căn bếp #}
 {% if posts %}
 <section class="sec flush-top">
   <div class="wrap wide">
-    <div class="sec-head"><h2 class="h2 rv">Mẹo cho căn bếp</h2><a class="link" href="{{ url_for('content.news') }}">Tất cả</a></div>
+    <div class="sec-head"><p class="kicker">06 · Tin tức</p><h2 class="h2 rv">Mẹo cho căn bếp</h2><a class="bracket" href="{{ url_for('content.news') }}">Tất cả</a></div>
     <div class="posts">{% for x in posts %}
       <a class="post-card rv" href="{{ url_for('content.post', slug=x.slug) }}">
         <span class="post-im"><img src="{{ thumb(x.image) }}" alt="" loading="lazy" decoding="async"></span>
@@ -91,30 +143,29 @@
 </section>
 {% endif %}
 
-<section class="visit sec">
-  <div class="visit-in">
-    <div class="wrap visit-body">
-      <div class="visit-head">
-        <p class="tag"><i></i>Chi nhánh</p>
-        <h2 class="h2">Liên hệ Eurogold</h2>
-        <a class="btn go" href="{{ url_for('content.contact') }}">Liên hệ và catalogue<span class="ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
-      </div>
-      <dl class="visit-list">
-        {% for b in cfg.BRANCHES %}
-        <div class="vrow">
-          <dt>Chi nhánh {{ b.city }}</dt>
-          <dd><b>{{ b.address }}</b>
-            <a class="vtel" href="{{ b.phone|tel }}">{{ b.phone }}</a>
-            <a class="vlink" href="https://www.google.com/maps/search/?api=1&amp;query={{ (b.address ~ ', ' ~ b.city)|urlencode }}" target="_blank" rel="noopener">Chỉ đường<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></a></dd>
-        </div>
-        {% endfor %}
-        <div class="vrow">
-          <dt>Tổng đài</dt>
-          <dd><a class="vtel" href="{{ cfg.HOTLINE|tel }}">{{ cfg.HOTLINE }}</a><span class="muted">{{ cfg.EMAIL }}</span></dd>
-        </div>
-      </dl>
+{# 7. Liên hệ nền đen: tiêu đề lớn, tổng đài xanh, chi nhánh; nối liền chân trang đen #}
+<section class="visit dark sec" data-tone="dark">
+  <div class="wrap wide visit-body">
+    <div class="visit-head">
+      <p class="kicker">07 · Chi nhánh</p>
+      <h2 class="h2">Liên hệ Eurogold</h2>
+      <a class="btn go" href="{{ url_for('content.contact') }}">Liên hệ và catalogue<span class="ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
     </div>
+    <dl class="visit-list">
+      {% for b in cfg.BRANCHES %}
+      <div class="vrow">
+        <dt>Chi nhánh {{ b.city }}</dt>
+        <dd><b>{{ b.address }}</b>
+          <a class="vtel" href="{{ b.phone|tel }}">{{ b.phone }}</a>
+          <a class="vlink" href="https://www.google.com/maps/search/?api=1&amp;query={{ (b.address ~ ', ' ~ b.city)|urlencode }}" target="_blank" rel="noopener">Chỉ đường<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></a></dd>
+      </div>
+      {% endfor %}
+      <div class="vrow">
+        <dt>Tổng đài</dt>
+        <dd><a class="vtel" href="{{ cfg.HOTLINE|tel }}">{{ cfg.HOTLINE }}</a><span class="muted">{{ cfg.EMAIL }}</span></dd>
+      </div>
+    </dl>
   </div>
 </section>
 {% endblock %}
-{% block scripts %}<script src="{{ asset('js/scene.js') }}" defer></script>{% endblock %}
+{% block scripts %}<script type="module" src="{{ asset('js/kitchen3d.js') }}"></script>{% endblock %}

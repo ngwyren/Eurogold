@@ -47,8 +47,28 @@ class AssetsTest(StoreTest):
 
     def test_asset_urls_carry_content_version(self):
         html = self.client.get("/").get_data(as_text=True)
-        for name in ["css/site.css", "js/site.js", "js/scene.js"]:
+        for name in ["css/site.css", "js/site.js", "js/kitchen3d.js"]:
             self.assertRegex(html, re.escape(f"/static/{name}?v=") + r"[0-9a-f]{10}\b", name)
+
+    def test_kitchen_modules_resolve(self):
+        """Gian bếp 3D nạp Three.js và hậu kỳ bằng import tương đối: mọi file được import đều có thật, và
+        tools/export_static.py lần theo được (bản tĩnh chép kèm)."""
+        import posixpath
+        import sys
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        from export_static import JS_IMPORT
+        seen, todo = set(), ["/static/js/kitchen3d.js"]
+        while todo:
+            ref = todo.pop()
+            path = os.path.join(ROOT, ref.lstrip("/"))
+            self.assertTrue(os.path.isfile(path), ref)
+            with open(path, encoding="utf-8") as f:
+                for spec in JS_IMPORT.findall(f.read()):
+                    dep = posixpath.normpath(posixpath.join(posixpath.dirname(ref), spec))
+                    if dep not in seen:
+                        seen.add(dep)
+                        todo.append(dep)
+        self.assertIn("/static/vendor/three/addons/postprocessing/GTAOPass.js", seen)
 
     def test_colours_come_from_tokens(self):
         """Ngoài tokens.css, CSS không viết mã màu hex trực tiếp.

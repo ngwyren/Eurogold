@@ -38,9 +38,10 @@ BUNDLES = {
         "css/components/prose.css",        # văn bản dài từ web cũ
         "css/components/footer.css",
         "css/components/mark.css",         # chữ lớn tô chuyển xanh (con số, từ ngắn)
+        "css/components/cursor.css",       # nhãn "Xem" đi theo con trỏ
         # Từng trang
         "css/pages/home.css",
-        "css/pages/scene.css",
+        "css/pages/kitchen.css",      # gian bếp 3D ở đầu trang chủ
         "css/pages/listing.css",
         "css/pages/product.css",
         "css/pages/cart.css",
@@ -68,6 +69,8 @@ BUNDLES = {
         "js/features/page-transition.js",  # ảnh bay giữa các trang
         "js/features/prefetch.js",         # tải trước trang khi rê chuột, chạm (bản tĩnh)
         "js/features/glass.js",            # kính lỏng: vệt sáng theo con trỏ, mép thấu kính
+        "js/features/tone.js",             # đầu trang đổi sang kính tối khi nằm trên phần nền đen
+        "js/features/cursor.js",           # nhãn "Xem" đi theo con trỏ trên ảnh sản phẩm, danh mục
     ],
     # Chỉ trang sản phẩm (templates/shop/product.html), nạp sau site.js.
     "js/product.js": [
@@ -75,9 +78,9 @@ BUNDLES = {
         "js/product/buy.js",
         "js/product/description.js",
     ],
-    # Chỉ trang chủ: hình bếp vẽ nét.
-    "js/scene.js": [
-        "js/scene.js",
+    # Chỉ trang chủ: gian bếp 3D (ES module, nạp Three.js từ static/vendor/three).
+    "js/kitchen3d.js": [
+        "js/kitchen3d.js",
     ],
 }
 

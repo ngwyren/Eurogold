@@ -17,6 +17,7 @@ Chỉ đọc dữ liệu (instance/store.db), không ghi gì. Thư mục ra đư
 import argparse
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -35,6 +36,8 @@ SKIP = ("/gio-hang", "/thanh-toan", "/tra-cuu-don", "/don-hang", "/quan-tri", "/
 PAGED = re.compile(r"^(/.+)-trang-(\d+)$")          # trang 2 trở đi, xem page_href trong templates/macros.html
 HREF = re.compile(r'\shref="(/[^"#]*)')
 STATIC_REF = re.compile(r'/static/[^"\'\s)?#]+')
+# import … from './x.js', import('./x.js'): chỉ đường dẫn tương đối (Three.js đã đổi 'three' thành đường dẫn file)
+JS_IMPORT = re.compile(r'''(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.{1,2}/[^'"]+)['"]''')
 IMAGE = (".jpg", ".jpeg", ".png")
 MAX_SIDE = 1200      # cạnh dài tối đa của ảnh lớn (trang sản phẩm, phóng to)
 QUALITY = 80         # chất lượng JPEG khi nén lại
@@ -158,6 +161,19 @@ def main():
         with open(os.path.join(ROOT, ref.lstrip("/")), encoding="utf-8") as f:
             css[ref] = f.read()
         refs.update(STATIC_REF.findall(css[ref]))
+    # Mô-đun JS (gian bếp 3D, Three.js) nạp thêm file khác bằng import tương đối: lần theo để chép kèm
+    todo = [r for r in refs if r.endswith(".js")]
+    while todo:
+        path = os.path.join(ROOT, unquote(todo.pop()).lstrip("/"))
+        if not os.path.isfile(path):
+            continue
+        ref = "/" + os.path.relpath(path, ROOT).replace(os.sep, "/")
+        with open(path, encoding="utf-8") as f:
+            for spec in JS_IMPORT.findall(f.read()):
+                dep = posixpath.normpath(posixpath.join(posixpath.dirname(ref), spec))
+                if dep not in refs:
+                    refs.add(dep)
+                    todo.append(dep)
     missing = sorted(r for r in refs if not os.path.isfile(os.path.join(ROOT, unquote(r).lstrip("/"))))
     refs -= set(missing) | set(css)
     # Ảnh nào cũng thành JPEG (nhẹ hơn PNG nhiều lần), trừ ảnh thu nhỏ vốn đã là JPEG thì chép nguyên

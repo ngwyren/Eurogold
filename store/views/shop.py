@@ -9,6 +9,35 @@ from .common import page_arg
 
 bp = Blueprint("shop", __name__)
 
+# Gian bếp 3D ở đầu trang chủ (assets/js/kitchen3d.js): mỗi món trong bếp dẫn tới một danh mục.
+# Khoá (cột 1) là tên khối trong kitchen3d.js; ảnh lấy từ sản phẩm đầu danh mục, hiện ra khi món đó mở.
+KITCHEN = [
+    ("pantry", "Tủ đồ khô", "ke-tu-kho"),
+    ("bowl", "Giá bát nâng hạ", "gia-de-bat-dia"),
+    ("hood", "Máy hút mùi", "may-hut-mui-bep"),
+    ("spice-up", "Giá gia vị nâng hạ", "gia-dao-thot-gia-vi"),
+    ("pots", "Giá xoong nồi", "gia-xoong-noi-bat-dia"),
+    ("spice", "Giá gia vị, chai lọ", "gia-dao-thot-gia-vi"),
+    ("hob", "Bếp từ", "bep-dien-tu"),
+    ("dish", "Máy rửa bát", "may-rua-bat"),
+    ("sink", "Chậu và vòi rửa", "chau-voi-bep"),
+    ("bottle", "Giá chai lọ tẩy rửa", "gia-dung-chai-lo-tay-rua"),
+    ("bin", "Thùng rác", "thung-rac"),
+]
+
+
+def kitchen_zones():
+    cats = catalog.all_categories()
+    zones = []
+    for key, label, slug in KITCHEN:
+        c = cats.get(slug)
+        if not c:
+            continue
+        top, n = catalog.list_products(catalog.category_ids(c), per_page=1)
+        if n:
+            zones.append({"key": key, "label": label, "slug": slug, "count": n, "image": top[0]["image"]})
+    return zones
+
 
 @bp.route("/")
 def home():
@@ -28,8 +57,16 @@ def home():
     def ten(items):
         items = catalog.one_per_family(items, 10)
         return items if len(items) == 10 else []
-    return render_template("shop/home.html", tiles=tiles, posts=content.get().posts[:3],
-                           featured=ten(featured), sale=ten(sale), newest=ten(newest))
+    top10 = ten(featured)
+    # Sản phẩm tiêu điểm: món nổi bật kế tiếp, chưa có trong lưới "Bán chạy"
+    shown = {p["id"] for p in top10}
+    sale10, new10 = ten(sale), ten(newest)
+    shown |= {p["id"] for p in sale10 + new10}
+    # Ưu tiên dòng nâng hạ điện (món cao cấp nhất, ảnh đẹp); không có thì lấy món kế tiếp chưa hiện ở lưới nào
+    rest = [p for p in catalog.one_per_family(featured + newest, 60) if p["id"] not in shown and p["image"]]
+    spotlight = next((p for p in rest if "nâng hạ điện" in p["name"].lower()), rest[0] if rest else None)
+    return render_template("shop/home.html", tiles=tiles, zones=kitchen_zones(), posts=content.get().posts[:3],
+                           featured=top10, sale=sale10, newest=new10, spotlight=spotlight)
 
 
 def _listing(title, query, default_sort, **ctx):

@@ -67,22 +67,30 @@
 ::view-transition-group(*.chip){animation-duration:.5s;animation-timing-function:var(--spring)}
 
 /* ── Chuyển động theo cuộn (chỉ CSS, chạy trên luồng đồ họa) ──
-   Tiêu đề đầu trang lùi xa, hình bếp phóng tới, khung showroom phóng lên, chữ EUROGOLD trồi lên từng chữ cái.
+   Tiêu đề đầu trang lùi lên, khối liên hệ đen mở rộng ra hai mép, chữ EUROGOLD trồi lên từng chữ cái.
    Không làm ảnh trôi hay phóng bên trong khung bo góc: lớp ảnh tách riêng cần mặt nạ bo góc, quay lại tab thì
    góc hiện vuông một nhịp rồi mới bo. Trình duyệt chưa hỗ trợ: trang đứng yên, không lỗi. */
 @supports (animation-timeline:view()){
   @media (prefers-reduced-motion:no-preference){
-    .hero-copy{animation:heroOut linear both;animation-timeline:scroll(root);animation-range:0 70vh}
-    @keyframes heroOut{to{opacity:0;transform:translateY(-48px) scale(.94)}}
-    @media (min-width:721px){   /* điện thoại: hình bếp là ảnh vuốt ngang; phóng khung theo cuộn làm iPhone vẽ lại cả hình mỗi khung hình */
-      .stage-clip{transform-origin:50% 0;animation:stageIn linear both;animation-timeline:scroll(root);animation-range:0 60vh}
-    }
-    @keyframes stageIn{from{transform:scale(.94)}to{transform:none}}
-    /* Dải liên hệ: bắt đầu là khung bo góc đúng bằng bề rộng nội dung (.wrap), mở ra sát hai mép màn hình */
-    .visit-in{animation:boxIn linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
+    /* Tiêu đề mở đầu lùi lên và mờ dần khi cuộn qua gian bếp */
+    .hero-top{animation:heroOut linear both;animation-timeline:scroll(root);animation-range:0 70vh}
+    @keyframes heroOut{to{opacity:0;transform:translateY(-40px)}}
+    /* Khối liên hệ đen: mở từ khung bo góc rộng bằng nội dung ra sát hai mép khi cuộn tới */
+    .visit{animation:boxIn linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
     @keyframes boxIn{
-      from{clip-path:inset(0 max(var(--gutter),calc((100% - var(--wrap)) / 2 + var(--gutter))) round var(--r-lg));opacity:.5}
-      to{clip-path:inset(0 0 round 0);opacity:1}}
+      from{clip-path:inset(0 clamp(12px,4vw,72px) round var(--r-lg))}
+      to{clip-path:inset(0 0 round 0)}}
+    /* Gian bếp 3D: cuộn qua thì thu lại thành khung bo góc (ngược với khối liên hệ) */
+    .k3{animation:boxOut linear both;animation-timeline:view();animation-range:exit 10% exit 90%}
+    @keyframes boxOut{
+      from{clip-path:inset(0 0 round 0)}
+      to{clip-path:inset(0 clamp(12px,4vw,72px) round var(--r-lg))}}
+    /* Dải chữ: hai hàng trượt ngược chiều theo thanh cuộn (không chạy vòng mãi) */
+    .marquee{view-timeline:--mq}
+    .mq-row span{animation:mqLeft linear both;animation-timeline:--mq;animation-range:cover}
+    .mq-row + .mq-row span{animation-name:mqRight}
+    @keyframes mqLeft{from{transform:translateX(0)}to{transform:translateX(-22%)}}
+    @keyframes mqRight{from{transform:translateX(-22%)}to{transform:translateX(0)}}
     .ftr-mark{view-timeline:--mark}
     .ftr-mark i{animation:letterUp linear both;animation-timeline:--mark;
       animation-range:entry calc(var(--k) * 6%) entry calc(55% + var(--k) * 6%)}

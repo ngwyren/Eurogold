@@ -2,22 +2,34 @@
    Mọi màu, góc bo, lớp chồng, đường cong chuyển động của web đều lấy từ đây.
    Đổi một giá trị ở đây là cả web đổi theo; trong các file khác không viết mã màu trực tiếp.
 
-   Phong cách: tối giản kiểu Apple, chuyển động kiểu Framer. Nền xám rất nhạt, khối trắng bo góc.
-   Màu nhấn duy nhất là xanh thương hiệu #0f55bf (lấy từ eurogold.vn), dùng cả cho giảm giá; đỏ chỉ cho lỗi. */
+   Phong cách (đổi 15/12): đen, trắng, xanh, bố cục kiểu các mẫu portfolio trên Framer. Nền trắng ngà, khối trắng bo góc,
+   các phần lớn xen kẽ nền đen (mở đầu trang chủ, liên hệ, chân trang). Nhãn nhỏ chữ đơn cách in hoa (--mono).
+   Màu nhấn duy nhất là xanh thương hiệu #0f55bf, dùng cả cho giảm giá; trên nền đen dùng bản sáng --accent-on-dark.
+   Đỏ chỉ cho lỗi. */
 :root{
   color-scheme:light;
 
   /* ── Màu nền, chữ, đường kẻ ── */
-  --bg:#f5f5f7;                    /* nền trang */
+  --bg:#f4f4f3;                    /* nền trang: trắng ngà trung tính */
   --surface:#fff;                  /* khối trắng: thẻ, hộp, menu */
   --plate:#fff;                    /* nền sau ảnh sản phẩm */
-  --fg:#15171c;                    /* chữ chính */
-  --ink:#2b2f37;                   /* chữ đoạn văn dài */
-  --muted:#6b7079;                 /* chữ phụ (đạt tương phản 4.5:1 trên --bg) */
-  --on-dark-muted:#b9bdc6;         /* chữ phụ trên nền tối */
-  --line:rgba(21,23,28,.1);        /* đường kẻ mảnh */
-  --line-2:rgba(21,23,28,.18);     /* đường kẻ rõ hơn: viền ô nhập, nút viền */
-  --hover:rgba(21,23,28,.06);      /* nền khi rê chuột lên nút trong suốt */
+  --fg:#0b0b0c;                    /* chữ chính: gần đen */
+  --ink:#27282c;                   /* chữ đoạn văn dài */
+  --muted:#6a6c72;                 /* chữ phụ (đạt tương phản 4.5:1 trên --bg) */
+  --on-dark-muted:#9fa1a8;         /* chữ phụ trên nền đen */
+  --line:rgba(11,11,12,.1);        /* đường kẻ mảnh */
+  --line-2:rgba(11,11,12,.18);     /* đường kẻ rõ hơn: viền ô nhập, nút viền */
+  --hover:rgba(11,11,12,.06);      /* nền khi rê chuột lên nút trong suốt */
+
+  /* ── Phần nền đen ── */
+  --night:#0b0b0c;                 /* nền đen: mở đầu trang chủ, liên hệ, chân trang */
+  --night-2:#161618;               /* khối nổi trên nền đen */
+  --line-dark:rgba(255,255,255,.12);
+  --accent-on-dark:#4d8bff;        /* xanh thương hiệu sáng hơn, đọc rõ trên nền đen */
+  --white:#fff;                    /* chữ, nút trắng trên nền đen (giữ trắng cả khi .dark đổi --fg) */
+  --ink-on-dark:#e4e5e8;           /* chữ đoạn văn dài trên nền đen */
+  --night-hover:#202023;           /* khối nổi trên nền đen khi rê chuột */
+  --night-ring:#1a1a1c;            /* viền tách huy hiệu khỏi kính tối */
   --row-hover:#fafafb;             /* hàng bảng khi rê chuột (quản trị) */
 
   /* ── Thương hiệu và trạng thái ── */
@@ -38,6 +50,7 @@
   /* ── Chữ ── */
   --display:"Be Vietnam Pro","Helvetica Neue",Arial,sans-serif;  /* tiêu đề, giá */
   --body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;   /* nhãn nhỏ, mã sản phẩm, số thứ tự */
 
   /* ── Bố cục ── */
   --wrap:1240px;                   /* bề rộng nội dung tối đa */
@@ -45,7 +58,7 @@
   --nav-h:60px;                    /* chiều cao vùng đầu trang (để trừ khi cuộn tới neo, khối dính) */
 
   /* ── Góc bo: nhỏ · thẻ · khối lớn. Có góc squircle thì bán kính lớn hơn để nhìn tròn tương đương ── */
-  --r-sm:10px; --r:16px; --r-lg:28px;
+  --r-sm:10px; --r:18px; --r-lg:30px;
   --smooth:superellipse(1.6);
 
   /* ── Lớp chồng (z-index), từ thấp lên cao ── */
@@ -70,9 +83,7 @@
   --island-fg:var(--fg);
   --island-soft:var(--hover);
 
-  /* ── Hình bếp vẽ nét (trang chủ) ── */
-  --steel:#9aa1ad; --scene-ink:#5d636e;
-  --flame:#ff8a3d; --oven:#ffcf70; --rack:#e0a446; --led:#f2b84b; --led-on:#2fb36d;
-  --glow:drop-shadow(0 0 2px rgba(15,85,191,.6)) drop-shadow(0 0 9px rgba(15,85,191,.4));
+  /* ── Bóng mềm nhiều lớp cho thẻ nổi (kiểu Framer) ── */
+  --lift:0 1px 2px rgba(11,11,12,.04),0 8px 24px -12px rgba(11,11,12,.18),0 24px 48px -24px rgba(11,11,12,.16);
 }
-@supports (corner-shape:squircle){:root{--r-sm:13px;--r:22px;--r-lg:38px}}
+@supports (corner-shape:squircle){:root{--r-sm:13px;--r:24px;--r-lg:40px}}

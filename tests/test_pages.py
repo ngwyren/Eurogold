@@ -113,17 +113,20 @@ class PagesTest(StoreTest):
         self.assertEqual(len(best), 10)   # mục "Sản phẩm bán chạy" của eurogold.com.vn
         self.assertEqual(sorted(r["slug"] for r in self.sql("SELECT slug FROM products WHERE featured=1")), best)
 
-    def test_scene_spots_lead_to_categories_with_products(self):
+    def test_kitchen_zones_lead_to_categories_with_products(self):
+        """Mỗi món trong gian bếp 3D có trên trang chủ, dẫn tới danh mục còn sản phẩm, và có khối 3D trong kitchen3d.js."""
         import os
         from store.config import ROOT
-        with open(os.path.join(ROOT, "assets", "js", "scene.js"), encoding="utf-8") as f:
+        from store.views.shop import KITCHEN
+        home = self.text(self.client.get("/"))
+        with open(os.path.join(ROOT, "assets", "js", "kitchen3d.js"), encoding="utf-8") as f:
             js = f.read()
-        spots = re.findall(r"\[\d+,\d+,'([^']+)','([^']+)'", js)
-        self.assertGreaterEqual(len(spots), 12)
-        for label, slug in spots:
+        self.assertGreaterEqual(len(KITCHEN), 10)
+        for key, label, slug in KITCHEN:
+            self.assertIn(f'data-k="{key}" href="/danh-muc/{slug}"', home, label)
+            self.assertIn(f"zone('{key}'", js, label)
             page = self.text(self.client.get(f"/danh-muc/{slug}"))
             self.assertRegex(page, r"[1-9]\d* sản phẩm", f"{label} → {slug}")
-        self.assertNotIn("scenePause", self.text(self.client.get("/")))   # chủ shop bỏ nút tạm dừng (12/12)
 
     def test_gallery_fills_the_frame(self):
         """Ảnh gần vuông phủ kín khung; ảnh lệch hẳn hiện trọn, có nền mờ (đọc kích thước từ đầu file)."""
