@@ -68,7 +68,7 @@ class AssetsTest(StoreTest):
                     if dep not in seen:
                         seen.add(dep)
                         todo.append(dep)
-        self.assertIn("/static/vendor/three/addons/postprocessing/GTAOPass.js", seen)
+        self.assertIn("/static/vendor/three/addons/postprocessing/FXAAPass.js", seen)
 
     def test_colours_come_from_tokens(self):
         """Ngoài tokens.css, CSS không viết mã màu hex trực tiếp.

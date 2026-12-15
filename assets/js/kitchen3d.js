@@ -9,7 +9,7 @@
    ra khỏi màn hình. Đơn vị: mét. Tường sau ở z = 0, mặt tủ dưới ở z = 0.6.
 
    Đồ họa: vân đá, gỗ, bê tông vẽ bằng canvas (không tải ảnh). Sau khi vẽ lần đầu, nạp thêm phần hậu kỳ
-   (addons/postprocessing): đổ bóng góc khuất GTAO (chỉ máy tính), phát sáng cho đèn led và bếp, khử răng cưa MSAA.
+   (addons/postprocessing): phát sáng cho đèn led và bếp, khử răng cưa FXAA.
    Thẻ ảnh sản phẩm vẽ riêng sau hậu kỳ để giữ đúng màu trắng. */
 import * as THREE from '../vendor/three/three.module.js';
 import { RoomEnvironment } from '../vendor/three/addons/RoomEnvironment.js';
@@ -35,6 +35,8 @@ function start(root) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false;      // đèn đứng yên: chỉ tính lại bóng khi có món đang mở / đóng
+  renderer.shadowMap.needsUpdate = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;          // 0.187: PCF có bán kính làm mềm (PCFSoft đã bỏ)
   const ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
@@ -518,7 +520,11 @@ function start(root) {
   })();
   const card = new THREE.Group();
   const cardBg = new THREE.Mesh(cardShape, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, toneMapped: false }));
-  const photoMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, toneMapped: false });
+  // Luôn có map (ô trắng 1 điểm khi chưa có ảnh): đổi ảnh chỉ đổi texture, không phải dịch lại shader giữa chừng
+  const blank = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  blank.colorSpace = THREE.SRGBColorSpace;      // cùng kiểu với ảnh thật, để dùng chung một shader
+  blank.needsUpdate = true;
+  const photoMat = new THREE.MeshBasicMaterial({ color: '#ffffff', map: blank, transparent: true, opacity: 0, toneMapped: false });
   const photo = at(new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.4), photoMat), 0, 0, 0.002);
   card.add(cardBg, photo);
   card.renderOrder = 20;
@@ -527,13 +533,23 @@ function start(root) {
   card.visible = false;
   const overlay = new THREE.Scene();             // vẽ sau hậu kỳ: không bị tone map, không phát sáng
   overlay.add(card);
-  const loader = new THREE.TextureLoader();
+  // Ảnh sản phẩm giải nén ở luồng phụ (ImageBitmap) rồi mới đưa lên GPU: lần đầu thẻ hiện không bị khựng ~200 ms
+  // vì giải nén JPEG giữa khung hình. ImageBitmap không lật được lúc tải lên, nên lật sẵn khi giải nén.
   const textures = new Map();
   const texture = a => {
     if (!textures.has(a)) {
       const img = a.querySelector('img');
-      const tex = img ? loader.load(img.getAttribute('src'), () => { needs = true; kick(); }) : null;
-      if (tex) { tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; }
+      let tex = null;
+      if (img) {
+        tex = new THREE.Texture();
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 4;
+        tex.flipY = false;
+        fetch(img.getAttribute('src')).then(r => r.blob())
+          .then(b => createImageBitmap(b, { imageOrientation: 'flipY' }))
+          .then(bmp => { tex.image = bmp; tex.needsUpdate = true; renderer.initTexture(tex); needs = true; kick(); })
+          .catch(() => {});
+      }
       textures.set(a, tex);
     }
     return textures.get(a);
@@ -543,35 +559,36 @@ function start(root) {
   /* ── Máy quay: đặt vừa khung theo tỉ lệ khung hình; điện thoại dọc thì cắt bớt hai bên (kéo ngang để xem) ── */
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
   const LOOK = new THREE.Vector3(0.05, 1.08, 0.3);
-  const view = { yaw: 0, pitch: 0, dist: 8, goalYaw: 0, goalPitch: 0, intro: reduce ? 1 : 0, scroll: 0 };
-  /* ── Hậu kỳ: nạp sau lần vẽ đầu. Máy tính: GTAO + phát sáng; điện thoại: chỉ phát sáng (nhẹ) ── */
+  const view = { yaw: 0, pitch: 0, dist: 8, goalYaw: 0, goalPitch: 0, intro: reduce ? 1 : 0, scroll: 0, scrollGoal: 0 };
+  /* ── Hậu kỳ: nạp sau lần vẽ đầu. Chỉ phát sáng (led, bếp đỏ, đèn hút mùi) + khử răng cưa FXAA.
+     Đã đo (Chrome, M1 Pro, 1440px): bóng góc khuất GTAO tốn ~5 ms/khung, khử răng cưa MSAA trên ảnh nền HDR gây giật
+     tới 30 ms; bỏ hai thứ đó thì mỗi khung còn ~7 ms, đủ 60 khung/giây khi cuộn và rê chuột. ── */
   let post = null;
-  const ratio = () => Math.min(devicePixelRatio, canvas.clientWidth < 800 ? 1.75 : 2);
+  // Độ nét: 1.5 lần là đủ mịn; vẽ 2 lần trên màn Retina tốn gần gấp đôi mà mắt khó thấy khác
+  const ratio = () => Math.min(devicePixelRatio, 1.5);
   const loadPost = async () => {
     // đường dẫn viết đủ (không ghép chuỗi) để tools/export_static.py lần theo và chép kèm
-    const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, gtaoMod] = await Promise.all([
+    const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { FXAAPass }] = await Promise.all([
       import('../vendor/three/addons/postprocessing/EffectComposer.js'),
       import('../vendor/three/addons/postprocessing/RenderPass.js'),
       import('../vendor/three/addons/postprocessing/UnrealBloomPass.js'),
       import('../vendor/three/addons/postprocessing/OutputPass.js'),
-      coarse ? null : import('../vendor/three/addons/postprocessing/GTAOPass.js')]);
+      import('../vendor/three/addons/postprocessing/FXAAPass.js')]);
     const w = canvas.clientWidth, h = canvas.clientHeight, pr = ratio();
-    const rt = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: coarse ? 2 : 4 });
-    const composer = new EffectComposer(renderer, rt);
+    const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType }));
     composer.setPixelRatio(pr);
     composer.setSize(w, h);
     composer.addPass(new RenderPass(scene, camera));
-    if (gtaoMod) {
-      const ao = new gtaoMod.GTAOPass(scene, camera, w, h);
-      ao.updateGtaoMaterial({ radius: 0.32, distanceExponent: 1.6, thickness: 1.2, scale: 1.15, samples: 16 });
-      ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
-      ao.blendIntensity = 0.85;
-      composer.addPass(ao);
-    }
     // ngưỡng cao (1.7): chỉ led, bếp đỏ, đèn hút mùi phát sáng; mặt đá trắng dưới đèn thì không
     composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), 0.35, 0.4, 1.7));
     composer.addPass(new OutputPass());
+    composer.addPass(new FXAAPass());           // sau OutputPass: FXAA làm việc trên màu đã ra màn hình
     post = composer;
+    // Vẽ trước thẻ ảnh một lần, trong suốt: card đồ họa dựng sẵn bộ vẽ, lần rê chuột đầu tiên khỏi khựng ~100 ms
+    card.position.copy(LOOK);
+    card.visible = true;
+    draw();
+    card.visible = false;
     needs = true; kick();
   };
   const draw = () => {
@@ -619,7 +636,7 @@ function start(root) {
       zones.get(active).goal = 1;
       const a = linkOf(active);
       const tex = texture(a);
-      photoMat.map = tex; photoMat.needsUpdate = true;
+      photoMat.map = tex || blank;
       cardState.key = active;
       tip.querySelector('b').textContent = a.querySelector('b').textContent;
       tip.querySelector('small').textContent = a.querySelector('small').textContent;
@@ -687,6 +704,9 @@ function start(root) {
       if (Math.abs(view[k] - g) > 1e-4) moving = true;
     }
     // Cuộn trang xuống: máy quay tiến lại gần và cúi nhẹ, gian bếp như mở rộng ra (kiểu Framer)
+    // vị trí cuộn được làm mượt (đuổi theo thanh cuộn), không nhảy theo từng nấc con lăn
+    if (Math.abs(view.scroll - view.scrollGoal) > 1e-4) { view.scroll = approach(view.scroll, view.scrollGoal, 7, dt); moving = true; }
+    else view.scroll = view.scrollGoal;
     const sp = reduce ? 0 : view.scroll;
     const dist = view.dist * (1 - 0.22 * sp) + (1 - intro) * 3.2;
     const yaw = view.yaw + (1 - intro) * 0.35, pitch = 0.1 + 0.07 * sp + view.pitch + (1 - intro) * 0.12;
@@ -697,6 +717,7 @@ function start(root) {
       if (Math.abs(z.t - z.goal) > 1e-3) {
         z.t = reduce ? z.goal : approach(z.t, z.goal, z.goal ? 6 : 9, dt);   // đóng nhanh hơn mở
         moving = true;
+        renderer.shadowMap.needsUpdate = true;
       } else z.t = z.goal;
       z.open(z.t);
       z.edgeMat.opacity = 0.9 * z.t;
@@ -716,7 +737,7 @@ function start(root) {
       card.scale.setScalar(s);
       card.quaternion.copy(camera.quaternion);
       cardBg.material.opacity = cardState.t;
-      photoMat.opacity = photoMat.map ? cardState.t : 0;
+      photoMat.opacity = photoMat.map !== blank && photoMat.map.image ? cardState.t : 0;
       // Nhãn HTML bám mép phải thẻ; khung hẹp (điện thoại) thì nằm giữa, dưới thẻ (kitchen.css dịch -50%)
       const r = canvas.getBoundingClientRect();
       if (r.width > 600) tmp.set(0.24 * s, 0.2 * s, 0); else tmp.set(0, -0.25 * s, 0);
@@ -739,7 +760,7 @@ function start(root) {
   addEventListener('scroll', () => {
     const r = root.getBoundingClientRect();
     const p = Math.max(0, Math.min(1, (innerHeight * 0.35 - r.top) / r.height));
-    if (Math.abs(p - view.scroll) > 1e-3) { view.scroll = p; needs = true; kick(); }
+    if (Math.abs(p - view.scrollGoal) > 1e-4) { view.scrollGoal = p; needs = true; kick(); }
   }, { passive: true });
 
   new IntersectionObserver(([e]) => { visible = e.isIntersecting && !document.hidden; if (visible) { needs = true; kick(); } }).observe(root);
@@ -752,6 +773,7 @@ function start(root) {
   kick();
   // Sau khi gian bếp đã hiện: nạp hậu kỳ (không có cũng không sao, chỉ kém đẹp hơn)
   setTimeout(() => loadPost().catch(() => {}), 300);
+
   // Lúc rảnh thì nạp trước ảnh của mọi món, để thẻ hiện ngay khi rê chuột tới
   setTimeout(() => (window.requestIdleCallback || setTimeout)(() => links.forEach(texture)), 1500);
 }
