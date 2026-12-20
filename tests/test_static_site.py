@@ -47,7 +47,7 @@ class StaticSiteTest(StoreTest):
 
     def test_pager_links_to_separate_files(self):
         html = self.get("/danh-muc/phu-kien-tu-bep?trang=2")
-        pager = re.search(r'<nav class="pager".*?</nav>', html, re.S).group(0)
+        pager = re.search(r'<nav class="pager[^"]*".*?</nav>', html, re.S).group(0)
         self.assertIn('href="/danh-muc/phu-kien-tu-bep"', pager)            # trang 1: không có đuôi
         self.assertIn('href="/danh-muc/phu-kien-tu-bep-trang-3"', pager)
         self.assertNotIn("?trang=", pager)

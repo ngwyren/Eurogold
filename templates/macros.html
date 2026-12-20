@@ -21,7 +21,7 @@
     {% if p.price %}
       {% if p.type == 'variable' %}<span class="from">Từ</span>{% endif %}
       <b>{{ p.price|vnd }}</b>{% if p.discount %}<s>{{ p.regular_price|vnd }}</s>{% endif %}
-    {% else %}<b>Liên hệ</b>{% endif %}
+    {% else %}<b class="ask">Liên hệ</b>{% endif %}
   </div>
 </article>
 {%- endmacro %}
@@ -33,7 +33,7 @@
 
 {% macro pager(page, pages) -%}
 {% if pages > 1 %}
-<nav class="pager" aria-label="Phân trang">
+<nav class="pager glass" aria-label="Phân trang">
   {% set lo = [1, page - 2]|max %}{% set hi = [pages, page + 2]|min %}
   {% if page > 1 %}<a href="{{ page_href(page - 1) }}" aria-label="Trang trước">‹</a>{% endif %}
   {% if lo > 1 %}<a href="{{ page_href(1) }}">1</a>{% if lo > 2 %}<span>…</span>{% endif %}{% endif %}

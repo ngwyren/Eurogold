@@ -189,7 +189,7 @@ class UnpricedTest(StoreTest):
         self.assertIn("Liên hệ báo giá", page)
         self.assertIn("Gọi báo giá", page)
         self.assertNotIn('id="addBtn"', page)                       # chưa có giá: không thêm vào giỏ
-        self.assertIn("<b>Liên hệ</b>", self.text(self.client.get("/danh-muc/may-rua-bat")))
+        self.assertIn('<b class="ask">Liên hệ</b>', self.text(self.client.get("/danh-muc/may-rua-bat")))
 
     def test_contact_bar_instead_of_buy_bar(self):
         """Không có nút mua thì thanh dính đáy (điện thoại) giữ nút gọi và Zalo, không phải nút "Thêm vào giỏ"."""

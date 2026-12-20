@@ -6,34 +6,25 @@
 
 /* ── 1. Mở đầu: nền đen kéo lên sau đầu trang (đầu trang dính trên cùng, cao --nav-h) ── */
 .hero{margin-top:calc(-1 * var(--nav-h));padding-top:calc(var(--nav-h) + clamp(32px,4.5vw,64px));padding-bottom:clamp(18px,2.5vw,28px);overflow:hidden}
-.hero-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:18px 40px}
-.hero-top .kicker{grid-column:1 / -1}
-.hero h1{font-size:clamp(2.7rem,6.6vw,6.4rem);line-height:1.06;letter-spacing:-.045em;text-transform:uppercase;font-weight:700}
+.hero h1{font-size:clamp(2.7rem,6.6vw,6.4rem);line-height:1.06;letter-spacing:-.045em;text-transform:uppercase;font-weight:700;text-align:center}
 /* Mỗi dòng là một khe: chữ trượt lên từ dưới mép khe (đệm trên dưới để dấu tiếng Việt không bị cắt) */
 .hero h1 .ln{display:block;overflow:clip;padding:.14em 0 .06em;margin:-.14em 0 -.06em}
 .hero h1 .wd{display:inline-block;animation:lineUp 1.1s var(--ease-out) both;animation-delay:calc(var(--i) * 70ms + 120ms)}
 @keyframes lineUp{from{transform:translateY(112%)}to{transform:none}}
 .hero h1 .ln + .ln{color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.85)}   /* dòng hai: chữ viền, kiểu poster */
-.hero-hint{max-width:260px;font:500 12px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-wrap:pretty;
-  animation:rise 1s var(--ease-out) .35s both;padding-bottom:.6em}
-.hero-foot{display:flex;justify-content:space-between;gap:16px;margin-top:14px}
 @media (max-width:809px){
-  .hero-top{grid-template-columns:minmax(0,1fr)}
-  .hero-hint{max-width:none;padding:0}
   .hero h1 .ln + .ln{-webkit-text-stroke-width:1px}
 }
 
-/* ── 2. Về Eurogold: nhãn trái (1 phần), nội dung phải (3 phần) ── */
-.intro-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:24px clamp(24px,4vw,64px)}
-.intro-in > .kicker{align-self:start;padding-top:.7em}
-.lead{font:600 clamp(1.6rem,3.4vw,3rem)/1.15 var(--display);letter-spacing:-.03em;text-wrap:balance;max-width:20ch}
-.intro-body{display:grid;gap:clamp(40px,6vw,80px)}
-@media (max-width:809px){.intro-in{grid-template-columns:minmax(0,1fr)}.intro-in > .kicker{padding:0}}
+/* ── 2. Về Eurogold: câu chính, bốn con số bên dưới, tất cả căn giữa (20/12) ── */
+.lead{font:600 clamp(1.6rem,3.4vw,3rem)/1.15 var(--display);letter-spacing:-.03em;text-wrap:balance;max-width:20ch;margin-inline:auto}
+.intro-body{display:grid;gap:clamp(40px,6vw,80px);text-align:center}
+.promise div{justify-items:center}
 
 /* Cam kết: bốn con số, đường kẻ trên chạy từ trái sang khi cuộn tới, rồi mô tả hiện */
 .promise{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
 .promise div{position:relative;display:grid;gap:6px;align-content:start;padding-top:18px}
-.promise div::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:var(--line-2);transform-origin:left;
+.promise div::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:var(--line-2);transform-origin:center;
   transition:transform 1.1s var(--ease-out);transition-delay:calc(var(--i,0) * 120ms + .15s)}
 .promise div > *{transition:opacity .7s var(--spring),transform .9s var(--spring);transition-delay:calc(var(--i,0) * 120ms + .25s)}
 .promise div.rv-pre{opacity:1;transform:none;filter:none}
@@ -43,16 +34,15 @@
 .promise p{font-size:14px;color:var(--muted);max-width:22ch}
 @media (max-width:1199px){.promise{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px}}
 
-/* ── 3. Danh mục bento: máy tính 4 cột x 2 hàng, ô đầu chiếm 2x2; iPad, điện thoại: 2 cột, ô đầu trải cả hàng ──
-   Ảnh phủ kín ô; nhãn tên nằm trên dải trắng mờ ở đáy; số thứ tự chữ đơn cách góc trên trái; mũi tên góc trên phải. */
-.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(220px,19vw,330px);gap:clamp(10px,1.2vw,16px)}
-.cat-tile{position:relative;display:block;overflow:hidden;border-radius:var(--r);corner-shape:var(--smooth);background:var(--surface);
+/* ── 3. Danh mục bento: máy tính, iPad 4 cột x 2 hàng, ô đầu chiếm 2x2; điện thoại: 2 cột, ô đầu trải cả hàng ──
+   Ô nào cũng vuông như ảnh sản phẩm (20/12), nên ảnh phủ kín ô mà không bị cắt mép, cắt logo; nhãn tên nằm trên dải trắng mờ ở đáy; số thứ tự chữ đơn cách góc trên trái; mũi tên góc trên phải. */
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.2vw,16px)}
+.cat-tile{position:relative;display:block;aspect-ratio:1;overflow:hidden;border-radius:var(--r);corner-shape:var(--smooth);background:var(--surface);
   box-shadow:inset 0 0 0 1px var(--line);transition:transform .5s var(--spring),box-shadow .5s var(--ease-out)}
-.cat-tile:first-child:nth-last-child(5){grid-column:span 2;grid-row:span 2}
+.cat-tile:first-child:nth-last-child(5){grid-column:span 2;grid-row:span 2;aspect-ratio:auto}   /* cao theo hai hàng ô vuông bên cạnh */
 .cat-tile .im{position:absolute;inset:0}
-.cat-tile img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--spring)}
-.cat-n{position:absolute;left:16px;top:14px;font:500 12px var(--mono);letter-spacing:.1em;color:var(--muted)}
-.cat-label{position:absolute;left:10px;right:10px;bottom:10px;display:grid;gap:2px;padding:12px 14px;border-radius:calc(var(--r) - 10px);corner-shape:var(--smooth);
+.cat-tile img{width:100%;height:100%;object-fit:contain;transition:transform .9s var(--spring)}   /* ảnh gần vuông (487x520) cũng không bị cắt logo */
+.cat-label{position:absolute;left:10px;right:10px;bottom:10px;display:grid;gap:2px;padding:12px 14px;border-radius:var(--r-sm);corner-shape:var(--smooth);
   background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 20px -10px rgba(11,11,12,.25)}
 .cat-label b{font:600 clamp(14.5px,1.2vw,17px)/1.25 var(--display);letter-spacing:-.01em;text-wrap:balance}
@@ -67,34 +57,33 @@
   .cat-tile:hover .cat-go{opacity:1;transform:none}
 }
 .cat-tile:active{transform:scale(.985)}
-@media (max-width:1199px){
-  .cats{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(200px,34vw,300px)}
-  .cat-tile:first-child:nth-last-child(odd){grid-column:1 / -1;grid-row:auto}
+@media (max-width:759px){
+  .cats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cat-tile:first-child:nth-last-child(odd){grid-column:1 / -1;grid-row:auto;aspect-ratio:1}
 }
 @media (max-width:560px){
-  .cats{grid-auto-rows:190px;gap:10px}
+  .cats{gap:10px}
   .cat-label{left:8px;right:8px;bottom:8px;padding:10px 12px}
   .cat-label b{font-size:14px}
-  .cat-n{left:12px;top:10px}
 }
 
 /* ── 5. Sản phẩm tiêu điểm: ảnh lớn (3 phần) cạnh chữ (2 phần); điện thoại xếp chồng ── */
-.spot{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:stretch;border-radius:var(--r-lg);corner-shape:var(--smooth);overflow:hidden;
+.spot{display:grid;grid-template-columns:min(46%,620px) minmax(0,1fr);align-items:stretch;border-radius:var(--r-lg);corner-shape:var(--smooth);overflow:hidden;
   background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .5s var(--ease-out)}
-.spot-im{display:block;aspect-ratio:4/3;overflow:hidden;background:var(--plate)}
-.spot-im img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--spring)}
+.spot-im{display:block;aspect-ratio:1;overflow:hidden;background:var(--plate)}   /* vuông như ảnh: ảnh vừa khít, không cắt, không dải trắng */
+.spot-im img{width:100%;height:100%;object-fit:contain;transition:transform 1.1s var(--spring)}
 .spot-body{display:grid;align-content:center;justify-items:start;gap:14px;padding:clamp(24px,4vw,64px)}
 .spot-name{font:700 clamp(1.5rem,2.8vw,2.6rem)/1.12 var(--display);letter-spacing:-.03em;text-wrap:balance}
 .spot-code{font:500 12.5px var(--mono);letter-spacing:.1em;color:var(--muted)}
 .spot-pr{font:600 17px var(--display);margin-bottom:10px}
-@media (hover:hover){.spot:hover{box-shadow:inset 0 0 0 1px var(--line),var(--lift)}.spot:hover .spot-im img{transform:scale(1.04)}
+@media (hover:hover){.spot:hover{box-shadow:inset 0 0 0 1px var(--line),var(--lift)}
   .spot:hover .btn.go .ic svg:first-child{transform:translateX(170%)}.spot:hover .btn.go .ic svg + svg{transform:none}}
-@media (max-width:809px){.spot{grid-template-columns:minmax(0,1fr)}.spot-im{aspect-ratio:1/1}}
+@media (max-width:809px){.spot{grid-template-columns:minmax(0,1fr)}}
 
-/* ── 7. Liên hệ nền đen: tiêu đề và nút bên trái, ba cột chi nhánh, tổng đài bên phải ── */
+/* ── 7. Liên hệ nền đen: tiêu đề và nút ở giữa, ba cột chi nhánh, tổng đài bên phải ── */
 .visit{padding-block:clamp(72px,10vw,140px) clamp(48px,6vw,80px)}
 .visit-body{display:grid;gap:clamp(40px,5vw,72px)}
-.visit-head{display:grid;justify-items:start;gap:20px}
+.visit-head{display:grid;justify-items:center;text-align:center;gap:20px}
 .visit-head .h2{font-size:clamp(2.4rem,7vw,6.4rem);line-height:1.08;letter-spacing:-.04em}   /* đủ chỗ cho dấu nặng (Ệ) */
 .visit-list{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
 .vrow{display:grid;align-content:start;gap:12px;padding:24px clamp(16px,2.5vw,36px) 0;border-left:1px solid var(--line)}
@@ -117,10 +106,3 @@
 /* Khối liên hệ nằm cuối trang chủ: chân trang đen nối liền, không chừa khe */
 main:has(> .visit:last-child) + .ftr{margin-top:0;border-top:1px solid var(--line-dark)}
 
-/* ── Dải chữ chạy: chữ in hoa rất lớn, hàng hai chữ viền; chấm xanh ngăn cách. Chuyển động ở motion.css ── */
-.marquee{overflow:hidden;display:grid;gap:.1em;padding:clamp(12px,3vw,40px) 0 clamp(48px,7vw,112px);
-  font:700 clamp(2.6rem,8.4vw,8rem)/1.08 var(--display);letter-spacing:-.045em;text-transform:uppercase;white-space:nowrap;user-select:none}
-.mq-row span{display:inline-flex;align-items:center;gap:.32em;padding-right:.32em}
-.mq-row i{flex:none;width:.2em;height:.2em;border-radius:50%;background:var(--accent)}
-.mq-row + .mq-row{color:transparent;-webkit-text-stroke:1.5px var(--fg)}
-@media (max-width:809px){.mq-row + .mq-row{-webkit-text-stroke-width:1px}}

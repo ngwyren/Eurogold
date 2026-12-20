@@ -13,7 +13,7 @@
 .tick circle{fill:none;stroke:var(--ok);stroke-width:2;stroke-dasharray:200;stroke-dashoffset:200;animation:tickDraw 1s var(--ease-out) forwards}
 .tick path{fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:tickDraw .6s var(--ease-out) .6s forwards}
 @keyframes tickDraw{to{stroke-dashoffset:0}}
-.code{font:600 1.1rem var(--display);letter-spacing:.06em;padding:6px 14px;border-radius:10px;background:var(--surface)}
+.code{font:600 1.1rem var(--display);letter-spacing:.06em;padding:6px 14px;border-radius:var(--r-sm);background:var(--surface)}
 
 /* ── Thanh tiến trình: Mới → Xác nhận → Đang giao → Hoàn thành ── */
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 4px;counter-reset:s}

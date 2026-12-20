@@ -57,8 +57,9 @@
   --gutter:20px;                   /* lề hai bên trên điện thoại */
   --nav-h:60px;                    /* chiều cao vùng đầu trang (để trừ khi cuộn tới neo, khối dính) */
 
-  /* ── Góc bo: nhỏ · thẻ · khối lớn. Có góc squircle thì bán kính lớn hơn để nhìn tròn tương đương ── */
-  --r-sm:10px; --r:18px; --r-lg:30px;
+  /* ── Góc bo (đổi 20/12, hướng sang trọng): ảnh, thẻ, khung gần như vuông cạnh, kiểu tạp chí và kiến trúc.
+     Chỉ nút, ô chọn, thanh đầu trang giữ bo tròn viên thuốc (999px, đặt riêng ở từng thành phần). ── */
+  --r-sm:2px; --r:3px; --r-lg:4px;
   --smooth:superellipse(1.6);
 
   /* ── Lớp chồng (z-index), từ thấp lên cao ── */
@@ -86,4 +87,3 @@
   /* ── Bóng mềm nhiều lớp cho thẻ nổi (kiểu Framer) ── */
   --lift:0 1px 2px rgba(11,11,12,.04),0 8px 24px -12px rgba(11,11,12,.18),0 24px 48px -24px rgba(11,11,12,.16);
 }
-@supports (corner-shape:squircle){:root{--r-sm:13px;--r:24px;--r-lg:40px}}

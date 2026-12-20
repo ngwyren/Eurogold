@@ -1,7 +1,6 @@
 /* ═════ Trang danh sách: danh mục, khuyến mãi, kết quả tìm kiếm ═════
    Template: templates/shop/listing.html. Thẻ sản phẩm: components/card.css. Thanh sắp xếp, phân trang: components/navigation.css. */
 .list-head{display:grid;gap:8px;padding-block:14px 22px}
-.list-head h1{font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.1}
 .chips{display:flex;gap:8px;padding-block:4px}
 .sr-cats{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 26px}   /* trang tìm kiếm: danh mục khớp chữ tìm */
 /* Tab danh mục: nền tối của tab đang chọn là phần tử riêng (.chip-pill) neo vào .chip.on bằng CSS anchor.
@@ -18,3 +17,14 @@
 
 /* Nút "Xem thêm" ở trang tìm kiếm của bản xem thử tĩnh (assets/js/features/search.js) */
 .sr-more{display:flex;justify-content:center;padding-block:40px 8px}
+
+/* ── Thanh tab danh mục (20/12, theo mẫu Floating Pill Nav trên Framer) ──
+   Mọi tab nằm chung một thanh kính lỏng bo tròn (.glass), viên nền tối trượt sau tab đang chọn. Thanh dính dưới đầu
+   trang khi cuộn danh sách: đổi nhóm hàng không cần cuộn ngược lên. Ít tab thì thanh co lại nằm giữa, nhiều tab thì
+   trải hết bề ngang và cuộn bên trong. */
+.tabbar{position:sticky;top:calc(var(--nav-h) + 8px);z-index:var(--z-sticky);width:fit-content;max-width:100%;margin-inline:auto;padding:5px;border-radius:999px}
+.tabbar.glass{--glass-a:.62;--glass-b:.46}
+.tabbar .chips{gap:2px;padding:0;border-radius:999px}
+.tabbar .chip{height:40px;padding:0 18px;box-shadow:none}
+.tabbar .chip:not(.on){background:none}
+@media (hover:hover){.tabbar .chip:not(.on):hover{background:var(--hover)}}

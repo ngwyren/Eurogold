@@ -51,7 +51,7 @@ class AssetsTest(StoreTest):
             self.assertRegex(html, re.escape(f"/static/{name}?v=") + r"[0-9a-f]{10}\b", name)
 
     def test_kitchen_modules_resolve(self):
-        """Gian bếp 3D nạp Three.js và hậu kỳ bằng import tương đối: mọi file được import đều có thật, và
+        """Gian bếp 3D nạp Three.js bằng import tương đối: mọi file được import đều có thật, và
         tools/export_static.py lần theo được (bản tĩnh chép kèm)."""
         import posixpath
         import sys
@@ -68,7 +68,7 @@ class AssetsTest(StoreTest):
                     if dep not in seen:
                         seen.add(dep)
                         todo.append(dep)
-        self.assertIn("/static/vendor/three/addons/postprocessing/FXAAPass.js", seen)
+        self.assertIn("/static/vendor/three/addons/RoundedBoxGeometry.js", seen)
 
     def test_colours_come_from_tokens(self):
         """Ngoài tokens.css, CSS không viết mã màu hex trực tiếp.

@@ -8,9 +8,9 @@
    Kéo ngang để xoay gian bếp một chút; thả ra thì tự về. Chỉ vẽ lại khi có gì đang chuyển động, và dừng hẳn khi bếp
    ra khỏi màn hình. Đơn vị: mét. Tường sau ở z = 0, mặt tủ dưới ở z = 0.6.
 
-   Đồ họa: vân đá, gỗ, bê tông vẽ bằng canvas (không tải ảnh). Sau khi vẽ lần đầu, nạp thêm phần hậu kỳ
-   (addons/postprocessing): phát sáng cho đèn led và bếp, khử răng cưa FXAA.
-   Thẻ ảnh sản phẩm vẽ riêng sau hậu kỳ để giữ đúng màu trắng. */
+   Đồ họa: vân đá, gỗ, bê tông vẽ bằng canvas (không tải ảnh). Quầng sáng của led, bếp, đèn hút mùi là các tấm
+   mờ cộng sáng (halo), không dùng hậu kỳ: đã thử EffectComposer + bloom, nét mảnh bị răng cưa vì mất MSAA của khung vẽ,
+   quầng led (mảnh hơn một điểm ảnh) lúc có lúc không, và mỗi khung hình nặng hơn. */
 import * as THREE from '../vendor/three/three.module.js';
 import { RoomEnvironment } from '../vendor/three/addons/RoomEnvironment.js';
 import { RoundedBoxGeometry } from '../vendor/three/addons/RoundedBoxGeometry.js';
@@ -131,8 +131,8 @@ function start(root) {
     steel: new THREE.MeshStandardMaterial({ color: '#d3d6dc', roughness: 0.26, metalness: 1 }),
     steelDark: new THREE.MeshStandardMaterial({ color: '#9ea3ab', roughness: 0.38, metalness: 1 }),
     glass: new THREE.MeshPhysicalMaterial({ color: '#050506', roughness: 0.06, metalness: 0.1, clearcoat: 1 }),
-    led: new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 4.4, 3.4) }),          // sáng hơn 1: hậu kỳ cho phát sáng
-    ledBlue: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.9, 2.6, 10) }),
+    led: new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 4.4, 3.4) }),          // sáng hơn 1: tone map ra gần trắng như đèn thật
+    ledBlue: new THREE.MeshBasicMaterial({ color: '#6f9bff', toneMapped: false }),      // không tone map: xanh sáng hơn 1 sẽ ngả trắng hồng
     china: new THREE.MeshStandardMaterial({ color: '#f4f3ef', roughness: 0.35 }),
   };
 
@@ -161,14 +161,38 @@ function start(root) {
   kitchen.add(at(rbox(4.04, 0.04, 0.64, M.stone, 0.004), 0.3, BASE_TOP + 0.02, 0.32));
   kitchen.add(at(rbox(4.0, 0.55, 0.012, M.splash, 0.002), 0.3, BASE_TOP + 0.04 + 0.275, 0.006));
 
+  /* ── Quầng sáng: tấm mờ cộng sáng đặt trước đèn. Sáng nhất ở giữa, tắt dần ra mép, nên góc nhìn nào cũng đều ── */
+  const haloTex = (round = false) => {
+    const t = paint(256, 128, (g, w, h) => {
+      const img = g.createImageData(w, h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const v = Math.abs((y + 0.5) / h * 2 - 1), u = Math.abs((x + 0.5) / w * 2 - 1);
+        const d = round ? Math.min(1, Math.hypot(u, v)) : v;
+        const end = round ? 1 : Math.min(1, (1 - u) / 0.06);           // dải dài: chỉ hai đầu mút tan dần
+        const a = (0.35 * Math.exp(-d * d * 90) + 0.65 * Math.pow(1 - d, 3)) * end * end * (3 - 2 * end);
+        img.data.set([255, 255, 255, Math.round(a * 255)], (y * w + x) * 4);
+      }
+      g.putImageData(img, 0, 0);
+    });
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    return t;
+  };
+  const HALO = haloTex(), HALO_ROUND = haloTex(true);
+  const halo = (w, h, color, opacity, round = false) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({
+      map: round ? HALO_ROUND : HALO, color, opacity, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    m.renderOrder = 5;
+    return m;
+  };
+
   /* ── Tủ trên: khung, đèn led dưới đáy ── */
   const UP_Y = 1.45, UP_TOP = 2.18, UP_Z = 0.36;
   kitchen.add(at(rbox(0.95, UP_TOP - UP_Y, 0.34, M.body, 0.002), -1.225, (UP_Y + UP_TOP) / 2, 0.17));
-  kitchen.add(at(rbox(2.15, UP_TOP - UP_Y, 0.34, M.body, 0.002), 1.225, (UP_Y + UP_TOP) / 2, 0.17));
+  kitchen.add(at(rbox(1.27, UP_TOP - UP_Y, 0.34, M.body, 0.002), 0.785, (UP_Y + UP_TOP) / 2, 0.17));
   const ledLights = [];
   for (const [x0, x1] of [[-1.68, -0.77], [0.17, 2.28]]) {
     const strip = at(new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.006, 0.012), M.led), (x0 + x1) / 2, UP_Y - 0.004, 0.3);
-    kitchen.add(strip);
+    kitchen.add(strip, at(halo(x1 - x0 + 0.12, 0.34, '#ffd9a0', 0.5), (x0 + x1) / 2, UP_Y - 0.004, UP_Z + 0.03));
     const n = Math.max(1, Math.round((x1 - x0) / 0.75));
     for (let i = 0; i < n; i++) {
       const s = new THREE.SpotLight('#ffe6c2', 1.6, 1.6, 1.15, 0.85, 1.2);
@@ -179,8 +203,12 @@ function start(root) {
     }
   }
 
-  /* ── Kệ mở bên phải tủ trên: vài chiếc bát đĩa trang trí ── */
-  for (const y of [1.7, 1.95]) kitchen.add(at(rbox(0.88, 0.02, 0.32, M.front, 0.003), 1.86, y, 0.18));
+  /* ── Kệ mở bên phải tủ trên (x 1.42 tới 2.30): lưng, hông, nóc, đáy và hai tầng kệ, trên có vài chiếc bát đĩa.
+     Kệ thụt vào 1 cm so với mép khung: hai mặt trùng nhau sẽ tranh nhau hiện, mép kệ đứt đoạn. ── */
+  kitchen.add(at(rbox(0.88, UP_TOP - UP_Y, 0.02, M.body, 0.002), 1.86, (UP_Y + UP_TOP) / 2, 0.01));
+  kitchen.add(at(rbox(0.02, UP_TOP - UP_Y, 0.34, M.body, 0.002), 2.29, (UP_Y + UP_TOP) / 2, 0.17));
+  for (const y of [UP_Y + 0.01, UP_TOP - 0.01]) kitchen.add(at(rbox(0.86, 0.02, 0.34, M.body, 0.002), 1.85, y, 0.17));
+  for (const y of [1.7, 1.95]) kitchen.add(at(rbox(0.86, 0.02, 0.31, M.front, 0.003), 1.85, y, 0.175));
   const bowl = new THREE.CylinderGeometry(0.075, 0.05, 0.05, 32);
   [[1.6, 1.735], [1.62, 1.785], [1.8, 1.985], [2.05, 1.735]].forEach(([x, y]) => {
     const b = at(new THREE.Mesh(bowl, M.china), x, y, 0.2); b.castShadow = true; kitchen.add(b);
@@ -215,7 +243,9 @@ function start(root) {
 
   /* ── Led xanh chân tủ: dải sáng dưới chân tủ dưới, hắt một vệt xanh mờ ra sàn (vẽ giả, không tốn đèn) ── */
   {
-    kitchen.add(at(new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.008, 0.01), M.ledBlue), 0.3, 0.012, 0.53));
+    kitchen.add(at(new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.014, 0.01), M.ledBlue), 0.3, 0.014, 0.53));
+    // Quầng nằm sát ngay sau dải đèn: đặt xa thì nhìn nghiêng là lệch khỏi đèn, đặt trước thì cộng màu thành xanh ngọc
+    kitchen.add(at(halo(4.1, 0.26, '#3d7bff', 0.9), 0.3, 0.014, 0.524));
     const glow = paint(512, 128, (g, w, h) => {
       const grd = g.createLinearGradient(0, 0, 0, h);
       grd.addColorStop(0, 'rgba(61,123,255,0.85)'); grd.addColorStop(0.25, 'rgba(61,123,255,0.28)'); grd.addColorStop(1, 'rgba(61,123,255,0)');
@@ -228,13 +258,13 @@ function start(root) {
     }, { color: true });
     glow.wrapS = glow.wrapT = THREE.ClampToEdgeWrapping;
     const pool = at(new THREE.Mesh(new THREE.PlaneGeometry(4.5, 0.85), new THREE.MeshBasicMaterial({
-      map: glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.4 })), 0.3, 0.003, 0.53 + 0.425);
+      map: glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0.6 })), 0.3, 0.003, 0.53 + 0.425);
     pool.rotation.x = -Math.PI / 2;          // mép sáng (trên canvas) quay về phía chân tủ
     kitchen.add(pool);
   }
 
   /* ── Món bấm được ──
-     Mỗi món: phần chuyển động (move), viền xanh (edge), vùng bấm vô hình phủ rộng (hit), chỗ thẻ ảnh bay ra (card),
+     Mỗi món: phần chuyển động (move), viền xanh (edge), vùng bấm vô hình phủ rộng (hit), chỗ nhãn món hiện ra (card),
      hàm open(t) đặt trạng thái theo t từ 0 (đóng) tới 1 (mở). */
   const EDGE = '#3d7bff';
   const zones = new Map();
@@ -332,7 +362,7 @@ function start(root) {
     kitchen.add(oven);
     const hob = at(rbox(0.56, 0.008, 0.5, M.glass, 0.003), x, BASE_TOP + 0.044, 0.32);
     kitchen.add(hob);
-    const rings = [];
+    const rings = [], heat = [];
     [[-0.14, 0.09, 0.09], [0.13, 0.09, 0.07], [-0.14, -0.12, 0.07], [0.13, -0.12, 0.09]].forEach(([dx, dz, r]) => {
       const m = new THREE.MeshStandardMaterial({ color: '#202020', emissive: '#ff4d12', emissiveIntensity: 0, roughness: 0.4 });
       const ring = new THREE.Mesh(new THREE.RingGeometry(r * 0.55, r, 48), m);
@@ -340,11 +370,19 @@ function start(root) {
       ring.position.set(x + dx, BASE_TOP + 0.0495, 0.32 + dz);
       kitchen.add(ring);
       rings.push(m);
+      const hot = at(halo(r * 4, r * 4, '#ff5a1c', 0, true), x + dx, BASE_TOP + 0.053, 0.32 + dz);
+      hot.rotation.x = -Math.PI / 2;
+      kitchen.add(hot);
+      heat.push(hot.material);
     });
     zone('hob', {
       hit: [x - w / 2, BASE_Y, x + w / 2, BASE_TOP + 0.1, FRONT_Z + 0.02], card: [x, 1.3, 1.25],
       edges: [[oven, w, 0.56, 0.02]],
-      open: t => rings.forEach((m, i) => { m.emissiveIntensity = 6 * Math.max(0, Math.min(1, t * 1.4 - i * 0.12)); }),
+      open: t => rings.forEach((m, i) => {
+        const k = Math.max(0, Math.min(1, t * 1.4 - i * 0.12));
+        m.emissiveIntensity = 3 * k;
+        heat[i].opacity = 0.6 * k;
+      }),
     });
   }
   {
@@ -510,95 +548,18 @@ function start(root) {
   rim.position.set(3.5, 2.5, 3);
   scene.add(rim);
 
-  /* ── Thẻ ảnh sản phẩm: khung trắng bo góc, ảnh vuông bên trong, luôn quay về phía người xem ── */
-  const cardShape = (() => {
-    const s = 0.44, r = 0.04, h = s / 2, p = new THREE.Shape();
-    p.moveTo(-h + r, -h); p.lineTo(h - r, -h); p.quadraticCurveTo(h, -h, h, -h + r); p.lineTo(h, h - r);
-    p.quadraticCurveTo(h, h, h - r, h); p.lineTo(-h + r, h); p.quadraticCurveTo(-h, h, -h, h - r); p.lineTo(-h, -h + r);
-    p.quadraticCurveTo(-h, -h, -h + r, -h);
-    return new THREE.ShapeGeometry(p, 8);
-  })();
-  const card = new THREE.Group();
-  const cardBg = new THREE.Mesh(cardShape, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, toneMapped: false }));
-  // Luôn có map (ô trắng 1 điểm khi chưa có ảnh): đổi ảnh chỉ đổi texture, không phải dịch lại shader giữa chừng
-  const blank = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
-  blank.colorSpace = THREE.SRGBColorSpace;      // cùng kiểu với ảnh thật, để dùng chung một shader
-  blank.needsUpdate = true;
-  const photoMat = new THREE.MeshBasicMaterial({ color: '#ffffff', map: blank, transparent: true, opacity: 0, toneMapped: false });
-  const photo = at(new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.4), photoMat), 0, 0, 0.002);
-  card.add(cardBg, photo);
-  card.renderOrder = 20;
-  cardBg.renderOrder = photo.renderOrder = 20;
-  cardBg.material.depthTest = photoMat.depthTest = false;
-  card.visible = false;
-  const overlay = new THREE.Scene();             // vẽ sau hậu kỳ: không bị tone map, không phát sáng
-  overlay.add(card);
-  // Ảnh sản phẩm giải nén ở luồng phụ (ImageBitmap) rồi mới đưa lên GPU: lần đầu thẻ hiện không bị khựng ~200 ms
-  // vì giải nén JPEG giữa khung hình. ImageBitmap không lật được lúc tải lên, nên lật sẵn khi giải nén.
-  const textures = new Map();
-  const texture = a => {
-    if (!textures.has(a)) {
-      const img = a.querySelector('img');
-      let tex = null;
-      if (img) {
-        tex = new THREE.Texture();
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = 4;
-        tex.flipY = false;
-        fetch(img.getAttribute('src')).then(r => r.blob())
-          .then(b => createImageBitmap(b, { imageOrientation: 'flipY' }))
-          .then(bmp => { tex.image = bmp; tex.needsUpdate = true; renderer.initTexture(tex); needs = true; kick(); })
-          .catch(() => {});
-      }
-      textures.set(a, tex);
-    }
-    return textures.get(a);
-  };
+  /* ── Nhãn món (HTML): hiện ở chỗ món đang chọn khi rê chuột. Chủ shop bỏ thẻ ảnh sản phẩm bay ra (20/12). ── */
   const cardState = { t: 0, key: null };
+  let tipHalf = 0;
 
   /* ── Máy quay: đặt vừa khung theo tỉ lệ khung hình; điện thoại dọc thì cắt bớt hai bên (kéo ngang để xem) ── */
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
   const LOOK = new THREE.Vector3(0.05, 1.08, 0.3);
   const view = { yaw: 0, pitch: 0, dist: 8, goalYaw: 0, goalPitch: 0, intro: reduce ? 1 : 0, scroll: 0, scrollGoal: 0 };
-  /* ── Hậu kỳ: nạp sau lần vẽ đầu. Chỉ phát sáng (led, bếp đỏ, đèn hút mùi) + khử răng cưa FXAA.
-     Đã đo (Chrome, M1 Pro, 1440px): bóng góc khuất GTAO tốn ~5 ms/khung, khử răng cưa MSAA trên ảnh nền HDR gây giật
-     tới 30 ms; bỏ hai thứ đó thì mỗi khung còn ~7 ms, đủ 60 khung/giây khi cuộn và rê chuột. ── */
-  let post = null;
-  // Độ nét: 1.5 lần là đủ mịn; vẽ 2 lần trên màn Retina tốn gần gấp đôi mà mắt khó thấy khác
+  // Độ nét: tối đa 1.5 lần (2 lần trên màn Retina: có khung hình tới 27 ms khi rê chuột); khử răng cưa do khung vẽ lo
   const ratio = () => Math.min(devicePixelRatio, 1.5);
-  const loadPost = async () => {
-    // đường dẫn viết đủ (không ghép chuỗi) để tools/export_static.py lần theo và chép kèm
-    const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { FXAAPass }] = await Promise.all([
-      import('../vendor/three/addons/postprocessing/EffectComposer.js'),
-      import('../vendor/three/addons/postprocessing/RenderPass.js'),
-      import('../vendor/three/addons/postprocessing/UnrealBloomPass.js'),
-      import('../vendor/three/addons/postprocessing/OutputPass.js'),
-      import('../vendor/three/addons/postprocessing/FXAAPass.js')]);
-    const w = canvas.clientWidth, h = canvas.clientHeight, pr = ratio();
-    const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType }));
-    composer.setPixelRatio(pr);
-    composer.setSize(w, h);
-    composer.addPass(new RenderPass(scene, camera));
-    // ngưỡng cao (1.7): chỉ led, bếp đỏ, đèn hút mùi phát sáng; mặt đá trắng dưới đèn thì không
-    composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), 0.35, 0.4, 1.7));
-    composer.addPass(new OutputPass());
-    composer.addPass(new FXAAPass());           // sau OutputPass: FXAA làm việc trên màu đã ra màn hình
-    post = composer;
-    // Vẽ trước thẻ ảnh một lần, trong suốt: card đồ họa dựng sẵn bộ vẽ, lần rê chuột đầu tiên khỏi khựng ~100 ms
-    card.position.copy(LOOK);
-    card.visible = true;
-    draw();
-    card.visible = false;
-    needs = true; kick();
-  };
   const draw = () => {
-    if (post) post.render(); else renderer.render(scene, camera);
-    if (card.visible) {
-      renderer.autoClear = false;
-      renderer.clearDepth();
-      renderer.render(overlay, camera);
-      renderer.autoClear = true;
-    }
+    renderer.render(scene, camera);
   };
 
   const fit = () => {
@@ -606,7 +567,6 @@ function start(root) {
     if (!w || !h) return;
     renderer.setPixelRatio(ratio());
     renderer.setSize(w, h, false);
-    if (post) { post.setPixelRatio(ratio()); post.setSize(w, h); }
     camera.aspect = w / h;
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const width = camera.aspect < 1 ? 3.3 : 5.0, height = 2.75;
@@ -635,12 +595,11 @@ function start(root) {
     if (active) {
       zones.get(active).goal = 1;
       const a = linkOf(active);
-      const tex = texture(a);
-      photoMat.map = tex || blank;
       cardState.key = active;
       tip.querySelector('b').textContent = a.querySelector('b').textContent;
       tip.querySelector('small').textContent = a.querySelector('small').textContent;
       tip.href = a.href;
+      tipHalf = tip.offsetWidth / 2;                   // đo một lần khi đổi chữ, không đo mỗi khung hình
     }
     canvas.style.cursor = active ? 'pointer' : '';
     root.classList.toggle('k3-has', !!active);
@@ -656,16 +615,10 @@ function start(root) {
       needs = true;
       return;
     }
-    if (e.pointerType === 'mouse') {
-      setActive(pick(e.clientX, e.clientY));
-      const r = canvas.getBoundingClientRect();
-      if (!reduce) {
-        view.goalYaw = (((e.clientX - r.left) / r.width) - 0.5) * -0.14;
-        view.goalPitch = (((e.clientY - r.top) / r.height) - 0.5) * 0.06;
-      }
-    }
+    // Rê chuột chỉ chọn món, gian bếp đứng yên (chủ shop không muốn bếp nghiêng theo chuột)
+    if (e.pointerType === 'mouse') setActive(pick(e.clientX, e.clientY));
   });
-  canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) { setActive(null); view.goalYaw = view.goalPitch = 0; } });
+  canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) setActive(null); });
   canvas.addEventListener('pointerdown', e => {
     drag = { x: e.clientX, yaw: view.goalYaw, moved: false, id: e.pointerId };
   });
@@ -673,7 +626,7 @@ function start(root) {
     if (!drag) return;
     const moved = drag.moved;
     drag = null;
-    if (e.pointerType !== 'mouse') view.goalYaw = 0;          // chạm: thả ra thì bếp tự quay về
+    view.goalYaw = 0;                                         // thả tay là bếp tự quay về chính diện
     if (moved || e.type === 'pointercancel') return;
     const key = pick(e.clientX, e.clientY);
     if (!key) { setActive(null); return; }
@@ -723,26 +676,20 @@ function start(root) {
       z.edgeMat.opacity = 0.9 * z.t;
     }
 
-    // Thẻ ảnh: bay ra từ món đang mở, thu về khi không còn món nào
+    // Nhãn món: nổi lên ở chỗ món đang mở, mờ đi khi không còn món nào
     const goalCard = active ? 1 : 0;
     if (Math.abs(cardState.t - goalCard) > 1e-3) { cardState.t = approach(cardState.t, goalCard, active ? 7 : 12, dt); moving = true; }
     else cardState.t = goalCard;
     const shown = cardState.t > 0.01 && cardState.key;
-    card.visible = !!shown;
     if (shown) {
-      const z = zones.get(cardState.key);
-      const s = 0.7 + 0.3 * cardState.t;
-      card.position.copy(z.card);
-      card.position.y += (1 - cardState.t) * -0.08;
-      card.scale.setScalar(s);
-      card.quaternion.copy(camera.quaternion);
-      cardBg.material.opacity = cardState.t;
-      photoMat.opacity = photoMat.map !== blank && photoMat.map.image ? cardState.t : 0;
-      // Nhãn HTML bám mép phải thẻ; khung hẹp (điện thoại) thì nằm giữa, dưới thẻ (kitchen.css dịch -50%)
+      // Nhãn nằm giữa, ngay trên chỗ món (kitchen.css dịch -50% ngang); trượt lên nhẹ khi hiện
       const r = canvas.getBoundingClientRect();
-      if (r.width > 600) tmp.set(0.24 * s, 0.2 * s, 0); else tmp.set(0, -0.25 * s, 0);
-      tmp.applyQuaternion(card.quaternion).add(card.position).project(camera);
-      tip.style.transform = `translate(${((tmp.x + 1) / 2 * r.width).toFixed(1)}px, ${((1 - tmp.y) / 2 * r.height).toFixed(1)}px)`;
+      tmp.copy(zones.get(cardState.key).card);
+      tmp.y += (1 - cardState.t) * -0.06;
+      tmp.project(camera);
+      const half = tipHalf + 12;                       // không cho nhãn tràn ra ngoài mép khung
+      const px = Math.min(Math.max((tmp.x + 1) / 2 * r.width, half), r.width - half);
+      tip.style.transform = `translate(${px.toFixed(1)}px, ${((1 - tmp.y) / 2 * r.height).toFixed(1)}px)`;
       tip.style.opacity = active ? cardState.t : 0;
     }
     tip.style.visibility = shown ? 'visible' : 'hidden';
@@ -771,9 +718,4 @@ function start(root) {
   fit();
   requestAnimationFrame(() => root.classList.add('k3-in'));
   kick();
-  // Sau khi gian bếp đã hiện: nạp hậu kỳ (không có cũng không sao, chỉ kém đẹp hơn)
-  setTimeout(() => loadPost().catch(() => {}), 300);
-
-  // Lúc rảnh thì nạp trước ảnh của mọi món, để thẻ hiện ngay khi rê chuột tới
-  setTimeout(() => (window.requestIdleCallback || setTimeout)(() => links.forEach(texture)), 1500);
 }

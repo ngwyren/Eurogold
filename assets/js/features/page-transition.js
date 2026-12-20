@@ -52,5 +52,13 @@ EG.feature("page-transition", function () {
     if (onProductPage || !nav || !nav.activation || !nav.activation.from) return;
     var from = new URL(nav.activation.from.url);
     if (isProduct(from.pathname)) tag(cardImage(from.pathname), e.viewTransition, "vt-photo");
+    // Đi từ một tab danh mục cùng nhóm sang: trang chỉ mờ chuyển tại chỗ, viên nền tab trượt (motion.css, .vt-tab)
+    var isTab = EG.$$(".chips a.chip").some(function (a) { return new URL(a.href).pathname === from.pathname; });
+    if (isTab && from.pathname !== location.pathname) {
+      var root = document.documentElement;
+      var clear = function () { root.classList.toggle("vt-tab", false); };
+      root.classList.add("vt-tab");
+      e.viewTransition.finished.then(clear, clear);
+    }
   });
 });

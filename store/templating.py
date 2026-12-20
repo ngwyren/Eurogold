@@ -76,8 +76,9 @@ def breadcrumb_ld(cats, last_name):
 class ImageFill:
     """Ảnh có viền sẵn (xám, hoặc khung trắng quanh ảnh chụp), đo bằng tools/measure_bars.py.
 
-    fill(src) trả về style phóng ảnh vừa đủ để viền ra khỏi khung vuông. Gốc phóng đặt theo tỉ lệ viền
-    hai bên, nên viền trên và dưới cùng ra khỏi khung một lúc.
+    fill(src) trả về style phóng ảnh để viền ra khỏi khung vuông, nhưng KHÔNG cắt vào nội dung ảnh (20/12, chủ shop:
+    "tránh cắt ảnh"): chỉ phóng theo cạnh có viền mỏng hơn. Ảnh chỉ có viền trên dưới (món hàng dài) thì giữ nguyên,
+    phần trắng hòa vào nền trắng của khung. Gốc phóng đặt theo tỉ lệ viền hai bên.
     """
 
     def __init__(self, path):
@@ -95,7 +96,10 @@ class ImageFill:
         scale_h = 1 / max(1 - left - right, .7)
         oy = top / (top + bottom) * 100 if top + bottom else 50
         ox = left / (left + right) * 100 if left + right else 50
-        return f"scale:{max(scale_v, scale_h) + .004:.3f};transform-origin:{ox:.1f}% {oy:.1f}%"
+        scale = min(scale_v, scale_h)
+        if scale < 1.01:
+            return ""
+        return f"scale:{scale:.3f};transform-origin:{ox:.1f}% {oy:.1f}%"
 
 
 def image_size(path):

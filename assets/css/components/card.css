@@ -1,28 +1,26 @@
 /* ═════ Thẻ sản phẩm và lưới thẻ ═════
    Template: macro card() trong templates/macros.html. Nút + thêm nhanh vào giỏ: assets/js/features/cart.js. */
-/* Số cột cố định 5 / 4 / 2 (không tự co theo bề rộng): 40 thẻ mỗi trang (PER_PAGE, store/catalog.py) chia hết
-   cho cả ba, nên trang nào cũng đủ hàng, trừ trang cuối. Lưới không phân trang (.grid.rows, 10 thẻ): ở 4 cột bớt
-   2 thẻ cuối cho đủ 2 hàng. */
-.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px 18px}
-@media (max-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .grid.rows > :nth-child(n+9){display:none}}
-@media (max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
-  .grid.rows > :nth-child(n+9){display:revert}}
-/* Lưới 10 thẻ ở trang chủ theo ba cỡ của Framer: máy tính 5 cột x 2, iPad 3 cột x 3 (bớt thẻ cuối), điện thoại 2 cột x 5 */
+/* Số cột cố định 4 / 4 / 2 (không tự co theo bề rộng). 20/12: máy tính từ 5 xuống 4 cột, khoảng cách rộng hơn, cho ảnh
+   to và trang thoáng. 40 thẻ mỗi trang (PER_PAGE, store/catalog.py) chia hết cho 4 và 2, nên trang nào cũng đủ hàng,
+   trừ trang cuối. Lưới không phân trang (.grid.rows, 10 thẻ): ở 4 cột bớt 2 thẻ cuối cho đủ 2 hàng. */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(32px,3.4vw,52px) clamp(16px,1.8vw,28px)}
+.grid.rows > :nth-child(n+9){display:none}
+@media (max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}}
+/* Lưới 10 thẻ ở trang chủ theo ba cỡ của Framer: máy tính 4 cột x 2, iPad 3 cột x 3 (bớt thẻ cuối), điện thoại 2 cột x 5 */
 @media (min-width:810px) and (max-width:1199px){.grid.rows{grid-template-columns:repeat(3,minmax(0,1fr))}
   .grid.rows > :nth-child(n+9){display:revert}.grid.rows > :nth-child(n+10){display:none}}
-@media (max-width:809px){.grid.rows{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+@media (max-width:809px){.grid.rows{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}
   .grid.rows > :nth-child(n+9){display:revert}}
 .card{display:grid;gap:12px;align-content:start;min-width:0;position:relative}
 
-/* ── Ảnh: phủ kín khung; ảnh có viền sẵn được phóng vừa đủ qua style từ fill() (store/templating.py) ── */
+/* ── Ảnh: thu vừa trọn khung, không cắt (20/12); nền khung trắng nên phần dư của ảnh nền trắng hòa vào khung.
+   Ảnh có viền đều các cạnh được phóng vừa đủ qua style từ fill() (store/templating.py), không cắt vào nội dung ── */
 .card .plate{position:relative;aspect-ratio:1/1;border-radius:var(--r);corner-shape:var(--smooth);background:var(--plate);overflow:hidden;
   transition:box-shadow .4s var(--ease-out),translate .4s var(--ease-out)}
 .card .plate::after{content:"";position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;   /* viền mảnh: ảnh nền trắng không tan vào nền */
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);pointer-events:none;z-index:1}
 /* Ảnh tự bo góc theo khung: khi ảnh phóng lúc rê chuột (lớp riêng), góc vẫn tròn dù mặt nạ của khung vẽ chậm */
-.card .plate img{width:100%;height:100%;object-fit:cover;border-radius:inherit;corner-shape:inherit;transition:transform .7s var(--ease-out)}
-.card:hover .plate img{transform:scale(1.045)}
+.card .plate img{width:100%;height:100%;object-fit:contain;border-radius:inherit;corner-shape:inherit;transition:transform .7s var(--ease-out)}
 @media (hover:hover){.card:hover .plate{translate:0 -4px;box-shadow:var(--lift)}}
 .off{position:absolute;left:12px;top:12px;z-index:1;padding:3px 8px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
 
@@ -35,6 +33,7 @@
 .card .pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-variant-numeric:tabular-nums}
 .card .pr b{font:600 16.5px var(--display);letter-spacing:-.01em;font-variant-numeric:tabular-nums}   /* font: đặt lại số, nên khai lại sau */
 .card .pr s{font-size:13px;color:var(--muted)}
+.card .pr .ask{font:500 13.5px var(--body);letter-spacing:0;color:var(--muted)}   /* "Liên hệ" lặp ở mọi thẻ chưa có giá: để nhỏ và nhạt cho lưới sạch mắt */
 .card .pr .from{font-size:12.5px;color:var(--muted);font-weight:400}
 .card .opts{font-size:12.5px;color:var(--muted)}
 

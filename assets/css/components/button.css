@@ -30,13 +30,11 @@
 .btn.ink:hover{background:var(--accent)}
 .btn.ink .ic{background:var(--surface);color:var(--fg)}
 
-/* ── Link trong ngoặc vuông kiểu Framer: [ TẤT CẢ ] — chữ đơn cách; rê chuột thì ngoặc dãn ra, chữ chuyển xanh ── */
-.bracket{display:inline-flex;align-items:center;gap:.6em;min-height:40px;font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;
-  transition:color var(--press) ease-out}
-.bracket::before,.bracket::after{content:"[";transition:transform .35s var(--spring)}
-.bracket::after{content:"]"}
-.bracket:hover{color:var(--accent)}
-.bracket:hover::before{transform:translateX(-4px)}
+/* ── Link phụ cạnh tiêu đề khối ("Tất cả →"): chữ thường màu nhạt, rê chuột thì đậm lên và mũi tên nhích sang phải.
+   Tên class .bracket giữ từ kiểu cũ [ TẤT CẢ ] chữ đơn cách, bỏ 20/12 cho trang sạch chữ. ── */
+.bracket{display:inline-flex;align-items:center;gap:.45em;min-height:40px;font:500 14.5px/1 var(--body);color:var(--muted);white-space:nowrap;transition:color .2s}
+.bracket::after{content:"→";transition:transform .35s var(--spring)}
+.bracket:hover{color:var(--fg)}
 .bracket:hover::after{transform:translateX(4px)}
 
 /* ── Link chữ xanh có mũi tên › ── */

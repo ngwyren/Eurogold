@@ -38,7 +38,6 @@ BUNDLES = {
         "css/components/prose.css",        # văn bản dài từ web cũ
         "css/components/footer.css",
         "css/components/mark.css",         # chữ lớn tô chuyển xanh (con số, từ ngắn)
-        "css/components/cursor.css",       # nhãn "Xem" đi theo con trỏ
         # Từng trang
         "css/pages/home.css",
         "css/pages/kitchen.css",      # gian bếp 3D ở đầu trang chủ
@@ -70,7 +69,6 @@ BUNDLES = {
         "js/features/prefetch.js",         # tải trước trang khi rê chuột, chạm (bản tĩnh)
         "js/features/glass.js",            # kính lỏng: vệt sáng theo con trỏ, mép thấu kính
         "js/features/tone.js",             # đầu trang đổi sang kính tối khi nằm trên phần nền đen
-        "js/features/cursor.js",           # nhãn "Xem" đi theo con trỏ trên ảnh sản phẩm, danh mục
     ],
     # Chỉ trang sản phẩm (templates/shop/product.html), nạp sau site.js.
     "js/product.js": [

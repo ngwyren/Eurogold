@@ -17,15 +17,13 @@
 <link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/addons/RoundedBoxGeometry.js') }}">
 {% endblock %}
 {% block main %}
-{# 1. Mở đầu nền đen: tiêu đề lớn lệch trái, gian bếp 3D trải hết chiều ngang #}
+{# 1. Mở đầu nền đen: chỉ tiêu đề lớn lệch trái và gian bếp 3D trải hết chiều ngang (chủ shop bỏ các dòng chữ nhỏ 20/12) #}
 <section class="hero dark" data-tone="dark">
   <div class="wrap wide hero-top">
-    <p class="kicker">Eurogold · Phụ kiện tủ bếp chính hãng</p>
     <h1>
       <span class="ln"><span class="wd" style="--i:0">Gọn</span> <span class="wd" style="--i:1">gàng,</span></span>
       <span class="ln"><span class="wd" style="--i:2">từ</span> <span class="wd" style="--i:3">bên</span> <span class="wd" style="--i:4">trong</span></span>
     </h1>
-    <p class="hero-hint">Chọn một món trong gian bếp để xem phụ kiện</p>
   </div>
   <div class="k3" data-kitchen>
     <canvas class="k3-canvas" aria-hidden="true"></canvas>
@@ -39,16 +37,11 @@
       {% endfor %}
     </ol>
   </div>
-  <div class="wrap wide hero-foot" aria-hidden="true">
-    <span class="kicker bare">[ Kéo để xoay ]</span>
-    <span class="kicker bare">{{ zones|length }} món · {{ tiles|sum(attribute='count') }} sản phẩm</span>
-  </div>
 </section>
 
-{# 2. Về Eurogold: nhãn bên trái, câu chính và bốn con số bên phải #}
+{# 2. Về Eurogold: câu chính và bốn con số #}
 <section class="sec intro" aria-label="Cam kết của Eurogold">
   <div class="wrap wide intro-in">
-    <p class="kicker">01 · Về Eurogold</p>
     <div class="intro-body">
       <h2 class="lead rv">Phụ kiện tủ bếp, tủ áo chính hãng. Lắp đặt tận nhà, kiểm hàng khi nhận.</h2>
       <div class="promise">
@@ -61,20 +54,14 @@
   </div>
 </section>
 
-{# Dải chữ lớn chạy ngang theo cuộn trang, hai hàng ngược chiều (trang trí: trình đọc màn hình bỏ qua) #}
-<div class="marquee" aria-hidden="true">
-  {% for row in [0, 1] %}<div class="mq-row"><span>{% for _ in range(3) %}{% for t in tiles %}{{ t.label }}<i></i>{% endfor %}{% endfor %}</span></div>{% endfor %}
-</div>
-
 {# 3. Danh mục dạng bento: ô đầu (nhóm lớn nhất) to gấp bốn #}
 <section class="sec flush-top" id="danh-muc">
   <div class="wrap wide">
-    <div class="sec-head"><p class="kicker">02 · Danh mục</p><h2 class="h2 rv">Danh mục</h2></div>
+    <div class="sec-head"><h2 class="h2 rv">Danh mục</h2></div>
     <div class="cats">
       {% for t in tiles %}
       <a class="cat-tile rv" href="{{ url_for('shop.category', slug=t.slug) }}">
         <span class="im">{% if t.image %}<img src="{{ thumb(t.image) }}" alt="" loading="lazy" decoding="async">{% endif %}</span>
-        <span class="cat-n">{{ '%02d'|format(loop.index) }}</span>
         <span class="cat-label"><b>{{ t.label }}</b><small>{{ t.count }} sản phẩm</small></span>
         <span class="cat-go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span>
       </a>
@@ -87,7 +74,7 @@
 {% if featured %}
 <section class="sec flush-top">
   <div class="wrap wide">
-    <div class="sec-head"><p class="kicker">03 · Sản phẩm</p><h2 class="h2 rv">Bán chạy</h2></div>
+    <div class="sec-head"><h2 class="h2 rv">Bán chạy</h2></div>
     <div class="grid rows">{% for p in featured %}{{ card(p, loop.index0) }}{% endfor %}</div>
   </div>
 </section>
@@ -100,7 +87,6 @@
     <a class="spot rv" href="{{ url_for('shop.product', slug=spotlight.slug) }}">
       <span class="spot-im"><img src="{{ thumb(spotlight.image) }}" alt="" loading="lazy" decoding="async"{% if fill(spotlight.image) %} style="{{ fill(spotlight.image) }}"{% endif %}></span>
       <span class="spot-body">
-        <span class="kicker">04 · Tiêu điểm</span>
         <span class="spot-name">{{ spotlight.name }}</span>
         {% if spotlight.code %}<span class="spot-code">{{ spotlight.code }}</span>{% endif %}
         <span class="spot-pr">{% if spotlight.price %}{{ spotlight.price|vnd }}{% else %}Liên hệ báo giá{% endif %}</span>
@@ -114,7 +100,7 @@
 {% if sale %}
 <section class="sec flush-top">
   <div class="wrap wide">
-    <div class="sec-head"><p class="kicker">Khuyến mãi</p><h2 class="h2 rv">Giảm đến {{ sale[0].discount }}%</h2><a class="bracket" href="{{ url_for('shop.on_sale') }}">Tất cả</a></div>
+    <div class="sec-head"><h2 class="h2 rv">Giảm đến {{ sale[0].discount }}%</h2><a class="bracket" href="{{ url_for('shop.on_sale') }}">Tất cả</a></div>
     <div class="grid rows">{% for p in sale %}{{ card(p, loop.index0) }}{% endfor %}</div>
   </div>
 </section>
@@ -123,7 +109,7 @@
 {% if newest %}
 <section class="sec flush-top">
   <div class="wrap wide">
-    <div class="sec-head"><p class="kicker">05 · Hàng mới</p><h2 class="h2 rv">Mới về</h2></div>
+    <div class="sec-head"><h2 class="h2 rv">Mới về</h2></div>
     <div class="grid rows">{% for p in newest %}{{ card(p, loop.index0) }}{% endfor %}</div>
   </div>
 </section>
@@ -133,7 +119,7 @@
 {% if posts %}
 <section class="sec flush-top">
   <div class="wrap wide">
-    <div class="sec-head"><p class="kicker">06 · Tin tức</p><h2 class="h2 rv">Mẹo cho căn bếp</h2><a class="bracket" href="{{ url_for('content.news') }}">Tất cả</a></div>
+    <div class="sec-head"><h2 class="h2 rv">Mẹo cho căn bếp</h2><a class="bracket" href="{{ url_for('content.news') }}">Tất cả</a></div>
     <div class="posts">{% for x in posts %}
       <a class="post-card rv" href="{{ url_for('content.post', slug=x.slug) }}">
         <span class="post-im"><img src="{{ thumb(x.image) }}" alt="" loading="lazy" decoding="async"></span>
@@ -147,7 +133,6 @@
 <section class="visit dark sec" data-tone="dark">
   <div class="wrap wide visit-body">
     <div class="visit-head">
-      <p class="kicker">07 · Chi nhánh</p>
       <h2 class="h2">Liên hệ Eurogold</h2>
       <a class="btn go" href="{{ url_for('content.contact') }}">Liên hệ và catalogue<span class="ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
     </div>

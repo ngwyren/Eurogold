@@ -44,27 +44,48 @@
 ::view-transition-group(pimg){animation-duration:.5s;animation-timing-function:var(--ease-out);z-index:2;
   border-radius:var(--r);corner-shape:var(--smooth);overflow:clip}
 ::view-transition-old(pimg),::view-transition-new(pimg){height:100%;object-fit:cover;animation-duration:.5s}
-/* Tab danh mục (listing.html): chữ từng tab đứng yên tại chỗ, viên nền trượt sang tab mới chọn */
-.chip-pill{view-transition-name:chip-pill}
-.chip-pill ~ .chip{view-transition-class:chip}
-.chip-pill ~ a:nth-of-type(1){view-transition-name:chip-1}
-.chip-pill ~ a:nth-of-type(2){view-transition-name:chip-2}
-.chip-pill ~ a:nth-of-type(3){view-transition-name:chip-3}
-.chip-pill ~ a:nth-of-type(4){view-transition-name:chip-4}
-.chip-pill ~ a:nth-of-type(5){view-transition-name:chip-5}
-.chip-pill ~ a:nth-of-type(6){view-transition-name:chip-6}
-.chip-pill ~ a:nth-of-type(7){view-transition-name:chip-7}
-.chip-pill ~ a:nth-of-type(8){view-transition-name:chip-8}
-.chip-pill ~ a:nth-of-type(9){view-transition-name:chip-9}
-.chip-pill ~ a:nth-of-type(10){view-transition-name:chip-10}
-.chip-pill ~ a:nth-of-type(11){view-transition-name:chip-11}
-.chip-pill ~ a:nth-of-type(12){view-transition-name:chip-12}
-.chip-pill ~ a:nth-of-type(13){view-transition-name:chip-13}
-.chip-pill ~ a:nth-of-type(14){view-transition-name:chip-14}
-.chip-pill ~ a:nth-of-type(15){view-transition-name:chip-15}
-.chip-pill ~ a:nth-of-type(16){view-transition-name:chip-16}
-::view-transition-group(chip-pill){animation-duration:.5s;animation-timing-function:var(--spring)}
-::view-transition-group(*.chip){animation-duration:.5s;animation-timing-function:var(--spring)}
+/* Tab danh mục (listing.html): thanh tab đứng yên, chữ từng tab đứng yên tại chỗ, viên nền trượt sang tab mới chọn.
+   Thanh tab chứa nhóm của viên nền và các tab bên trong (view-transition-group:contain), nên lúc chuyển cảnh các tab
+   đang khuất ngoài mép cuộn vẫn bị thanh cắt. Trình duyệt chưa lồng nhóm được (Safari): không đặt tên cho viên nền và
+   từng tab, cả thanh mờ chuyển như một ảnh, không có tab nào bay ra ngoài thanh. */
+.tabbar{view-transition-name:tabbar}
+::view-transition-group(tabbar){animation-duration:.45s;animation-timing-function:var(--spring)}
+@supports (view-transition-group:contain){
+  .tabbar{view-transition-group:contain}
+  ::view-transition-group-children(tabbar){overflow:clip;border-radius:999px}
+  .chip-pill{view-transition-name:chip-pill}
+  .chip-pill ~ .chip{view-transition-class:chip}
+  .chip-pill ~ a:nth-of-type(1){view-transition-name:chip-1}
+  .chip-pill ~ a:nth-of-type(2){view-transition-name:chip-2}
+  .chip-pill ~ a:nth-of-type(3){view-transition-name:chip-3}
+  .chip-pill ~ a:nth-of-type(4){view-transition-name:chip-4}
+  .chip-pill ~ a:nth-of-type(5){view-transition-name:chip-5}
+  .chip-pill ~ a:nth-of-type(6){view-transition-name:chip-6}
+  .chip-pill ~ a:nth-of-type(7){view-transition-name:chip-7}
+  .chip-pill ~ a:nth-of-type(8){view-transition-name:chip-8}
+  .chip-pill ~ a:nth-of-type(9){view-transition-name:chip-9}
+  .chip-pill ~ a:nth-of-type(10){view-transition-name:chip-10}
+  .chip-pill ~ a:nth-of-type(11){view-transition-name:chip-11}
+  .chip-pill ~ a:nth-of-type(12){view-transition-name:chip-12}
+  .chip-pill ~ a:nth-of-type(13){view-transition-name:chip-13}
+  .chip-pill ~ a:nth-of-type(14){view-transition-name:chip-14}
+  .chip-pill ~ a:nth-of-type(15){view-transition-name:chip-15}
+  .chip-pill ~ a:nth-of-type(16){view-transition-name:chip-16}
+}
+/* Viên nền trượt như một khối đặc: khung bay tự bo tròn và cắt, hai ảnh chụp (cũ hẹp, mới rộng) phủ kín khung.
+   Trước đây ảnh chụp giữ tỉ lệ nên khi khung đổi bề rộng, ảnh cũ phình thành một mảng xám treo dưới hàng tab. */
+::view-transition-group(chip-pill){animation-duration:.45s;animation-timing-function:var(--spring)}
+::view-transition-image-pair(chip-pill){border-radius:999px;overflow:clip;animation:pill-liquid .45s ease-out both}
+::view-transition-old(chip-pill),::view-transition-new(chip-pill){width:100%;height:100%;object-fit:cover}
+/* Như giọt nước: lúc bắt đầu trượt viên nền dẹt và dài ra một chút, tới nơi thì đầy lại */
+@keyframes pill-liquid{28%{scale:1.05 .84}}
+::view-transition-group(*.chip){animation-duration:.45s;animation-timing-function:var(--spring)}
+/* Chuyển tab trong cùng nhóm danh mục (html.vt-tab, gắn bởi page-transition.js): nội dung mờ chuyển tại chỗ, không trượt
+   lên xuống, vì hàng tab đứng yên mà phần còn lại nhảy 14px thì nhìn giật */
+.vt-tab::view-transition-old(root){animation:vt-fade-out .14s ease-in both}
+.vt-tab::view-transition-new(root){animation:vt-fade-in .32s var(--ease-out) .08s both}
+@keyframes vt-fade-out{to{opacity:0}}
+@keyframes vt-fade-in{from{opacity:0}}
 
 /* ── Chuyển động theo cuộn (chỉ CSS, chạy trên luồng đồ họa) ──
    Tiêu đề đầu trang lùi lên, khối liên hệ đen mở rộng ra hai mép, chữ EUROGOLD trồi lên từng chữ cái.
@@ -85,12 +106,6 @@
     @keyframes boxOut{
       from{clip-path:inset(0 0 round 0)}
       to{clip-path:inset(0 clamp(12px,4vw,72px) round var(--r-lg))}}
-    /* Dải chữ: hai hàng trượt ngược chiều theo thanh cuộn (không chạy vòng mãi) */
-    .marquee{view-timeline:--mq}
-    .mq-row span{animation:mqLeft linear both;animation-timeline:--mq;animation-range:cover}
-    .mq-row + .mq-row span{animation-name:mqRight}
-    @keyframes mqLeft{from{transform:translateX(0)}to{transform:translateX(-22%)}}
-    @keyframes mqRight{from{transform:translateX(-22%)}to{transform:translateX(0)}}
     .ftr-mark{view-timeline:--mark}
     .ftr-mark i{animation:letterUp linear both;animation-timeline:--mark;
       animation-range:entry calc(var(--k) * 6%) entry calc(55% + var(--k) * 6%)}
