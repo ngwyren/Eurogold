@@ -2,15 +2,28 @@
    Template: macro card() trong templates/macros.html. Nút + thêm nhanh vào giỏ: assets/js/features/cart.js. */
 /* Số cột cố định 4 / 4 / 2 (không tự co theo bề rộng). 20/12: máy tính từ 5 xuống 4 cột, khoảng cách rộng hơn, cho ảnh
    to và trang thoáng. 40 thẻ mỗi trang (PER_PAGE, store/catalog.py) chia hết cho 4 và 2, nên trang nào cũng đủ hàng,
-   trừ trang cuối. Lưới không phân trang (.grid.rows, 10 thẻ): ở 4 cột bớt 2 thẻ cuối cho đủ 2 hàng. */
+   trừ trang cuối. */
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(32px,3.4vw,52px) clamp(16px,1.8vw,28px)}
-.grid.rows > :nth-child(n+9){display:none}
 @media (max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}}
-/* Lưới 10 thẻ ở trang chủ theo ba cỡ của Framer: máy tính 4 cột x 2, iPad 3 cột x 3 (bớt thẻ cuối), điện thoại 2 cột x 5 */
-@media (min-width:810px) and (max-width:1199px){.grid.rows{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .grid.rows > :nth-child(n+9){display:revert}.grid.rows > :nth-child(n+10){display:none}}
-@media (max-width:809px){.grid.rows{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}
-  .grid.rows > :nth-child(n+9){display:revert}}
+/* Lưới không phân trang (.grid.rows: trang chủ, "Có thể bạn cần", tối đa 10 thẻ) theo ba cỡ của Framer, hàng nào cũng đủ
+   thẻ: máy tính 4 cột x 2, iPad 3 cột x 3, điện thoại 2 cột x 5. Thẻ dư ra khỏi hàng cuối thì ẩn; khi danh sách có ít
+   hơn một lưới đầy thì giữ số hàng đủ lớn nhất (":first-child:nth-last-child(-n+7) ~" nghĩa là: cả lưới có nhiều nhất 7
+   thẻ). Ba khoảng bề rộng tách rời nhau và chỉ dùng display:none: không có luật nào phải bật thẻ lại. Đừng dùng
+   display:revert để bật lại, vì nó trả thẻ về display:block của <article>, mất lưới bên trong thẻ và ảnh hết vuông. */
+@media (min-width:1200px){
+  .grid.rows > :nth-child(n+9),
+  .grid.rows > :first-child:nth-last-child(-n+7) ~ :nth-child(n+5){display:none}
+}
+@media (min-width:810px) and (max-width:1199px){
+  .grid.rows{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grid.rows > :nth-child(n+10),
+  .grid.rows > :first-child:nth-last-child(-n+8) ~ :nth-child(n+7),
+  .grid.rows > :first-child:nth-last-child(-n+5) ~ :nth-child(n+4){display:none}
+}
+@media (max-width:809px){
+  .grid.rows{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}
+  .grid.rows > :last-child:nth-child(odd):not(:first-child){display:none}
+}
 .card{display:grid;gap:12px;align-content:start;min-width:0;position:relative}
 
 /* ── Ảnh: thu vừa trọn khung, không cắt (20/12); nền khung trắng nên phần dư của ảnh nền trắng hòa vào khung.

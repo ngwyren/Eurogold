@@ -83,6 +83,17 @@ class AssetsTest(StoreTest):
                 css = re.sub(r"(-webkit-)?mask(-image)?:[^;}]*", "", css)
                 self.assertEqual(re.findall(r"#[0-9a-fA-F]{3,8}\b", css), [], rel)
 
+    def test_hidden_cards_are_never_reverted(self):
+        """Phần tử ẩn theo cỡ màn hình không được bật lại bằng display:revert: giá trị đó trả thẻ <article> về
+        display:block, thẻ mất lưới bên trong và ảnh hết vuông (lỗi ở lưới 3 cột, 20/12). Chia các khoảng bề rộng
+        tách rời nhau và chỉ dùng display:none."""
+        for folder, _, files in os.walk(os.path.join(SRC, "css")):
+            for f in files:
+                rel = os.path.relpath(os.path.join(folder, f), SRC)
+                with open(os.path.join(folder, f), encoding="utf-8") as fh:
+                    css = re.sub(r"/\*.*?\*/", "", fh.read(), flags=re.S)
+                self.assertNotIn("display:revert", css, rel)
+
 
 class MotionConventionTest(StoreTest):
     def read_tree(self, sub, ext):
