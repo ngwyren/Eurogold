@@ -30,7 +30,7 @@ EG.feature("gallery", function () {
   function go(i) {
     if (!figures.length) return;
     current = (i + figures.length) % figures.length;
-    track.scrollTo({ left: current * track.clientWidth, behavior: EG.behavior });
+    track.scrollTo({ left: figures[current].offsetLeft - figures[0].offsetLeft, behavior: EG.behavior });   // có khe giữa ảnh (product.css)
     mark();
   }
 
@@ -39,7 +39,8 @@ EG.feature("gallery", function () {
   track.addEventListener("scroll", function () {
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(function () {
-      var i = Math.round(track.scrollLeft / track.clientWidth);
+      var step = figures.length > 1 ? figures[1].offsetLeft - figures[0].offsetLeft : 1;
+      var i = Math.round(track.scrollLeft / step);
       if (i !== current) { current = i; mark(); }
     }, 80);
   }, { passive: true });

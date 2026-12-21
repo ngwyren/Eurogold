@@ -36,9 +36,9 @@ function start(root) {
   const coarse = matchMedia('(pointer: coarse)').matches;
   // ?render: chụp hình món cho trang danh mục (static/kitchen): không viền sáng quanh món, không tự giới thiệu
   const still = /[?&]render\b/.test(location.search);
-  /* ?render&scene=tu-ao: tủ áo 3D thay cho gian bếp (21/12), chỉ để chụp hình món cho sáu danh mục phụ kiện tủ áo
-     (static/kitchen/). Trang chủ vẫn chỉ có gian bếp; mã tủ áo chỉ chạy khi có tham số này. ?open=<món>: mở sẵn món đó. */
-  const WARD = still && /[?&]scene=tu-ao\b/.test(location.search);
+  /* Tủ áo 3D thay cho gian bếp (21/12): trang Phụ kiện tủ áo (data-kitchen="tu-ao", templates/shop/listing.html), và
+     ?render&scene=tu-ao để chụp hình món cho sáu danh mục tủ áo (static/kitchen/). ?open=<món>: mở sẵn món đó. */
+  const WARD = root.dataset.kitchen === 'tu-ao' || (still && /[?&]scene=tu-ao\b/.test(location.search));
 
   let renderer;
   try {
@@ -430,9 +430,12 @@ function start(root) {
     [board, board2, kettle, plant].forEach(o => { o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); kitchen.add(o); });
   }
 
-  /* ── Led trắng chân tủ: dải sáng dưới chân tủ dưới, hắt một vệt sáng mờ ra sàn (vẽ giả, không tốn đèn) ── */
+  /* ── Led trắng chân tủ: dải sáng dưới chân tủ dưới, hắt một vệt sáng mờ ra sàn (vẽ giả, không tốn đèn) ──
+     toe: tủ áo (WARD) lấy lại ba món này, thu ngắn cho vừa chân tủ áo */
+  const toe = {};
   {
-    kitchen.add(at(new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.014, 0.01), M.ledBlue), 0.6, 0.014, 0.53));
+    const strip = at(new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.014, 0.01), M.ledBlue), 0.6, 0.014, 0.53);
+    kitchen.add(strip);
     // Quầng nằm sát ngay sau dải đèn: đặt xa thì nhìn nghiêng là lệch khỏi đèn, đặt trước thì cộng màu thành xanh ngọc
     const toeGlow = at(halo(4.7, 0.22, '#ffffff', 0.45), 0.6, 0.014, 0.524);
     kitchen.add(toeGlow);
@@ -452,7 +455,9 @@ function start(root) {
     pool.rotation.x = -Math.PI / 2;          // mép sáng (trên canvas) quay về phía chân tủ
     kitchen.add(pool);
     const toeLit = M.ledBlue.color.clone();
-    dimmers.push(k => { M.ledBlue.color.lerpColors(LED_OFF, toeLit, k); toeGlow.material.opacity = 0.45 * k; pool.material.opacity = 0.4 * k; });
+    Object.assign(toe, { parts: [[strip, 4.6], [toeGlow, 4.7], [pool, 5.1]],
+      dim: k => { M.ledBlue.color.lerpColors(LED_OFF, toeLit, k); toeGlow.material.opacity = 0.45 * k; pool.material.opacity = 0.4 * k; } });
+    dimmers.push(toe.dim);
   }
 
   /* ── Sàn bóng: sàn đen đánh bóng soi hình gian bếp (chân tủ, dải led, mặt tủ dưới), càng xa chân tủ càng nhoè và tan
@@ -1084,7 +1089,7 @@ function start(root) {
     });
   }
 
-  /* ── Tủ áo 3D (21/12, chỉ dùng khi chụp hình: xem WARD) ──
+  /* ── Tủ áo 3D (21/12, xem WARD) ──
      Tủ áo mở (không cánh) kiểu dòng Lumiere của Eurogold: khung đen, lưng gỗ óc chó, phụ kiện khung nhôm xám đậm lót da
      màu bò. Ba khoang rộng 1 m, cao 2.4 m, sâu 0.56 m. Trái: giá treo nâng hạ (trên), giá giày kéo (dưới). Giữa: thanh
      treo áo dài, rồi ba ngăn kéo khay trang sức, vắt quần âu, giỏ đồ gấp. Phải: kệ đồ gấp, cầu là gấp âm tủ. */
@@ -1104,6 +1109,9 @@ function start(root) {
     ward.add(at(rbox(3.025, 0.04, WD, M.front, 0.003), 0, WH - 0.02, WD / 2));
     ward.add(at(rbox(3.0, 0.08, WD - 0.05, M.body, 0.002), 0, 0.04, (WD - 0.05) / 2));
     ward.add(at(rbox(3.0, 0.02, WD, M.front, 0.002), 0, 0.09, WD / 2));
+    // Led chân tủ như gian bếp: dải sáng dưới chân tủ, vệt sáng hắt ra sàn
+    for (const [o, w] of toe.parts) { ward.add(o); o.position.x = 0; o.position.z += WD - 0.045 - 0.53; o.scale.x = (w - 1.65) / w; }
+    dimmers.push(toe.dim);
     for (const cx of [-1, 0, 1]) {
       ward.add(at(rbox(0.975, WH - 0.12, 0.015, walnut, 0.002), cx, 0.1 + (WH - 0.12) / 2, 0.008));
       const mat = M.led.clone(), lit = mat.color.clone();
@@ -1135,12 +1143,16 @@ function start(root) {
     };
     function rodMesh(len) { return new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, len, 6), M.steel); }
 
-    /* 1. Giá treo nâng hạ (khoang trái, trên): thanh treo trên hai tay đòn xám đậm gắn hai hông tủ. Mở: tay đòn kéo thanh
-          treo ra trước rồi hạ xuống ngang tầm tay, đèn led trên nóc vẫn rọi áo. */
+    /* 1. Giá treo nâng hạ (khoang trái, trên), theo cơ cấu thật: hai hộp giảm chấn gắn hai hông tủ ở lưng chừng, mỗi hộp
+          một tay đòn dựng đứng đỡ hai đầu thanh treo, giữa thanh có tay kéo thả xuống. Đóng: tay đòn đứng thẳng, thanh treo
+          sát nóc, áo treo trên kệ. Kéo tay kéo: tay đòn quay quanh trục ở hộp, thanh treo đi một vòng cung ra trước rồi hạ
+          xuống ngang tầm tay (chủ shop 21/12: trước đây tay đòn gắn trên nóc, lúc đóng nằm ngang, chạy sai). */
     {
-      const cx = -1, P = new THREE.Vector3(0, WH - 0.16, 0.1);
+      const cx = -1, P = new THREE.Vector3(0, 1.54, 0.2), L = 0.7, SWING = 2.0;      // trục quay, dài tay đòn, góc mở (rad)
       const lift = new THREE.Group(), arms = [];
       lift.add(at(rbox(0.94, 0.022, 0.022, anth, 0.008), 0, 0, 0));
+      const pull = at(rbox(0.016, 0.34, 0.016, anth, 0.006), 0, -0.18, 0.03);          // tay kéo giữa thanh
+      pull.rotation.x = -0.12; lift.add(pull, at(rbox(0.05, 0.016, 0.03, anth, 0.006), 0, -0.36, 0.05));
       ['#f3f1ec', '#e7e1d3', '#cdd6e0', '#f6f6f3', '#d8c9b0', '#2e3b52'].forEach((c, i) => {
         const sh = at(shirt(c), -0.36 + i * 0.145, 0, 0);
         sh.rotation.y = 1.05;
@@ -1148,26 +1160,26 @@ function start(root) {
       });
       ward.add(lift);
       for (const s of [-1, 1]) {
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1, 0.045), anth);
+        ward.add(at(rbox(0.04, 0.26, 0.075, anth, 0.01), cx + s * 0.466, P.y - 0.07, P.z));   // hộp giảm chấn trên hông tủ
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.02, 1, 0.03), anth);
         arm.castShadow = true;
         ward.add(arm); arms.push([arm, s]);
       }
       const place = t => {
-        const e = ease(t), y = WH - 0.42 - 0.5 * e, z = 0.3 + 0.36 * e;
+        const a = SWING * ease(t), y = P.y + L * Math.cos(a), z = P.z + L * Math.sin(a);
         lift.position.set(cx, y, z);
         for (const [arm, s] of arms) {
-          const dy = y - P.y, dz = z - P.z, len = Math.hypot(dy, dz);
-          arm.position.set(cx + s * 0.47, (y + P.y) / 2, (z + P.z) / 2);
-          arm.scale.y = len;
-          arm.rotation.x = Math.atan2(dz, -dy);
+          arm.position.set(cx + s * 0.45, (y + P.y) / 2, (z + P.z) / 2);
+          arm.scale.y = L;
+          arm.rotation.x = a;
         }
       };
       place(0);
       shelf(cx, 1.42);
       zone('hang', {
         hit: [cx - 0.5, 1.44, cx + 0.5, WH - 0.04, FZ],
-        edges: [[lift, 0.96, 0.75, 0.45, 0, -0.4, 0]],
-        frame: [1.65, 1.6], drop: 0.42,
+        edges: [[lift, 0.96, 0.78, 0.45, 0, -0.38, 0]],
+        frame: [1.75, 1.75], drop: 0.95,
         open: place,
       });
     }
@@ -1208,7 +1220,7 @@ function start(root) {
       shelf(0, 0.98); shelf(0, 2.08);
       ward.add(at(rbox(0.95, 0.02, 0.02, anth, 0.008), 0, 1.98, 0.28));
       ['#1f2128', '#8a7a66', '#3c4453', '#d9d2c4'].forEach((c, i) => {
-        const sh = at(shirt(c, 0.42), -0.3 + i * 0.19, 1.98, 0.28);
+        const sh = at(shirt(c, 0.26), -0.3 + i * 0.19, 1.98, 0.28);     // vạt áo dừng trên kệ 0.98 m
         sh.rotation.y = 1.1; ward.add(sh);
       });
       stack(-0.25, 2.09, 0.28, ['#e9e4d8', '#c7c0b2', '#9b8f7d', '#2b2d33']);
@@ -1427,7 +1439,7 @@ function start(root) {
     setRatio(ratioFor(false));
     camera.aspect = w / h;
     view.narrow = NARROW.matches;
-    const width = WARD ? 3.5 : 5.55, height = WARD ? 2.75 : 2.75;
+    const width = WARD ? 3.3 : 5.55, height = WARD ? 2.55 : 2.75;
     view.dist = Math.max(width / 2 / (TAN * camera.aspect), height / 2 / TAN) + 0.4;
     camera.updateProjectionMatrix();
     needs = true;
@@ -1465,7 +1477,7 @@ function start(root) {
       zones.get(active).goal = 1;
       const a = linkOf(active);
       cardState.key = active;
-      if (a) {                                          // tủ áo (WARD) không có nút món: không có nhãn
+      if (a) {                                          // lúc chụp hình (?render) không có nút món: không có nhãn
         tip.querySelector('b').textContent = a.querySelector('b').textContent;
         tip.querySelector('small').textContent = a.querySelector('small').textContent;
         tip.href = a.href;
@@ -1490,7 +1502,8 @@ function start(root) {
      dừng hẳn. Điện thoại: máy quay tiến tới từng món như khi khách chạm (chủ shop muốn thấy gần, 21/12), mỗi món lâu hơn
      một chút vì máy quay mất gần một giây để tới.
      Người bật "giảm chuyển động": không chạy. ── */
-  const TOUR = ['pantry', 'bowl', 'hood', 'hob', 'cutlery', 'pots', 'dish', 'sink', 'bottle', 'spice-up', 'spice', 'hinge', 'glass', 'bin', 'rice', 'corner'].filter(k => zones.has(k) && linkOf(k));
+  const TOUR = (WARD ? ['hang', 'shoe', 'trouser', 'jewel', 'basket', 'iron']
+    : ['pantry', 'bowl', 'hood', 'hob', 'cutlery', 'pots', 'dish', 'sink', 'bottle', 'spice-up', 'spice', 'hinge', 'glass', 'bin', 'rice', 'corner']).filter(k => zones.has(k) && linkOf(k));
   const tour = { on: false, i: 0, timer: 0, done: reduce || still || !TOUR.length, touched: false };
   const tourStep = () => {
     tour.timer = 0;

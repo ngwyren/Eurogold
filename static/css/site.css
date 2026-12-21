@@ -879,6 +879,10 @@ main:has(> .visit:last-child) + .ftr{margin-top:0;border-top:1px solid var(--lin
 
 /* Hình món trong gian bếp 3D (trang danh mục ứng với một món của bếp ở trang chủ). Nền đêm như khung bếp, ảnh
    vừa khung không bị cắt. Hai món cùng danh mục (giá gia vị) thì đặt cạnh nhau. */
+/* Tủ áo 3D (trang Phụ kiện tủ áo): mở đầu nền đen như trang chủ (.hero, pages/home.css; .k3, pages/kitchen.css).
+   Tủ áo hẹp hơn gian bếp (3 m, cao 2.4 m) nên khung vẽ trên điện thoại cao hơn để tủ hiện trọn mà không quá nhỏ */
+@media (max-width:809px){.ward .k3-canvas{height:82vw}}
+.hero + .wrap .tabbar{margin-top:clamp(12px,2vw,24px)}
 .scenes{display:grid;gap:10px;max-width:760px;margin:18px auto 8px}
 .scenes.two{grid-template-columns:1fr 1fr}
 .scene{margin:0;aspect-ratio:1600/992;border-radius:var(--r);corner-shape:var(--smooth);overflow:clip;background:var(--night)}
@@ -904,7 +908,9 @@ main:has(> .visit:last-child) + .ftr{margin-top:0;border-top:1px solid var(--lin
 .g-main{position:relative;border-radius:var(--r);corner-shape:var(--smooth);background:var(--plate);overflow:hidden}
 .g-main::after{content:"";position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);pointer-events:none;z-index:1}
-.g-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth}
+/* Khe 6px giữa các ảnh: khung ảnh rộng lẻ (vd. 324.33px) nên vị trí dừng lệch dưới 1px, ảnh bên cạnh lấn vào mép
+   thành một đường kẻ (ảnh đen sát ảnh trắng: đường đen, chủ shop báo 21/12). Có khe thì chỗ lệch chỉ là nền. */
+.g-track{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth}
 .g-track figure{margin:0;flex:0 0 100%;aspect-ratio:1/1;scroll-snap-align:center;display:grid;place-items:center;overflow:hidden;
   border-radius:var(--r);corner-shape:var(--smooth)}   /* mỗi ảnh tự bo góc: dải ảnh cuộn là lớp riêng, không chờ mặt nạ của .g-main */
 .g-zoom{position:relative;isolation:isolate;display:block;width:100%;height:100%;cursor:zoom-in}
