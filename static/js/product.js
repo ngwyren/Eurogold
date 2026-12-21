@@ -105,8 +105,8 @@ EG.feature("buy", function () {
     if (now) now.textContent = vnd(price);
     if (stickyPrice) stickyPrice.textContent = vnd(price);
     if (old) { EG.show(old, discount); if (discount) old.textContent = vnd(regular); }
-    if (save) { EG.show(save, discount); if (discount) save.textContent = "Tiết kiệm " + vnd(regular - price) + " (" + discount + "%)"; }
-    if (sku && opt.dataset.sku) sku.textContent = "Mã: " + opt.dataset.sku;
+    if (save) { EG.show(save, discount); if (discount) save.textContent = EG.t("Tiết kiệm") + " " + vnd(regular - price) + " (" + discount + "%)"; }
+    if (sku && opt.dataset.sku) sku.textContent = EG.t("Mã:") + " " + opt.dataset.sku;
     if (opt.dataset.image && EG.gallery) {
       var k = EG.gallery.find(opt.dataset.image);
       if (k >= 0) EG.gallery.go(k);
@@ -120,7 +120,7 @@ EG.feature("buy", function () {
     EG.$("#optLabel").scrollIntoView({ block: "center", behavior: EG.behavior });
     var first = opts.filter(function (o) { return !o.disabled; })[0];
     if (first) first.focus({ preventScroll: true });
-    picked.textContent = "Vui lòng chọn một phân loại";
+    picked.textContent = EG.t("Vui lòng chọn một phân loại");
     picked.classList.add("need");
     clearTimeout(remindTimer);
     remindTimer = setTimeout(function () { picked.classList.remove("need"); }, 2200);
@@ -145,7 +145,7 @@ EG.feature("buy", function () {
   if (copyBtn) {
     var label = copyBtn.querySelector("span"), idle = label.textContent, copyT;
     var copied = function (ok) {
-      label.textContent = ok ? "Đã chép, dán vào Zalo để hỏi giá" : "Chưa chép được, hãy chụp màn hình gửi Zalo";
+      label.textContent = ok ? EG.t("Đã chép, dán vào Zalo để hỏi giá") : EG.t("Chưa chép được, hãy chụp màn hình gửi Zalo");
       copyBtn.classList.toggle("done", ok);
       clearTimeout(copyT);
       copyT = setTimeout(function () { label.textContent = idle; copyBtn.classList.remove("done"); }, 2600);

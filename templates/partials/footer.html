@@ -7,26 +7,28 @@
         <a class="brand" href="{{ url_for('shop.home') }}">EUROGOLD</a>
         <address>
           <span><b>{{ cfg.COMPANY }}</b></span>
-          {% for b in cfg.BRANCHES %}<span><b>Chi nhánh {{ b.city }}:</b> {{ b.address }} · {{ b.phone }}</span>{% endfor %}
-          <span>Tổng đài {{ cfg.HOTLINE }} · {{ cfg.EMAIL }}</span>
+          {% for b in cfg.BRANCHES %}<span><b>{{ _("Chi nhánh %(city)s", city=_(b.city)) }}:</b> {{ b.address }} · {{ b.phone }}</span>{% endfor %}
+          <span>{{ _("Tổng đài") }} {{ cfg.HOTLINE }} · {{ cfg.EMAIL }}</span>
         </address>
       </div>
-      <div><h2>Mua sắm</h2><ul>
+      <div><h2>{{ _("Mua sắm") }}</h2><ul>
         {% for g in MENU[:5] %}<li><a href="{{ url_for('shop.category', slug=g.slug) }}">{{ g.label }}</a></li>{% endfor %}
-        {% if has_sale %}<li><a href="{{ url_for('shop.on_sale') }}">Khuyến mãi</a></li>{% endif %}
+        {% if has_sale %}<li><a href="{{ url_for('shop.on_sale') }}">{{ _("Khuyến mãi") }}</a></li>{% endif %}
       </ul></div>
-      <div><h2>Hỗ trợ khách hàng</h2><ul>
-        {% if not cfg.STATIC_SITE %}<li><a href="{{ url_for('orders.lookup') }}">Tra cứu đơn hàng</a></li>{% endif %}
-        {% for s, t in PAGE_LINKS if s.startswith('huong-dan') %}<li><a href="{{ url_for('content.page', slug=s) }}">{{ t }}</a></li>{% endfor %}
-        <li><a href="{{ url_for('content.contact') }}">Liên hệ và catalogue</a></li>
-        <li><a href="{{ url_for('content.news') }}">Tin tức</a></li>
+      <div><h2>{{ _("Hỗ trợ khách hàng") }}</h2><ul>
+        {% if not cfg.STATIC_SITE %}<li><a href="{{ url_for('orders.lookup') }}">{{ _("Tra cứu đơn hàng") }}</a></li>{% endif %}
+        {% for s, t in PAGE_LINKS if s.startswith('huong-dan') %}<li><a href="{{ url_for('content.page', slug=s) }}">{{ tname('pages', s, t) }}</a></li>{% endfor %}
+        <li><a href="{{ url_for('content.contact') }}">{{ _("Liên hệ và catalogue") }}</a></li>
+        <li><a href="{{ url_for('content.news') }}">{{ _("Tin tức") }}</a></li>
       </ul></div>
-      <div><h2>Chính sách</h2><ul>
-        {% for s, t in PAGE_LINKS if s.startswith('chinh-sach') %}<li><a href="{{ url_for('content.page', slug=s) }}">{{ t|replace('Chính sách ', '')|capitalize }}</a></li>{% endfor %}
-        <li><a href="{{ url_for('content.page', slug='gioi-thieu') }}">Về Eurogold</a></li>
+      <div><h2>{{ _("Chính sách") }}</h2><ul>
+        {% for s, t in PAGE_LINKS if s.startswith('chinh-sach') %}<li><a href="{{ url_for('content.page', slug=s) }}">{{ tname('pages', s, t|replace('Chính sách ', '')|capitalize) }}</a></li>{% endfor %}
+        <li><a href="{{ url_for('content.page', slug='gioi-thieu') }}">{{ _("Về Eurogold") }}</a></li>
       </ul></div>
     </div>
-    <div class="legal"><span>© {{ year }} {{ cfg.COMPANY }}</span><span>Phụ kiện Eurogold chính hãng</span></div>
+    <div class="legal"><span>© {{ year }} {{ cfg.COMPANY }}</span>
+      <span class="langs">{% for l in lang_links() %}<a href="{{ l.url }}" lang="{{ l.html }}" hreflang="{{ l.html }}"{% if l.on %} aria-current="true"{% endif %}>{{ l.label }}</a>{% endfor %}</span>
+      <span>{{ _("Phụ kiện Eurogold chính hãng") }}</span></div>
   </div>
   <div class="ftr-mark" aria-hidden="true"><span class="mark"><i style="--k:0">E</i><i style="--k:1">U</i><i style="--k:2">R</i><i style="--k:3">O</i><i style="--k:4">G</i><i style="--k:5">O</i><i style="--k:6">L</i><i style="--k:7">D</i></span>
   </div>

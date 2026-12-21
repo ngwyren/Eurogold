@@ -6,7 +6,9 @@ from functools import lru_cache
 
 from flask import current_app, g
 
+from . import i18n
 from .db import fold, get_db
+from .i18n import N_
 
 # Menu chính: thứ tự nhóm lớn và các danh mục con, theo menu "Sản phẩm" của eurogold.com.vn (12/12/2026).
 MENU = [
@@ -36,11 +38,11 @@ SHORT_NAMES = {
 
 # Khóa → (nhãn, ORDER BY). Khóa không bao giờ rỗng: lựa chọn của khách luôn nằm trên URL và giữ qua các trang.
 SORTS = {
-    "noi-bat": ("Nổi bật", "p.featured DESC, p.position"),
-    "moi": ("Mới nhất", "p.id DESC"),
-    "gia-tang": ("Giá thấp đến cao", "CASE WHEN p.price=0 THEN 1 ELSE 0 END, p.price"),
-    "gia-giam": ("Giá cao đến thấp", "p.price DESC"),
-    "giam-gia": ("Giảm nhiều nhất", "(p.regular_price - p.price) * 1.0 / MAX(p.regular_price,1) DESC, p.position"),
+    "noi-bat": (N_("Nổi bật"), "p.featured DESC, p.position"),
+    "moi": (N_("Mới nhất"), "p.id DESC"),
+    "gia-tang": (N_("Giá thấp đến cao"), "CASE WHEN p.price=0 THEN 1 ELSE 0 END, p.price"),
+    "gia-giam": (N_("Giá cao đến thấp"), "p.price DESC"),
+    "giam-gia": (N_("Giảm nhiều nhất"), "(p.regular_price - p.price) * 1.0 / MAX(p.regular_price,1) DESC, p.position"),
 }
 
 PER_PAGE = 40                 # chia hết cho 5, 4 và 2 cột của lưới thẻ (components/card.css)
@@ -53,7 +55,8 @@ def sort_key(value, default="noi-bat"):
 
 
 def display_name(cat):
-    return SHORT_NAMES.get(cat["slug"], cat["name"])
+    """Tên gọn như trên menu; ở ngôn ngữ khác là tên đã dịch (data/i18n/catalog.<ngôn ngữ>.json)."""
+    return i18n.tname("categories", cat["slug"], SHORT_NAMES.get(cat["slug"], cat["name"]))
 
 
 def thumb(src):
@@ -96,6 +99,8 @@ def product_row(r):
     reg, price = p.get("regular_price") or 0, p.get("price") or 0
     p["discount"] = round((1 - price / reg) * 100) if reg and price and reg > price else 0
     p["code"] = product_code(p.get("name"), p.get("sku"))
+    p["name_vi"] = p.get("name")       # tên gốc: gom dòng sản phẩm (name_stem) và lưu vào đơn hàng luôn theo tên này
+    p["name"] = i18n.tname("products", p.get("slug"), p.get("name"))
     return p
 
 
@@ -115,7 +120,7 @@ def with_family_counts(products):
     """Gắn fam_n (số mẫu cùng dòng) và stem cho từng sản phẩm."""
     counts = stem_counts() if products else {}
     for p in products:
-        p["stem"] = name_stem(p["name"])
+        p["stem"] = name_stem(p["name_vi"])
         p["fam_n"] = counts.get(p["stem"], 1)
     return products
 
@@ -136,7 +141,7 @@ def one_per_family(products, limit):
 
 def family(p, limit=16):
     """Các sản phẩm cùng dòng (cùng tên, khác mã/kích thước), kể cả sản phẩm đang xem."""
-    stem = name_stem(p["name"])
+    stem = name_stem(p["name_vi"])
     if not stem:
         return []
     rows = get_db().execute("SELECT * FROM products WHERE visible=1").fetchall()
@@ -164,7 +169,8 @@ def pricing():
 def all_categories():
     """slug → danh mục. Đọc một lần cho mỗi yêu cầu."""
     if "categories" not in g:
-        g.categories = {r["slug"]: dict(r) for r in get_db().execute("SELECT * FROM categories")}
+        g.categories = {r["slug"]: dict(r, name=i18n.tname("categories", r["slug"], r["name"]))
+                        for r in get_db().execute("SELECT * FROM categories")}
     return g.categories
 
 
@@ -224,11 +230,14 @@ def list_products(cat_ids=None, q=None, sort="", page=1, per_page=PER_PAGE, feat
         args += list(cat_ids)
     if q:
         words = fold(q).split()
-        if not words:
-            where.append("0")   # chỉ toàn dấu hoặc ký tự bị bỏ khi chuẩn hoá: không khớp gì, không trả cả kho
-        for word in words:
-            where.append("p.search LIKE ? ESCAPE '\\'")
-            args.append(f"%{like_escape(word)}%")
+        # không còn từ nào (chỉ toàn dấu, hoặc chữ bị bỏ khi chuẩn hoá): điều kiện là "0", không khớp gì, không trả cả kho
+        likes = " AND ".join(["p.search LIKE ? ESCAPE '\\'"] * len(words)) or "0"
+        args += [f"%{like_escape(word)}%" for word in words]
+        slugs = i18n.search_slugs(q)        # ngôn ngữ khác: thêm sản phẩm có tên đã dịch khớp từ khoá
+        if slugs:
+            likes = f"({likes} OR p.slug IN ({','.join('?' * len(slugs))}))"
+            args += slugs
+        where.append(likes)
     if featured:
         where.append("p.featured=1")
     if on_sale:
@@ -251,7 +260,7 @@ def get_product(slug):
     p = product_row(r)
     p["variations"] = [dict(v) for v in db.execute(
         "SELECT * FROM variations WHERE product_id=? ORDER BY position", (p["id"],))]
-    p["categories"] = [dict(c) for c in db.execute(
+    p["categories"] = [dict(c, name=i18n.tname("categories", c["slug"], c["name"])) for c in db.execute(
         "SELECT c.* FROM categories c JOIN product_categories pc ON pc.category_id=c.id WHERE pc.product_id=?", (p["id"],))]
     return p
 

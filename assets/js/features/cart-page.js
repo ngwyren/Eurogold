@@ -14,8 +14,8 @@ EG.feature("cart-page", function () {
     EG.$("#sumTotal").textContent = d.total;
     EG.$("#shipBar").classList.toggle("done", !d.free_left);
     EG.$("#shipText").innerHTML = d.free_left
-      ? "Thêm <b>" + EG.esc(d.free_left_text) + "</b> để miễn phí giao hàng"
-      : "Được miễn phí giao hàng";
+      ? EG.t("Thêm %(amount)s để miễn phí giao hàng", { amount: "<b>" + EG.esc(d.free_left_text) + "</b>" })
+      : EG.t("Được miễn phí giao hàng");
     EG.$("#shipFill").style.setProperty("--p", d.free_pct + "%");
     EG.show(EG.$("#shipNote"), d.free_left);
   }
@@ -65,12 +65,12 @@ EG.feature("cart-page", function () {
           if (l !== line && d.keys.indexOf(l.dataset.key) < 0 && !l.classList.contains("gone")) removeLine(l, false);
         });
         if (!d.qty) {
-          say("Đã xoá " + name + ". " + (d.empty ? "Giỏ hàng trống." : "Tổng cộng " + d.total + "."));
+          say(EG.t("Đã xoá %(name)s.", { name: name }) + " " + (d.empty ? EG.t("Giỏ hàng trống.") : EG.t("Tổng cộng %(total)s.", { total: d.total })));
           return removeLine(line, d.empty);
         }
         saved = input.value = d.qty;
         EG.$("[data-line-total]", line).textContent = d.line_total;
-        say(name + ": " + d.qty + ". Tổng cộng " + d.total + ".");
+        say(name + ": " + d.qty + ". " + EG.t("Tổng cộng %(total)s.", { total: d.total }));
       });
     }
 

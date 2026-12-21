@@ -1,16 +1,16 @@
 {% extends "base.html" %}
-{% block title %}Tra cứu đơn hàng · Eurogold Việt Nam{% endblock %}
+{% block title %}{{ _("Tra cứu đơn hàng · Eurogold Việt Nam") }}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 {% block main %}
 <div class="wrap slim">
-  <h1 class="page-title">Tra cứu đơn hàng</h1>
+  <h1 class="page-title">{{ _("Tra cứu đơn hàng") }}</h1>
   <form class="fieldset" method="post">
     <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-    <p class="muted">Mã đơn bắt đầu bằng EG.</p>
+    <p class="muted">{{ _("Mã đơn bắt đầu bằng EG.") }}</p>
     {% if error %}<p class="flash" role="alert">{{ error }}</p>{% endif %}
-    <div class="field"><label for="ma">Mã đơn hàng</label><input id="ma" name="ma" value="{{ code }}" placeholder="EG251128A123" required autocapitalize="characters"></div>
-    <div class="field"><label for="phone">Số điện thoại</label><input id="phone" name="phone" type="tel" autocomplete="tel" required></div>
-    <button class="btn" type="submit">Tra cứu</button>
+    <div class="field"><label for="ma">{{ _("Mã đơn hàng") }}</label><input id="ma" name="ma" value="{{ code }}" placeholder="EG251128A123" required autocapitalize="characters"></div>
+    <div class="field"><label for="phone">{{ _("Số điện thoại") }}</label><input id="phone" name="phone" type="tel" autocomplete="tel" required></div>
+    <button class="btn" type="submit">{{ _("Tra cứu") }}</button>
   </form>
 </div>
 {% endblock %}

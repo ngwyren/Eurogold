@@ -9,6 +9,7 @@ import os
 from flask import current_app
 
 from .shopinfo import fix_contacts
+from .templating import image_size      # đọc kích thước ảnh từ đầu file (dùng chung với khung ảnh sản phẩm)
 
 
 def _load(path, default):
@@ -18,8 +19,16 @@ def _load(path, default):
         return json.load(f)
 
 
+def image_ratio(static_dir, src):
+    """Tỉ lệ rộng / cao của ảnh trong static/, làm tròn 4 chữ số; None nếu không đo được."""
+    if not (static_dir and src and src.startswith("/static/")):
+        return None
+    size = image_size(os.path.join(static_dir, src[len("/static/"):]))
+    return round(size[0] / size[1], 4) if size and size[0] and size[1] else None
+
+
 class Content:
-    def __init__(self, data_dir):
+    def __init__(self, data_dir, static_dir=None):
         pages = _load(os.path.join(data_dir, "pages.json"), {})
         self.pages = pages.get("pages", {})            # slug → {title, html, …}
         self.catalogues = pages.get("catalogues", [])  # file PDF catalogue
@@ -28,6 +37,8 @@ class Content:
             for key in ("title", "html", "excerpt"):
                 if isinstance(item.get(key), str):
                     item[key] = fix_contacts(item[key])
+        for post in self.posts:                        # khung ảnh bài nổi bật, ảnh đầu bài lấy đúng tỉ lệ này
+            post["image_ar"] = image_ratio(static_dir, post.get("image"))
         self.post_by_slug = {p["slug"]: p for p in self.posts}
 
     def page(self, slug):
@@ -49,6 +60,6 @@ def get():
 
 
 def init_app(app):
-    content = Content(app.config["DATA_DIR"])
+    content = Content(app.config["DATA_DIR"], app.static_folder)
     app.extensions["content"] = content
     app.jinja_env.globals["PAGE_LINKS"] = [(slug, p["title"]) for slug, p in content.pages.items()]

@@ -1,18 +1,20 @@
 {# Khung chung của mọi trang cửa hàng. Trang con điền các block: title, description, robots, canonical, head, main, scripts.
    Các phần lớn nằm riêng trong partials/: header.html, drawer.html, footer.html, toast.html. -#}
 <!DOCTYPE html>
-<html lang="vi"{% if cfg.STATIC_SITE %} data-static data-base="{{ cfg.STATIC_BASE }}"{% endif %}>
+<html lang="{{ html_lang }}" data-lang="{{ lang }}"{% if cfg.STATIC_SITE %} data-static data-base="{{ cfg.STATIC_BASE }}"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{% block title %}Eurogold Việt Nam · Phụ kiện tủ bếp, tủ áo chính hãng{% endblock %}</title>
-<meta name="description" content="{% block description %}Phụ kiện tủ bếp, tủ áo, chậu vòi, bếp từ, hút mùi, máy rửa bát Eurogold chính hãng. Miễn phí vận chuyển cho đơn từ {{ cfg.FREE_SHIPPING_FROM|vnd }}.{% endblock %}">
+<title>{% block title %}{{ _("Eurogold Việt Nam · Phụ kiện tủ bếp, tủ áo chính hãng") }}{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ _("Phụ kiện tủ bếp, tủ áo, chậu vòi, bếp từ, hút mùi, máy rửa bát Eurogold chính hãng. Miễn phí vận chuyển cho đơn từ %(amount)s.", amount=cfg.FREE_SHIPPING_FROM|vnd) }}{% endblock %}">
 {# Bản xem thử tĩnh (tools/export_static.py): không có phiên, không cho máy tìm kiếm lập chỉ mục #}
 {% if cfg.STATIC_SITE %}<meta name="robots" content="noindex">{% else %}<meta name="csrf" content="{{ csrf_token() }}">
 {% block robots %}{% endblock %}{% endif %}
 {% block canonical %}<link rel="canonical" href="{% block canonical_href %}{{ abs_url(request.path) }}{% endblock %}">{% endblock %}
-<meta property="og:site_name" content="Eurogold Việt Nam">
-<meta property="og:locale" content="vi_VN">
+{% for l in lang_links() %}<link rel="alternate" hreflang="{{ l.html }}" href="{{ abs_url(l.url) }}">
+{% endfor -%}
+<meta property="og:site_name" content="{{ _("Eurogold Việt Nam") }}">
+<meta property="og:locale" content="{{ og_locale }}">
 <meta property="og:type" content="{% block og_type %}website{% endblock %}">
 <meta property="og:url" content="{{ self.canonical_href() }}">
 <meta property="og:title" content="{{ self.title() }}">
@@ -20,16 +22,14 @@
 {% block og_image %}<meta property="og:image" content="{{ abs_url('/static/og-cover.jpg') }}">{% endblock %}
 <meta name="twitter:card" content="{% block twitter_card %}summary_large_image{% endblock %}">
 {# Nạp trước font cho tiêu đề đầu trang và chữ thường (tiếng Việt + Latin) #}
-<link rel="preload" href="{{ url_for('static', filename='fonts/be-vietnam-pro-v12-600-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{{ url_for('static', filename='fonts/be-vietnam-pro-v12-600-vietnamese.woff2') }}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{{ url_for('static', filename='fonts/inter-v21-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{{ url_for('static', filename='fonts/inter-v21-vietnamese.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ url_for('static', filename='fonts/be-vietnam-pro-v12-500-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ url_for('static', filename='fonts/be-vietnam-pro-v12-500-vietnamese.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ asset('css/site.css') }}">
 <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
 {% block head %}{% endblock %}
 </head>
 <body>
-<a class="skip" href="#main">Bỏ qua, đến nội dung chính</a>
+<a class="skip" href="#main">{{ _("Bỏ qua, đến nội dung chính") }}</a>
 
 {% include "partials/header.html" %}
 
@@ -43,6 +43,8 @@
 {% include "partials/footer.html" %}
 
 {% if not cfg.STATIC_SITE %}{% include "partials/toast.html" %}{% endif %}{# hộp báo đã thêm vào giỏ #}
+{% if lang != "vi" %}<script type="application/json" id="i18n">{{ js_strings()|tojson }}</script>
+{% endif -%}
 <script src="{{ asset('js/site.js') }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>

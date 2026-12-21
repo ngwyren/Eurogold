@@ -21,18 +21,19 @@
 <section class="hero dark" data-tone="dark">
   <div class="wrap wide hero-top">
     <h1>
-      <span class="ln"><span class="wd" style="--i:0">Gọn</span> <span class="wd" style="--i:1">gàng,</span></span>
-      <span class="ln"><span class="wd" style="--i:2">từ</span> <span class="wd" style="--i:3">bên</span> <span class="wd" style="--i:4">trong</span></span>
+      {# Hai vế trên một hàng ngang (pages/home.css), mỗi từ một khe trượt; ngôn ngữ không có dấu cách (Trung, Nhật) thì cả dòng là một khe #}
+      {% set n = namespace(i=0) %}{% for line in [_("Gọn gàng,"), _("từ bên trong")] %}
+      <span class="ln">{% for w in line.split() %}<span class="wd" style="--i:{{ n.i }}">{{ w }}</span>{% set n.i = n.i + 1 %}{{ " " if not loop.last }}{% endfor %}</span>{% endfor %}
     </h1>
   </div>
   <div class="k3" data-kitchen>
     <canvas class="k3-canvas" aria-hidden="true"></canvas>
     <a class="k3-tip" href="#" tabindex="-1" aria-hidden="true"><b></b><small></small></a>
-    <ol class="k3-zones" aria-label="Các món trong gian bếp">
+    <ol class="k3-zones" aria-label="{{ _("Các món trong gian bếp") }}">
       {% for z in zones %}
       <li><a data-k="{{ z.key }}" href="{{ url_for('shop.category', slug=z.slug) }}">
         <span class="im"><img src="{{ thumb(z.image) }}" alt="" loading="lazy" decoding="async"></span>
-        <b>{{ z.label }}</b><small>{{ z.count }} sản phẩm</small>
+        <b>{{ z.label }}</b><small>{{ _("%(n)s sản phẩm", n=z.count) }}</small>
       </a></li>
       {% endfor %}
     </ol>
@@ -40,15 +41,14 @@
 </section>
 
 {# 2. Về Eurogold: câu chính và bốn con số #}
-<section class="sec intro" aria-label="Cam kết của Eurogold">
+<section class="sec intro" aria-label="{{ _("Cam kết của Eurogold") }}">
   <div class="wrap wide intro-in">
     <div class="intro-body">
-      <h2 class="lead rv">Phụ kiện tủ bếp, tủ áo chính hãng. Lắp đặt tận nhà, kiểm hàng khi nhận.</h2>
       <div class="promise">
-        <div class="rv">{{ mark('0₫') }}<p>Phí giao hàng, đơn từ {{ cfg.FREE_SHIPPING_FROM|vnd }}</p></div>
-        <div class="rv">{{ mark('24/7') }}<p>Tư vấn, lắp đặt tại nhà</p></div>
-        <div class="rv">{{ mark('100%') }}<p>Chính hãng, kiểm hàng khi nhận</p></div>
-        <div class="rv">{{ mark('150%') }}<p>Hoàn tiền nếu là hàng giả</p></div>
+        <div class="rv">{{ mark('0₫') }}<p>{{ _("Phí giao, đơn từ %(amount)s", amount=cfg.FREE_SHIPPING_FROM|vnd) }}</p></div>
+        <div class="rv">{{ mark('24/7') }}<p>{{ _("Tư vấn, lắp đặt") }}</p></div>
+        <div class="rv">{{ mark('100%') }}<p>{{ _("Chính hãng") }}</p></div>
+        <div class="rv">{{ mark('150%') }}<p>{{ _("Hoàn tiền nếu hàng giả") }}</p></div>
       </div>
     </div>
   </div>
@@ -57,12 +57,12 @@
 {# 3. Danh mục dạng bento: ô đầu (nhóm lớn nhất) to gấp bốn #}
 <section class="sec flush-top" id="danh-muc">
   <div class="wrap wide">
-    <div class="sec-head"><h2 class="h2 rv">Danh mục</h2></div>
+    <div class="sec-head"><h2 class="h2 rv">{{ _("Danh mục") }}</h2></div>
     <div class="cats">
       {% for t in tiles %}
       <a class="cat-tile rv" href="{{ url_for('shop.category', slug=t.slug) }}">
         <span class="im">{% if t.image %}<img src="{{ thumb(t.image) }}" alt="" loading="lazy" decoding="async">{% endif %}</span>
-        <span class="cat-label"><b>{{ t.label }}</b><small>{{ t.count }} sản phẩm</small></span>
+        <span class="cat-label"><b>{{ t.label }}</b><small>{{ _("%(n)s sản phẩm", n=t.count) }}</small></span>
         <span class="cat-go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span>
       </a>
       {% endfor %}
@@ -74,7 +74,7 @@
 {% if featured %}
 <section class="sec flush-top">
   <div class="wrap wide">
-    <div class="sec-head"><h2 class="h2 rv">Bán chạy</h2></div>
+    <div class="sec-head"><h2 class="h2 rv">{{ _("Bán chạy") }}</h2></div>
     <div class="grid rows">{% for p in featured %}{{ card(p, loop.index0) }}{% endfor %}</div>
   </div>
 </section>
@@ -89,8 +89,8 @@
       <span class="spot-body">
         <span class="spot-name">{{ spotlight.name }}</span>
         {% if spotlight.code %}<span class="spot-code">{{ spotlight.code }}</span>{% endif %}
-        <span class="spot-pr">{% if spotlight.price %}{{ spotlight.price|vnd }}{% else %}Liên hệ báo giá{% endif %}</span>
-        <span class="btn ink go">Xem sản phẩm<span class="ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></span>
+        <span class="spot-pr">{% if spotlight.price %}{{ spotlight.price|vnd }}{% else %}{{ _("Liên hệ báo giá") }}{% endif %}</span>
+        <span class="btn ink go">{{ _("Xem sản phẩm") }}<span class="ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></span>
       </span>
     </a>
   </div>
@@ -100,7 +100,7 @@
 {% if sale %}
 <section class="sec flush-top">
   <div class="wrap wide">
-    <div class="sec-head"><h2 class="h2 rv">Giảm đến {{ sale[0].discount }}%</h2><a class="bracket" href="{{ url_for('shop.on_sale') }}">Tất cả</a></div>
+    <div class="sec-head"><h2 class="h2 rv">{{ _("Giảm đến %(n)s%%", n=sale[0].discount) }}</h2><a class="bracket" href="{{ url_for('shop.on_sale') }}">{{ _("Tất cả") }}</a></div>
     <div class="grid rows">{% for p in sale %}{{ card(p, loop.index0) }}{% endfor %}</div>
   </div>
 </section>
@@ -109,7 +109,7 @@
 {% if newest %}
 <section class="sec flush-top">
   <div class="wrap wide">
-    <div class="sec-head"><h2 class="h2 rv">Mới về</h2></div>
+    <div class="sec-head"><h2 class="h2 rv">{{ _("Mới về") }}</h2></div>
     <div class="grid rows">{% for p in newest %}{{ card(p, loop.index0) }}{% endfor %}</div>
   </div>
 </section>
@@ -119,7 +119,7 @@
 {% if posts %}
 <section class="sec flush-top">
   <div class="wrap wide">
-    <div class="sec-head"><h2 class="h2 rv">Mẹo cho căn bếp</h2><a class="bracket" href="{{ url_for('content.news') }}">Tất cả</a></div>
+    <div class="sec-head"><h2 class="h2 rv">{{ _("Mẹo cho căn bếp") }}</h2><a class="bracket" href="{{ url_for('content.news') }}">{{ _("Tất cả") }}</a></div>
     <div class="posts">{% for x in posts %}
       <a class="post-card rv" href="{{ url_for('content.post', slug=x.slug) }}">
         <span class="post-im"><img src="{{ thumb(x.image) }}" alt="" loading="lazy" decoding="async"></span>
@@ -133,20 +133,20 @@
 <section class="visit dark sec" data-tone="dark">
   <div class="wrap wide visit-body">
     <div class="visit-head">
-      <h2 class="h2">Liên hệ Eurogold</h2>
-      <a class="btn go" href="{{ url_for('content.contact') }}">Liên hệ và catalogue<span class="ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
+      <h2 class="h2">{{ _("Liên hệ Eurogold") }}</h2>
+      <a class="btn go" href="{{ url_for('content.contact') }}">{{ _("Liên hệ và catalogue") }}<span class="ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
     </div>
     <dl class="visit-list">
       {% for b in cfg.BRANCHES %}
       <div class="vrow">
-        <dt>Chi nhánh {{ b.city }}</dt>
+        <dt>{{ _("Chi nhánh %(city)s", city=_(b.city)) }}</dt>
         <dd><b>{{ b.address }}</b>
           <a class="vtel" href="{{ b.phone|tel }}">{{ b.phone }}</a>
-          <a class="vlink" href="https://www.google.com/maps/search/?api=1&amp;query={{ (b.address ~ ', ' ~ b.city)|urlencode }}" target="_blank" rel="noopener">Chỉ đường<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></a></dd>
+          <a class="vlink" href="https://www.google.com/maps/search/?api=1&amp;query={{ (b.address ~ ', ' ~ b.city)|urlencode }}" target="_blank" rel="noopener">{{ _("Chỉ đường") }}<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></a></dd>
       </div>
       {% endfor %}
       <div class="vrow">
-        <dt>Tổng đài</dt>
+        <dt>{{ _("Tổng đài") }}</dt>
         <dd><a class="vtel" href="{{ cfg.HOTLINE|tel }}">{{ cfg.HOTLINE }}</a><span class="muted">{{ cfg.EMAIL }}</span></dd>
       </div>
     </dl>

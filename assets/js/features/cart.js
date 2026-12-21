@@ -20,7 +20,7 @@ EG.feature("cart", function () {
     count = n;
     if (n) badge.textContent = n;
     EG.show(badge, n);
-    if (link) link.setAttribute("aria-label", "Giỏ hàng, " + n + " sản phẩm");
+    if (link) link.setAttribute("aria-label", EG.t("Giỏ hàng, %(n)s sản phẩm", { n: n }));
     if (!bump || !n || appearing) return;
     badge.classList.remove("bump");
     void badge.offsetWidth;            // khởi động lại hiệu ứng nảy
@@ -45,7 +45,7 @@ EG.feature("cart", function () {
   EG.toast = function (d) {
     if (!toast) return;
     toast.classList.toggle("err", !d.ok);
-    EG.$("#toastHead").textContent = d.ok ? "✓ Đã thêm vào giỏ" : "Chưa thực hiện được";
+    EG.$("#toastHead").textContent = d.ok ? "✓ " + EG.t("Đã thêm vào giỏ") : EG.t("Chưa thực hiện được");
     EG.$("#toastName").textContent = d.ok ? d.name + (d.variant ? " · " + d.variant : "") : d.error;
     var img = EG.$("#toastImg");
     img.hidden = !(d.ok && d.image);
@@ -55,7 +55,7 @@ EG.feature("cart", function () {
     var live = EG.$("#toastLive");
     if (live) {                        // xoá rồi ghi lại: hai lần thêm cùng món vẫn được đọc
       live.textContent = "";
-      setTimeout(function () { live.textContent = d.ok ? "Đã thêm vào giỏ: " + EG.$("#toastName").textContent : d.error; }, 60);
+      setTimeout(function () { live.textContent = d.ok ? EG.t("Đã thêm vào giỏ") + ": " + EG.$("#toastName").textContent : d.error; }, 60);
     }
   };
   function autoHide() {

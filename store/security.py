@@ -5,6 +5,9 @@ import time
 
 from flask import abort, request, session
 
+from . import i18n
+from .i18n import gettext as tr
+
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; "
        "img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; "
        "form-action 'self'; frame-ancestors 'none'")
@@ -78,7 +81,7 @@ def init_app(app):
         if request.method == "POST":
             sent = request.form.get("csrf") or request.headers.get("X-CSRF") or ""
             if not sent or not safe_equal(sent, session.get("csrf", "")):
-                abort(400, "Phiên làm việc đã hết hạn. Vui lòng tải lại trang và thử lại.")
+                abort(400, tr("Phiên làm việc đã hết hạn. Vui lòng tải lại trang và thử lại."))
 
     @app.after_request
     def headers(resp):
@@ -91,6 +94,8 @@ def init_app(app):
         if app.config["SESSION_COOKIE_SECURE"]:
             h.setdefault("Strict-Transport-Security", "max-age=31536000")
         path = request.path
+        if i18n.current() != i18n.DEFAULT:      # /en/gio-hang → /gio-hang, để các quy tắc theo đường dẫn bên dưới vẫn đúng
+            path = path[len(i18n.current()) + 1:] or "/"
         if resp.mimetype == "text/html" and not path.startswith("/quan-tri"):
             h.setdefault("Speculation-Rules", '"/speculation-rules.json"')
         if path.startswith(PRIVATE_PATHS):

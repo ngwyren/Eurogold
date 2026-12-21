@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% from "macros.html" import mark %}
-{% block title %}{{ title }} · Eurogold Việt Nam{% endblock %}
+{% block title %}{{ title }} {{ _("· Eurogold Việt Nam") }}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 {% block main %}
 <div class="wrap empty full">
   {% if code %}{{ mark(code|string, 'in') }}{% endif %}
   <h1 class="h2">{{ title }}</h1>
   <p class="muted">{{ message }}</p>
-  <a class="btn" href="{{ url_for('shop.home') }}">Về trang chủ</a>
+  <a class="btn" href="{{ url_for('shop.home') }}">{{ _("Về trang chủ") }}</a>
 </div>
 {% endblock %}

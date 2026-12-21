@@ -9,6 +9,9 @@
    EG.reduce, EG.behavior              người dùng bật "giảm chuyển động"; "auto" hoặc "smooth" cho scrollTo
    EG.isStatic, EG.base                bản xem thử tĩnh trên GitHub Pages (<html data-static data-base>): không có máy chủ;
                                        mọi đường dẫn ghép trong JS phải thêm EG.base ở đầu ("" khi chạy bằng Flask)
+   EG.lang, EG.root                    ngôn ngữ đang xem ("vi", "en"…) và gốc đường dẫn của nó: EG.base + "/en". Link tới trang,
+                                       API thì ghép với EG.root; file trong /static thì ghép với EG.base
+   EG.t(text, vars)                    bản dịch một câu (viết tiếng Việt trong mã); vars điền vào %(tên)s (store/i18n.py)
    EG.esc(text)                        thoát ký tự HTML khi ghép chuỗi vào innerHTML
    EG.post(url, data)                  gửi POST kèm CSRF, luôn trả về Promise<{ok, error?, ...}> (không bao giờ reject).
                                        Các yêu cầu xếp hàng chạy lần lượt, nên bấm nhanh nhiều lần không làm giỏ hàng lệch.
@@ -23,9 +26,29 @@
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var CSRF = ($('meta[name="csrf"]') || {}).content || "";
 
+  var HTML = document.documentElement;
+  var BASE = HTML.getAttribute("data-base") || "";
+  var LANG = HTML.getAttribute("data-lang") || "vi";
+  var ROOT = BASE + (LANG === "vi" ? "" : "/" + LANG);
+
+  // Bản dịch: tiếng Việt viết thẳng trong mã, ngôn ngữ khác tra trong bảng đi kèm trang (<script id="i18n">)
+  var dict = null;
+  function t(text, vars) {
+    if (dict === null) {
+      var el = document.getElementById("i18n");
+      try { dict = el ? JSON.parse(el.textContent) : {}; } catch (e) { dict = {}; }
+    }
+    var out = dict[text] || text;
+    if (Array.isArray(out)) out = vars && Number(vars.n) === 1 ? out[0] : out[out.length - 1];
+    if (vars) {
+      for (var k in vars) out = out.split("%(" + k + ")s").join(vars[k]);
+      out = out.split("%%").join("%");
+    }
+    return out;
+  }
   var MESSAGE = {
-    offline: "Mất kết nối. Vui lòng kiểm tra mạng và thử lại.",
-    failed: "Có lỗi xảy ra. Vui lòng tải lại trang và thử lại."
+    offline: function () { return EG.t("Mất kết nối. Vui lòng kiểm tra mạng và thử lại."); },
+    failed: function () { return EG.t("Có lỗi xảy ra. Vui lòng tải lại trang và thử lại."); }
   };
 
   var ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -38,23 +61,23 @@
   function send(url, data) {
     var body = new URLSearchParams(data || {});
     body.set("csrf", CSRF);
-    return fetch(url, {
+    return fetch(ROOT + url, {
       method: "POST", body: body, credentials: "same-origin",
       headers: { "Accept": "application/json", "X-CSRF": CSRF }
     }).then(function (r) {
       if ((r.headers.get("Content-Type") || "").indexOf("application/json") !== 0) {
-        return { ok: false, status: r.status, error: MESSAGE.failed };
+        return { ok: false, status: r.status, error: MESSAGE.failed() };
       }
       return r.json().then(function (d) {
         d.status = r.status;
         if (!r.ok) d.ok = false;
-        if (!d.ok && !d.error) d.error = MESSAGE.failed;
+        if (!d.ok && !d.error) d.error = MESSAGE.failed();
         return d;
       });
     }, function () {
-      return { ok: false, status: 0, error: MESSAGE.offline };
+      return { ok: false, status: 0, error: MESSAGE.offline() };
     }).catch(function () {
-      return { ok: false, status: 0, error: MESSAGE.failed };
+      return { ok: false, status: 0, error: MESSAGE.failed() };
     });
   }
 
@@ -120,8 +143,8 @@
   window.EG = {
     $: $, $$: $$, esc: esc, post: post, feature: feature, show: show,
     reduce: reduce, behavior: reduce ? "auto" : "smooth",
-    isStatic: document.documentElement.hasAttribute("data-static"),
-    base: document.documentElement.getAttribute("data-base") || ""
+    isStatic: HTML.hasAttribute("data-static"),
+    base: BASE, lang: LANG, root: ROOT, t: t
   };
 })();
 
@@ -225,7 +248,7 @@ EG.feature("drawer", function () {
   var index;   // Promise<[{n tên, u link, i ảnh, f style ảnh, p giá, r giá gốc, d % giảm, v có phân loại, c mã, m số mẫu, s chữ tìm}]>
   function load() {
     if (!index) {
-      index = fetch(EG.base + "/search.json").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+      index = fetch(EG.root + "/search.json").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
       index.catch(function () { index = null; });   // lỗi mạng: lần gõ sau thử tải lại
     }
     return index;
@@ -243,7 +266,7 @@ EG.feature("drawer", function () {
       var href = a.getAttribute("href"), text = a.textContent.trim(), group = a.closest("details");
       if (seen[href]) return;
       seen[href] = true;
-      if (group && /^Tất cả /.test(text)) text = EG.$("summary", group).textContent.trim();   // link "Tất cả …" của nhóm
+      if (group && a.hasAttribute("data-all")) text = EG.$("summary", group).textContent.trim();   // link "Tất cả" của nhóm
       cats.push({ name: text, url: href, folded: fold(text), lower: text.toLowerCase().normalize("NFC") });
     });
     return cats;
@@ -307,13 +330,13 @@ EG.feature("search", function () {
   function render(d, q) {
     var found = EG.findCategories(q), items = d.items || [];
     if (!items.length && !found.length) {
-      say("Không có sản phẩm phù hợp.");
-      return show('<p class="muted none">Không có sản phẩm phù hợp.</p>');
+      say(EG.t("Không có sản phẩm phù hợp."));
+      return show('<p class="muted none">' + EG.esc(EG.t("Không có sản phẩm phù hợp.")) + '</p>');
     }
-    say((found.length ? found.length + " danh mục, " : "") + d.total + " sản phẩm phù hợp. Dùng phím mũi tên để chọn.");
+    say((found.length ? EG.t("%(n)s danh mục", { n: found.length }) + ", " : "") + EG.t("%(n)s sản phẩm phù hợp. Dùng phím mũi tên để chọn.", { n: d.total }));
     var html = found.map(function (c, k) {
       return '<a id="sg-c' + k + '" role="option" aria-selected="false" class="cat" href="' + EG.esc(c.url) + '">' +
-        '<span class="ic">' + GRID + '</span><span class="nm">' + EG.esc(c.name) + '</span><span class="pr">Danh mục</span></a>';
+        '<span class="ic">' + GRID + '</span><span class="nm">' + EG.esc(c.name) + '</span><span class="pr">' + EG.esc(EG.t("Danh mục")) + '</span></a>';
     }).join("");
     html += items.map(function (it, k) {
       return '<a id="sg-' + k + '" role="option" aria-selected="false" href="' + EG.esc(it.url) + '">' +
@@ -321,8 +344,8 @@ EG.feature("search", function () {
         '<span class="pr">' + EG.esc(it.price) + "</span></a>";
     }).join("");
     if (d.total > d.items.length) {
-      html += '<a id="sg-all" role="option" aria-selected="false" class="all" href="' + EG.base + '/tim-kiem?q=' + encodeURIComponent(q) + '">' +
-        "Xem tất cả " + d.total + " kết quả</a>";
+      html += '<a id="sg-all" role="option" aria-selected="false" class="all" href="' + EG.root + '/tim-kiem?q=' + encodeURIComponent(q) + '">' +
+        EG.esc(EG.t("Xem tất cả %(n)s kết quả", { n: d.total })) + "</a>";
     }
     show(html);
   }
@@ -331,14 +354,14 @@ EG.feature("search", function () {
       EG.findProducts(q).then(function (list) {
         if (input.value.trim() !== q) return;
         render({ total: list.length, items: list.slice(0, 6).map(function (it) {
-          return { name: it.n, url: it.u, image: it.i, price: it.p || "Liên hệ" };
+          return { name: it.n, url: it.u, image: it.i, price: it.p || EG.t("Liên hệ") };
         }) }, q);
       }, hide);
       return;
     }
     if (request) request.abort();
     request = "AbortController" in window ? new AbortController() : null;
-    fetch("/api/goi-y?q=" + encodeURIComponent(q), { signal: request && request.signal, headers: { "Accept": "application/json" } })
+    fetch(EG.root + "/api/goi-y?q=" + encodeURIComponent(q), { signal: request && request.signal, headers: { "Accept": "application/json" } })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (d) { if (input.value.trim() === q) render(d, q); })
       .catch(function (err) { if (err.name !== "AbortError") hide(); });
@@ -381,12 +404,12 @@ EG.searchCategories = function (q) {
   if (!q || !head || !EG.findCategories || EG.$(".sr-cats")) return;
   var found = EG.findCategories(q);
   if (!found.length) return;
-  head.insertAdjacentHTML("afterend", '<nav class="sr-cats" aria-label="Danh mục phù hợp">' + found.map(function (c) {
+  head.insertAdjacentHTML("afterend", '<nav class="sr-cats" aria-label="' + EG.esc(EG.t("Danh mục phù hợp")) + '">' + found.map(function (c) {
     return '<a class="chip" href="' + EG.esc(c.url) + '">' + EG.esc(c.name) + "</a>";
   }).join("") + "</nav>");
 };
 EG.feature("search-categories", function () {
-  if (location.pathname !== EG.base + "/tim-kiem" || EG.isStatic) return;   // bản tĩnh: search-page gọi sau khi đọc q
+  if (location.pathname !== EG.root + "/tim-kiem" || EG.isStatic) return;   // bản tĩnh: search-page gọi sau khi đọc q
   EG.searchCategories((new URLSearchParams(location.search).get("q") || "").trim().slice(0, 80));
 });
 
@@ -401,8 +424,8 @@ EG.feature("search-page", function () {
   var input = EG.$("#q");
   if (input) input.value = q;
   if (q) {
-    title.textContent = "Kết quả cho “" + q + "”";
-    document.title = title.textContent + " · Eurogold Việt Nam";
+    title.textContent = EG.t("Kết quả cho “%(q)s”", { q: q });
+    document.title = title.textContent + " " + EG.t("· Eurogold Việt Nam");
   }
   EG.searchCategories(q);
   function card(it) {
@@ -410,9 +433,9 @@ EG.feature("search-page", function () {
       (it.d ? '<span class="off">−' + it.d + "%</span>" : "") +
       (it.i ? '<img src="' + esc(it.i) + '" alt="" loading="lazy" decoding="async" width="520" height="520"' +
               (it.f ? ' style="' + esc(it.f) + '"' : "") + ">" : "") + "</a>";
-    var code = esc(it.c || "") + (it.c && it.m ? " · " : "") + (it.m ? '<span class="fam-n">' + it.m + " mẫu</span>" : "");
-    var price = it.p ? (it.v ? '<span class="from">Từ</span>' : "") + "<b>" + esc(it.p) + "</b>" + (it.r ? "<s>" + esc(it.r) + "</s>" : "")
-                     : "<b>Liên hệ</b>";
+    var code = esc(it.c || "") + (it.c && it.m ? " · " : "") + (it.m ? '<span class="fam-n">' + esc(EG.t("%(n)s mẫu", { n: it.m })) + "</span>" : "");
+    var price = it.p ? (it.v ? '<span class="from">' + esc(EG.t("Từ")) + '</span>' : "") + "<b>" + esc(it.p) + "</b>" + (it.r ? "<s>" + esc(it.r) + "</s>" : "")
+                     : "<b>" + esc(EG.t("Liên hệ")) + "</b>";
     return '<article class="card">' + plate +
       '<div class="meta"><a class="nm" href="' + esc(it.u) + '">' + esc(it.n) + '</a><span class="card-code">' + code + "</span></div>" +
       '<div class="pr">' + price + "</div></article>";
@@ -426,11 +449,11 @@ EG.feature("search-page", function () {
   EG.$("button", more).addEventListener("click", next);
   EG.findProducts(q).then(function (found) {
     list = found;
-    count.textContent = list.length + " sản phẩm";
+    count.textContent = EG.t("%(n)s sản phẩm", { n: list.length });
     EG.show(empty, !list.length);
     next();
   }, function () {
-    count.textContent = "Chưa tải được danh sách sản phẩm. Vui lòng tải lại trang.";
+    count.textContent = EG.t("Chưa tải được danh sách sản phẩm. Vui lòng tải lại trang.");
   });
 });
 
@@ -457,7 +480,7 @@ EG.feature("cart", function () {
     count = n;
     if (n) badge.textContent = n;
     EG.show(badge, n);
-    if (link) link.setAttribute("aria-label", "Giỏ hàng, " + n + " sản phẩm");
+    if (link) link.setAttribute("aria-label", EG.t("Giỏ hàng, %(n)s sản phẩm", { n: n }));
     if (!bump || !n || appearing) return;
     badge.classList.remove("bump");
     void badge.offsetWidth;            // khởi động lại hiệu ứng nảy
@@ -482,7 +505,7 @@ EG.feature("cart", function () {
   EG.toast = function (d) {
     if (!toast) return;
     toast.classList.toggle("err", !d.ok);
-    EG.$("#toastHead").textContent = d.ok ? "✓ Đã thêm vào giỏ" : "Chưa thực hiện được";
+    EG.$("#toastHead").textContent = d.ok ? "✓ " + EG.t("Đã thêm vào giỏ") : EG.t("Chưa thực hiện được");
     EG.$("#toastName").textContent = d.ok ? d.name + (d.variant ? " · " + d.variant : "") : d.error;
     var img = EG.$("#toastImg");
     img.hidden = !(d.ok && d.image);
@@ -492,7 +515,7 @@ EG.feature("cart", function () {
     var live = EG.$("#toastLive");
     if (live) {                        // xoá rồi ghi lại: hai lần thêm cùng món vẫn được đọc
       live.textContent = "";
-      setTimeout(function () { live.textContent = d.ok ? "Đã thêm vào giỏ: " + EG.$("#toastName").textContent : d.error; }, 60);
+      setTimeout(function () { live.textContent = d.ok ? EG.t("Đã thêm vào giỏ") + ": " + EG.$("#toastName").textContent : d.error; }, 60);
     }
   };
   function autoHide() {
@@ -577,8 +600,8 @@ EG.feature("cart-page", function () {
     EG.$("#sumTotal").textContent = d.total;
     EG.$("#shipBar").classList.toggle("done", !d.free_left);
     EG.$("#shipText").innerHTML = d.free_left
-      ? "Thêm <b>" + EG.esc(d.free_left_text) + "</b> để miễn phí giao hàng"
-      : "Được miễn phí giao hàng";
+      ? EG.t("Thêm %(amount)s để miễn phí giao hàng", { amount: "<b>" + EG.esc(d.free_left_text) + "</b>" })
+      : EG.t("Được miễn phí giao hàng");
     EG.$("#shipFill").style.setProperty("--p", d.free_pct + "%");
     EG.show(EG.$("#shipNote"), d.free_left);
   }
@@ -628,12 +651,12 @@ EG.feature("cart-page", function () {
           if (l !== line && d.keys.indexOf(l.dataset.key) < 0 && !l.classList.contains("gone")) removeLine(l, false);
         });
         if (!d.qty) {
-          say("Đã xoá " + name + ". " + (d.empty ? "Giỏ hàng trống." : "Tổng cộng " + d.total + "."));
+          say(EG.t("Đã xoá %(name)s.", { name: name }) + " " + (d.empty ? EG.t("Giỏ hàng trống.") : EG.t("Tổng cộng %(total)s.", { total: d.total })));
           return removeLine(line, d.empty);
         }
         saved = input.value = d.qty;
         EG.$("[data-line-total]", line).textContent = d.line_total;
-        say(name + ": " + d.qty + ". Tổng cộng " + d.total + ".");
+        say(name + ": " + d.qty + ". " + EG.t("Tổng cộng %(total)s.", { total: d.total }));
       });
     }
 
@@ -691,7 +714,7 @@ EG.feature("forms", function () {
       btn.textContent = text;
       setTimeout(function () { btn.textContent = label; delete btn.dataset.copying; }, 1800);
     };
-    copyText(btn.dataset.copy, btn).then(function () { show("Đã chép"); }, function () { show("Chưa chép được"); });
+    copyText(btn.dataset.copy, btn).then(function () { show(EG.t("Đã chép")); }, function () { show(EG.t("Chưa chép được")); });
   });
 
   EG.$$("[data-autosubmit]").forEach(function (select) {
@@ -702,7 +725,7 @@ EG.feature("forms", function () {
   if (place) {
     var placeLabel = place.textContent;
     place.form.addEventListener("submit", function () {
-      setTimeout(function () { place.disabled = true; place.textContent = "Đang gửi đơn…"; }, 0);
+      setTimeout(function () { place.disabled = true; place.textContent = EG.t("Đang gửi đơn…"); }, 0);
     });
     // Bấm Quay lại sau khi gửi: trình duyệt khôi phục trang cũ nguyên trạng, nên mở khoá nút lại.
     window.addEventListener("pageshow", function (e) {
@@ -741,6 +764,8 @@ EG.feature("scrollers", function () {
   try { saved = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { /* chế độ riêng tư: bỏ qua */ }
   var restore = saved.path && saved.path === cameFrom() ? saved.rows || {} : {};
   var rows = [];
+  // Mép mờ theo vị trí cuộn: Chrome để CSS lo (scroller.css); Safari và trình duyệt chưa hỗ trợ thì đặt ở đây
+  var cssFade = window.CSS && CSS.supports("animation-timeline", "scroll()") && !CSS.supports("font", "-apple-system-body");
 
   EG.$$(".scroller").forEach(function (wrap) {
     var list = EG.$(".scroller-list", wrap), btns = EG.$$(".scroller-btn", wrap);
@@ -748,7 +773,11 @@ EG.feature("scrollers", function () {
     var sync = function () {
       var max = list.scrollWidth - list.clientWidth;
       btns.forEach(function (b) { b.disabled = b.dataset.dir === "-1" ? list.scrollLeft < 4 : list.scrollLeft > max - 4; });
+      if (cssFade) return;
+      list.style.setProperty("--fade-start", Math.max(0, Math.min(fade, list.scrollLeft)) + "px");
+      list.style.setProperty("--fade-end", Math.max(0, Math.min(fade, max - list.scrollLeft)) + "px");
     };
+    var fade = parseFloat(getComputedStyle(list).getPropertyValue("--fade")) || 44;
     btns.forEach(function (b) { b.addEventListener("click", function () { page(list, +b.dataset.dir); }); });
     var id = rowId(list), current = EG.$(".on", list);
     rows.push({ id: id, list: list });
@@ -885,22 +914,24 @@ EG.feature("reveal", function () {
    Dùng View Transitions giữa các trang (@view-transition trong assets/css/motion.css). Trang chi tiết đặt tên
    "pimg" cho ảnh đầu tiên bằng CSS; ở trang danh sách, file này gắn .vt-photo cho đúng ảnh thẻ được bấm. */
 EG.feature("page-transition", function () {
-  var isProduct = function (path) { return path.indexOf(EG.base + "/sp/") === 0; };
+  var root = document.documentElement;
+  var isProduct = function (path) { return path.indexOf(EG.root + "/sp/") === 0; };
   var onProductPage = !!EG.$(".g-main");
 
   // Một sản phẩm có thể có hai thẻ trên cùng trang (băng chuyền và lưới, "Có thể bạn cần"). Ảnh bay đi từ thẻ vừa bấm;
   // khi Quay lại thì bay về thẻ đang nằm trong màn hình, không bay về một thẻ khuất ở chỗ khác.
   var clicked = null;
   document.addEventListener("click", function (e) { clicked = e.target.closest ? e.target.closest(".card") : null; }, true);
-  function cardImage(path) {
+  function inView(a) {
+    var r = a.getBoundingClientRect();
+    return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  }
+  function cardImage(path, mustSee) {
     var sel = 'a.plate[href="' + path + '"]';
     var link = clicked && EG.$(sel, clicked);
     if (!link) {
       var links = EG.$$(".card " + sel);
-      link = links.filter(function (a) {
-        var r = a.getBoundingClientRect();
-        return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
-      })[0] || links[0];
+      link = links.filter(inView)[0] || (mustSee ? null : links[0]);
     }
     return link ? EG.$("img", link) : null;
   }
@@ -912,37 +943,79 @@ EG.feature("page-transition", function () {
       if (p) p.catch(noop);
     });
   }
+  // Gắn một class cho <html> trong lúc chuyển cảnh, xong thì gỡ (trang cũ có thể được giữ lại cho nút Quay lại)
+  function during(transition, cls) {
+    var off = function () { root.classList.toggle(cls, false); };
+    root.classList.add(cls);
+    transition.finished.then(off, off);
+  }
   // Ảnh thẻ được chụp vuông góc (.vt-sq), khung bay bo góc thay (motion.css); xong thì trả lại góc bo. Ảnh lớn ở trang
   // chi tiết vốn không tự bo góc (khung .g-main cắt góc), nên chụp ra đã vuông.
-  function tag(img, transition, cls) {
-    if (!img) return;
-    var done = function () { img.classList.remove(cls, "vt-sq"); };
-    img.classList.add(cls, "vt-sq");
+  // Ở trang sản phẩm, ảnh lớn của trang đang giữ tên "pimg": nó nhường tên cho ảnh thẻ (html.vt-card, motion.css).
+  function tag(img, transition) {
+    if (!img) return false;
+    var done = function () { img.classList.toggle("vt-photo", false); img.classList.toggle("vt-sq", false); };
+    img.classList.add("vt-photo", "vt-sq");
     transition.finished.then(done, done);
+    if (onProductPage) during(transition, "vt-card");
+    return true;
+  }
+  // Danh sách không kể số trang: "/danh-muc/x-trang-2" (bản tĩnh) và "/danh-muc/x?trang=2" đều là "/danh-muc/x"
+  function listing(path) { return path.replace(/-trang-\d+$/, ""); }
+  // Trang kia (sắp tới, hoặc vừa rời) có phải vẫn là chỗ này không: một tab khác trong cùng nhóm danh mục, trang khác
+  // của cùng danh sách, cách sắp xếp khác. Hỏi được từ cả hai phía, vì các tab của một nhóm giống nhau ở mọi trang.
+  function staysHere(other) {
+    if (other.href === location.href) return false;
+    var path = listing(other.pathname);
+    if (path === listing(location.pathname) && EG.$(".grid")) return true;
+    return EG.$$(".chips a.chip").some(function (a) { return listing(new URL(a.href).pathname) === path; });
+  }
+  // Dấu của lần chuyển cảnh trước có thể còn lại (trang lấy từ bộ nhớ đệm khi bấm Quay lại, hiệu ứng bị huỷ giữa
+  // chừng): gỡ hết trước khi đánh dấu cho lần này, để không phần tử nào mang tên chuyển cảnh nhầm lúc
+  function clearMarks() {
+    ["vt-tab", "vt-card"].forEach(function (c) { root.classList.toggle(c, false); });
+    EG.$$(".vt-photo").forEach(function (img) { img.classList.toggle("vt-photo", false); img.classList.toggle("vt-sq", false); });
   }
 
+  // Rời trang này. Sang một trang sản phẩm thì ảnh của thẻ dẫn tới đó bay lên thành ảnh lớn.
+  // Riêng ở trang sản phẩm: chỉ khi khách vừa bấm một thẻ của trang ("Có thể bạn cần"). Bấm Quay lại, Tiến tới hay
+  // chọn mẫu cùng dòng thì ảnh lớn của hai trang đổi cho nhau tại chỗ.
   window.addEventListener("pageswap", function (e) {
     if (!e.viewTransition) return;
     quiet(e.viewTransition);
-    if (onProductPage || !e.activation || !e.activation.entry) return;
+    clearMarks();
+    if (!e.activation || !e.activation.entry) return;
     var to = new URL(e.activation.entry.url);
-    if (isProduct(to.pathname)) tag(cardImage(to.pathname), e.viewTransition, "vt-photo");
+    // Đổi tab: thanh tab của trang này mang tên riêng để viên nền trượt sang tab mới (motion.css, .vt-tab)
+    if (staysHere(to)) during(e.viewTransition, "vt-tab");
+    if (!isProduct(to.pathname)) return;
+    if (!onProductPage) tag(cardImage(to.pathname), e.viewTransition);
+    else if (e.activation.navigationType !== "traverse" && clicked && EG.$('a.plate[href="' + to.pathname + '"]', clicked)) {
+      tag(cardImage(to.pathname), e.viewTransition);
+    }
   });
+  // Vào trang này. Vừa rời một trang sản phẩm thì ảnh lớn của nó bay về thẻ của sản phẩm đó trên trang này.
+  // Riêng ở trang sản phẩm: chỉ khi bấm Quay lại và thẻ đó đang nằm trong màn hình.
   window.addEventListener("pagereveal", function (e) {
     if (!e.viewTransition) return;
     quiet(e.viewTransition);
-    var nav = window.navigation;
-    if (onProductPage || !nav || !nav.activation || !nav.activation.from) return;
-    var from = new URL(nav.activation.from.url);
-    if (isProduct(from.pathname)) tag(cardImage(from.pathname), e.viewTransition, "vt-photo");
-    // Đi từ một tab danh mục cùng nhóm sang: trang chỉ mờ chuyển tại chỗ, viên nền tab trượt (motion.css, .vt-tab)
-    var isTab = EG.$$(".chips a.chip").some(function (a) { return new URL(a.href).pathname === from.pathname; });
-    if (isTab && from.pathname !== location.pathname) {
-      var root = document.documentElement;
-      var clear = function () { root.classList.toggle("vt-tab", false); };
-      root.classList.add("vt-tab");
-      e.viewTransition.finished.then(clear, clear);
+    clearMarks();
+    var nav = window.navigation, act = nav && nav.activation;
+    if (!act || !act.from) return;
+    var from = new URL(act.from.url);
+    var flew = false;
+    if (isProduct(from.pathname)) {
+      var back = act.navigationType === "traverse" && act.entry && act.entry.index < act.from.index;
+      if (!onProductPage) flew = tag(cardImage(from.pathname), e.viewTransition);
+      else if (back) flew = tag(cardImage(from.pathname, true), e.viewTransition);
     }
+    // Đổi mẫu trong "Cùng dòng sản phẩm": vẫn là trang đó, chỉ khác mẫu. Ảnh lớn đổi tại chỗ, thông tin mờ chuyển tại
+    // chỗ, không hiện lại từng dòng (html.vt-still, product.css). Class này để nguyên: gỡ ra thì hiệu ứng vào chạy lại.
+    var sibling = !flew && EG.$$("a.fam").some(function (a) { return new URL(a.href).pathname === from.pathname; });
+    if (sibling) root.classList.add("vt-still");
+    // Vẫn ở cùng một chỗ (đổi tab trong nhóm danh mục, sang trang khác, đổi sắp xếp, đổi mẫu cùng dòng): trang chỉ mờ
+    // chuyển tại chỗ, viên nền tab trượt (motion.css, .vt-tab)
+    if (sibling || staysHere(from)) during(e.viewTransition, "vt-tab");
   });
 });
 
@@ -961,7 +1034,7 @@ EG.feature("prefetch", function () {
   if (!EG.isStatic) return;
   var conn = navigator.connection;
   if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ""))) return;
-  var base = EG.base, home = base + "/";
+  var base = EG.base, home = EG.root + "/";
   var skip = { not: { selector_matches: "[rel~=nofollow], [download], [target=_blank]" } };
   var files = { not: { href_matches: base + "/static/*" } };
 
@@ -995,10 +1068,9 @@ EG.feature("prefetch", function () {
 });
 
 /* ── assets/js/features/glass.js ── */
-/* ═════ Kính lỏng: vệt sáng theo con trỏ và mép kính bẻ cong ánh sáng ═════
+/* ═════ Kính lỏng: mép kính bẻ cong ánh sáng ═════
    CSS: assets/css/components/glass.css.
-   1. Vệt sáng: rê chuột trên thanh đầu trang, thanh tab danh mục thì vệt sáng trong kính đi theo con trỏ (--gx, --gy).
-   2. Thấu kính: gần mép, những gì nằm sau kính bị kéo vào giữa và phóng to, giữa kính vẫn trong. Độ bẻ tăng từ 0 ở
+   Thấu kính: gần mép, những gì nằm sau kính bị kéo vào giữa và phóng to, giữa kính vẫn trong. Độ bẻ tăng từ 0 ở
       ngay mép, lớn nhất ở giữa dải mép rồi về 0 trước khi tới giữa, không bao giờ gập lại, nên nội dung trượt vào dưới
       kính không bị che, nhân đôi hay giật: nó giãn ra khi vào rồi ổn định. Mỗi tấm kính có một bản đồ (đỏ: đẩy ngang,
       xanh lá: đẩy dọc), vẽ lại khi tấm kính đổi cỡ. Chỉ Chromium bẻ được thứ nằm sau một phần tử, và chỉ bật trên máy
@@ -1009,27 +1081,7 @@ EG.feature("glass", function () {
   var fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
   var plain = matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more)").matches;
 
-  // 1. Vệt sáng theo con trỏ
-  if (fine && !EG.reduce) {
-    EG.$$(".hdr-in.glass, .tabbar.glass").forEach(function (el) {
-      var raf = 0, x = 0, y = 0;
-      el.addEventListener("pointermove", function (e) {
-        var r = el.getBoundingClientRect();
-        x = e.clientX - r.left; y = e.clientY - r.top;
-        if (!raf) raf = requestAnimationFrame(function () {
-          raf = 0;
-          el.style.setProperty("--gx", x + "px");
-          el.style.setProperty("--gy", y + "px");
-        });
-      });
-      el.addEventListener("pointerleave", function () {
-        el.style.removeProperty("--gx");
-        el.style.removeProperty("--gy");
-      });
-    });
-  }
-
-  // 2. Thấu kính
+  // Thấu kính
   if (!fine || plain || !window.chrome || !CSS.supports("backdrop-filter", "url(#a) blur(1px)")) return;
   var K = 4;                                             // độ bẻ: mép phóng tới khoảng 4 lần; quá 5,2 sẽ gập
   var maps = new Map();
@@ -1107,6 +1159,23 @@ EG.feature("glass", function () {
     };
     new ResizeObserver(draw).observe(el);
     draw();
+  });
+});
+
+/* ── assets/js/features/lang.js ── */
+/* ═════ Nút đổi ngôn ngữ ở đầu trang ═════
+   HTML: <details id="langMenu"> trong templates/partials/header.html, tự mở đóng khi bấm vào nút.
+   File này chỉ thêm: bấm ra ngoài hoặc nhấn Esc thì đóng. CSS: assets/css/components/header.css. */
+EG.feature("lang", function () {
+  var menu = EG.$("#langMenu");
+  if (!menu) return;
+  document.addEventListener("click", function (e) {
+    if (menu.open && !menu.contains(e.target)) menu.open = false;
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !menu.open) return;
+    menu.open = false;
+    EG.$("summary", menu).focus();
   });
 });
 

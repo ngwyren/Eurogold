@@ -3,9 +3,8 @@
    Trạng thái trên .k3:  .k3-on  WebGL chạy được, cảnh đã dựng;  .k3-in  cảnh hiện dần;  .k3-has  đang mở một món.
    Chưa có .k3-on (đang tải, hoặc máy không có WebGL): danh sách món hiện thành lưới ô ảnh, bấm được như thường. */
 .k3{position:relative;margin-top:clamp(-8px,-1vw,0px)}
-.k3-canvas{display:none;width:100%;height:clamp(440px,50vw,760px);touch-action:pan-y;-webkit-tap-highlight-color:transparent;
-  -webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}   /* mép trên dưới tan vào nền đen */
-@media (max-width:809px){.k3-canvas{height:min(118vw,640px)}}
+.k3-canvas{display:none;width:100%;height:clamp(440px,50vw,760px);touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+@media (max-width:809px){.k3-canvas{height:62vw}}                /* điện thoại: khung vừa đúng gian bếp, bếp hiện trọn chiều ngang */
 
 /* ── Chưa có 3D: lưới ô món bếp ── */
 .k3-zones{list-style:none;margin:0;padding:0 max(clamp(20px,4vw,72px),env(safe-area-inset-left,0px));
@@ -13,7 +12,7 @@
 .k3-zones a{display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:2px 12px;
   padding:8px;border-radius:var(--r-sm);corner-shape:var(--smooth);background:var(--night-2);transition:var(--tap)}
 .k3-zones a:hover{background:var(--night-hover)}
-.k3-zones .im{grid-row:span 2;width:52px;height:52px;border-radius:var(--r-sm);overflow:hidden;background:var(--white)}
+.k3-zones .im{grid-row:span 2;width:52px;height:52px;border-radius:calc(var(--r-sm) - 4px);corner-shape:var(--smooth);overflow:hidden;background:var(--white)}
 .k3-zones img{width:100%;height:100%;object-fit:cover}
 .k3-zones b{font:600 13.5px/1.25 var(--display);align-self:end}
 .k3-zones small{font-size:12px;color:var(--muted);align-self:start}
@@ -24,11 +23,36 @@
 .k3-on .k3-zones{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
 .k3-on .k3-zones a:focus-visible{outline:none}
 
-/* ── Nhãn món đang mở: nổi giữa chỗ món, bấm được (đi tới danh mục). Thẻ ảnh 3D đã bỏ 20/12 ── */
-.k3-tip{position:absolute;left:0;top:0;z-index:2;display:grid;gap:2px;padding:10px 14px 11px;border-radius:var(--r);
+/* ── Nhãn món đang mở: đứng cạnh món (JS đặt góc trên trái), bấm được (đi tới danh mục). Thẻ ảnh 3D đã bỏ 20/12 ── */
+.k3-tip{position:absolute;left:0;top:0;z-index:2;display:grid;gap:2px;padding:10px 14px 11px;border-radius:var(--r-sm);corner-shape:var(--smooth);
   background:rgba(22,22,24,.72);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 12px 30px -12px rgba(0,0,0,.6);color:var(--white);white-space:nowrap;
-  translate:-50% -50%;visibility:hidden;transition:opacity .2s var(--ease-out);will-change:transform}
-.k3-tip b{font:600 15px/1.2 var(--display);letter-spacing:-.01em}
-.k3-tip small{font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-on-dark)}
+  visibility:hidden;transition:opacity var(--t-hover) var(--ease-out);will-change:transform}
+.k3-tip b{font:500 15px/1.2 var(--display);letter-spacing:0}
+.k3-tip small{font:400 12.5px/1.3 var(--body);color:var(--on-dark-muted)}
 .k3-tip small::after{content:" ›"}
+
+/* ── Điện thoại, có 3D: bếp hiện trọn chiều ngang nên các món nhỏ, khó chạm trúng. Danh sách món thành một hàng nút
+      viên thuốc ngay dưới bếp, kéo ngang được: chạm một nút thì máy quay tiến tới món đó và mở nó ra; nút đang chọn
+      (.on) nở ra thành nhãn món "tên · số sản phẩm ›", chạm lại thì đi tới danh mục (assets/js/kitchen3d.js).
+      Nhãn nổi .k3-tip không dùng ở đây: nó sẽ đè lên món đang xem gần. ── */
+@media (max-width:809px){
+  .k3-on .k3-tip{display:none}
+  .k3-on .k3-zones{position:relative;width:auto;height:auto;clip:auto;display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;
+    padding:14px max(20px,env(safe-area-inset-right,0px)) 4px max(20px,env(safe-area-inset-left,0px));scroll-padding-inline:20px;
+    opacity:0;transition:opacity 1.2s var(--ease-out)}
+  .k3-in .k3-zones{opacity:1}
+  .k3-on .k3-zones li{flex:none}
+  .k3-on .k3-zones a{display:grid;grid-template-columns:auto 0fr;grid-template-rows:auto;gap:0;align-items:center;padding:0 20px;border-radius:999px;
+    background:none;box-shadow:inset 0 0 0 1px var(--line-dark);color:var(--ink-on-dark);
+    transition:var(--tap),color var(--t-hover),grid-template-columns var(--t-move) var(--ease-out)}
+  .k3-on .k3-zones a:active{transform:scale(.96)}
+  .k3-on .k3-zones a.on{grid-template-columns:auto 1fr;background:var(--white);box-shadow:none;color:var(--night)}
+  .k3-on .k3-zones .im{display:none}
+  .k3-on .k3-zones b{font:500 14px/44px var(--display);letter-spacing:0}
+  .k3-on .k3-zones small{min-width:0;overflow:hidden;white-space:nowrap;font:400 13px/44px var(--body);color:inherit;opacity:0;transition:opacity var(--t-out)}
+  .k3-on .k3-zones a.on small{opacity:.62;transition:opacity var(--t-fade) var(--ease-out)}
+  .k3-on .k3-zones small::before{content:"·";margin:0 8px}
+  .k3-on .k3-zones small::after{content:" ›"}
+  .k3-on .k3-zones a:focus-visible{outline:2px solid var(--white);outline-offset:-2px}
+}

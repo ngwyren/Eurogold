@@ -2,6 +2,7 @@
 from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, url_for
 
 from .. import cart
+from ..i18n import gettext as tr
 from ..catalog import thumb
 from ..format import shipping_label, vnd
 from .common import wants_json
@@ -30,9 +31,9 @@ def add():
     key = cart.make_key(request.form.get("product_id"), request.form.get("variation_id"))
     line = cart.resolve(key) if key else None
     if not line:
-        msg = ("Vui lòng chọn phân loại sản phẩm." if cart.needs_variant(request.form.get("product_id")) and
+        msg = (tr("Vui lòng chọn phân loại sản phẩm.") if cart.needs_variant(request.form.get("product_id")) and
                not request.form.get("variation_id") else
-               f"Sản phẩm này chưa đặt online được. Gọi {current_app.config['HOTLINE']} để được báo giá.")
+               tr("Sản phẩm này chưa đặt online được. Gọi %(phone)s để được báo giá.", phone=current_app.config["HOTLINE"]))
         if wants_json():
             return jsonify({"ok": False, "error": msg}), 400
         flash(msg)

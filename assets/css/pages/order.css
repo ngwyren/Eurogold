@@ -8,12 +8,16 @@
 .done-head{display:grid;justify-items:center;text-align:center;gap:14px;padding-block:40px 30px}
 .done-head h1{font-size:clamp(1.8rem,4vw,2.6rem)}
 .done-head .mark{--size:clamp(64px,13vw,128px)}                  /* "Cảm ơn" lớn: components/mark.css */
+/* Lời cảm ơn ở ngôn ngữ khác dài hơn "Cảm ơn": thu cỡ chữ theo bề rộng khối để không bị cắt mất chữ cuối */
+.done-head{container-type:inline-size}
+:lang(en) .done-head .mark{--size:min(clamp(64px,13vw,128px),17cqw)}        /* "Thank you": 9 chữ */
+:lang(ja) .done-head .mark{--size:min(clamp(64px,13vw,128px),9.4cqw)}       /* "ありがとうございます": 10 chữ rộng */
 /* Dấu tích tự vẽ: vòng tròn trước, nét tích sau */
 .tick{width:72px;height:72px}
 .tick circle{fill:none;stroke:var(--ok);stroke-width:2;stroke-dasharray:200;stroke-dashoffset:200;animation:tickDraw 1s var(--ease-out) forwards}
 .tick path{fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:tickDraw .6s var(--ease-out) .6s forwards}
 @keyframes tickDraw{to{stroke-dashoffset:0}}
-.code{font:600 1.1rem var(--display);letter-spacing:.06em;padding:6px 14px;border-radius:var(--r-sm);background:var(--surface)}
+.code{font:600 1.1rem var(--display);letter-spacing:.06em;padding:6px 14px;border-radius:var(--r-sm);corner-shape:var(--smooth);background:var(--surface)}
 
 /* ── Thanh tiến trình: Mới → Xác nhận → Đang giao → Hoàn thành ── */
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 4px;counter-reset:s}
@@ -28,11 +32,12 @@
 .ship-to b{font-weight:600}
 
 .status{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--bg)}
-.status.moi{background:var(--accent-soft);color:var(--accent-press)}
-.status.xac-nhan{background:var(--warn-soft);color:var(--warn)}
-.status.dang-giao{background:var(--ship-soft);color:var(--ship)}
-.status.hoan-thanh{background:var(--ok-soft);color:var(--ok)}
-.status.huy{background:var(--neutral-soft);color:var(--neutral)}
+/* Trạng thái đơn chỉ dùng đen trắng: đậm dần theo tiến độ (viền → xám → đen); chữ trong nhãn mới là thứ nói trạng thái */
+.status.moi{background:var(--surface);color:var(--fg);box-shadow:var(--ring-strong)}
+.status.xac-nhan{background:var(--accent-soft);color:var(--fg)}
+.status.dang-giao{background:var(--line-2);color:var(--fg)}
+.status.hoan-thanh{background:var(--fg);color:var(--on-dark)}
+.status.huy{background:var(--neutral-soft);color:var(--neutral);text-decoration:line-through}
 
 /* ── Thông tin chuyển khoản, mỗi dòng có nút Sao chép ── */
 .bank{display:grid;gap:10px;background:var(--surface);border-radius:var(--r);corner-shape:var(--smooth);padding:22px}

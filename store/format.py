@@ -1,4 +1,5 @@
 """Định dạng hiển thị dùng chung (Python và template)."""
+from .i18n import gettext as tr
 
 
 def vnd(n):
@@ -14,5 +15,5 @@ def vndate(d):
 def shipping_label(shipping):
     """Phí vận chuyển của giỏ hàng: 0 → 'Miễn phí', None → 'Báo sau' (nhân viên báo khi gọi xác nhận)."""
     if shipping == 0:
-        return "Miễn phí"
-    return vnd(shipping) if shipping else "Báo sau"
+        return tr("Miễn phí")
+    return vnd(shipping) if shipping else tr("Báo sau")

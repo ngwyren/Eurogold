@@ -1,5 +1,9 @@
 """Mọi trang mở được; đầu vào lạ không làm sập máy chủ."""
+import os
 import re
+import struct
+import tempfile
+import unittest
 
 from .base import StoreTest
 
@@ -161,6 +165,8 @@ class PagesTest(StoreTest):
         sizes = {cls: body.count('class="post-card') for cls, body in groups}
         self.assertEqual(sizes["posts"] % 3, 0)
         self.assertIn(sizes.get("posts duo", 0), (0, 2, 4))
+        # Ảnh bài nổi bật: khung lấy đúng tỉ lệ của ảnh (--ar), nên ảnh hiện trọn, không bị cắt
+        self.assertRegex(news, r'<span class="post-im" style="--ar:[0-9.]+">')
 
     def test_category_crumbs_use_menu_names(self):
         page = self.text(self.client.get("/danh-muc/bep-dien-tu"))
@@ -207,3 +213,29 @@ class UnpricedTest(StoreTest):
         self.assertNotIn("/khuyen-mai", home)                       # đầu trang, menu, chân trang
         self.assertNotIn("Giảm đến", home)
         self.assertNotIn("/khuyen-mai", self.client.get("/sitemap.xml").get_data(as_text=True))
+
+
+class ImageSizeTest(unittest.TestCase):
+    """image_size (store/templating.py, dùng chung cho ảnh sản phẩm và ảnh tin tức) đọc kích thước từ phần đầu file."""
+
+    def size_of(self, data):
+        from store.content import image_size
+        with tempfile.NamedTemporaryFile(suffix=".img", delete=False) as f:
+            f.write(data)
+        self.addCleanup(os.unlink, f.name)
+        return image_size(f.name)
+
+    def test_png(self):
+        png = b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\rIHDR" + struct.pack(">II", 640, 480) + b"\x08\x02\x00\x00\x00"
+        self.assertEqual(tuple(self.size_of(png)), (640, 480))
+
+    def test_jpeg_skips_segments_before_the_frame(self):
+        app0 = b"\xff\xe0" + struct.pack(">H", 6) + b"JFIF"
+        frame = b"\xff\xc2" + struct.pack(">HBHH", 11, 8, 300, 500) + b"\x03\x01\x11\x00"
+        self.assertEqual(tuple(self.size_of(b"\xff\xd8" + app0 + frame)), (500, 300))
+
+    def test_unknown_or_broken_files_give_none(self):
+        self.assertIsNone(self.size_of(b"GIF89a" + b"\x00" * 20))
+        self.assertIsNone(self.size_of(b"\xff\xd8\xff\xe0"))
+        from store.content import image_size
+        self.assertIsNone(image_size(os.path.join(tempfile.gettempdir(), "khong-co-file-nay.jpg")))

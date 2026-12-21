@@ -27,6 +27,12 @@ class StaticSiteTest(StoreTest):
         self.assertEqual(r.status_code, 200, path)
         return r.get_data(as_text=True)
 
+    def test_language_links_keep_the_page_number(self):
+        """Bản tĩnh không đọc ?trang=: link sang ngôn ngữ khác ở trang 2 phải trỏ tới file "-trang-2" của ngôn ngữ đó."""
+        html = self.get("/danh-muc/phu-kien-tu-bep?trang=2")
+        self.assertRegex(html, r'href="[^"]*/en/danh-muc/phu-kien-tu-bep-trang-2"')
+        self.assertNotRegex(html, r'href="[^"]*/en/danh-muc/phu-kien-tu-bep\?trang=2"')
+
     def test_no_server_features(self):
         p = self.simple_product()
         for path in ("/", "/danh-muc/phu-kien-tu-bep", f"/sp/{p['slug']}", "/lien-he", "/tim-kiem"):
@@ -34,11 +40,11 @@ class StaticSiteTest(StoreTest):
             self.assertIsNone(SERVER_ONLY.search(html), path)
             self.assertNotIn('name="csrf"', html, path)
             self.assertNotIn("data-add=", html, path)
-            self.assertIn('<html lang="vi" data-static data-base="/x">', html, path)
+            self.assertIn('<html lang="vi" data-lang="vi" data-static data-base="/x">', html, path)
             self.assertIn('<meta name="robots" content="noindex">', html, path)
             self.assertEqual(html.count('name="robots"'), 1, path)
             self.assertEqual(html.count('property="og:image"'), 1, path)
-        self.assertIn("Nhận catalogue bản mới nhất", self.get("/lien-he"))
+        self.assertIn("Nhắn Zalo nhận catalogue", self.get("/lien-he"))
         product = self.get(f"/sp/{p['slug']}")
         self.assertNotIn('id="addBtn"', product)
         self.assertIn('id="stickyCall"', product)                 # có giá nhưng không mua được: thanh gọi, Zalo

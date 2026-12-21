@@ -7,7 +7,7 @@ from xml.sax.saxutils import escape
 
 from flask import Blueprint, abort, current_app, redirect, url_for
 
-from .. import catalog, content
+from .. import catalog, content, i18n
 from ..db import get_db
 from ..templating import abs_url
 
@@ -35,6 +35,7 @@ def sitemap():
     urls += [url_for("content.news")] + [url_for("content.post", slug=p["slug"]) for p in site.posts]
     urls += [url_for("shop.product", slug=r[0])
              for r in get_db().execute("SELECT slug FROM products WHERE visible=1 ORDER BY position")]
+    urls += [f"/{code}{u}" for code in i18n.OTHERS for u in urls]      # cùng các trang đó ở từng ngôn ngữ khác
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     modified = {url_for("content.post", slug=p["slug"]): (p.get("modified") or p.get("date") or "")[:10] for p in site.posts}
     xml += [f"<url><loc>{escape(abs_url(u))}</loc>" + (f"<lastmod>{modified[u]}</lastmod>" if modified.get(u) else "") + "</url>"
@@ -53,10 +54,11 @@ def security_txt():
 def speculation_rules():
     """Trình duyệt tải trước trang khi khách rê chuột hoặc chạm vào link, để chuyển trang gần như tức thì.
     Chỉ tải trước (không chạy JS), bỏ qua giỏ hàng, đặt hàng, đơn hàng và quản trị."""
+    private = ["/gio-hang*", "/thanh-toan*", "/don-hang*", "/tra-cuu-don*"]
     rules = {"prefetch": [{
         "where": {"and": [
             {"href_matches": "/*"},
-            {"not": {"href_matches": ["/gio-hang*", "/thanh-toan*", "/don-hang*", "/tra-cuu-don*", "/quan-tri*", "/static/*"]}},
+            {"not": {"href_matches": private + [f"/{code}{p}" for code in i18n.OTHERS for p in private] + ["/quan-tri*", "/static/*"]}},
             {"not": {"selector_matches": "[rel~=nofollow], [download]"}},
         ]},
         "eagerness": "moderate",

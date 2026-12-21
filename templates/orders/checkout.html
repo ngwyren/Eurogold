@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{% if errors %}Lỗi: {% endif %}Đặt hàng · Eurogold Việt Nam{% endblock %}
+{% block title %}{% if errors %}{{ _("Lỗi:") }} {% endif %}{{ _("Đặt hàng · Eurogold Việt Nam") }}{% endblock %}
 {% macro field(name, label, type='text', hint='', auto='', req=True) -%}
 <div class="field {% if errors.get(name) %}bad{% endif %}">
-  <label for="{{ name }}">{{ label }}{% if not req %} <span>(không bắt buộc)</span>{% endif %}</label>
+  <label for="{{ name }}">{{ label }}{% if not req %} <span>{{ _("(không bắt buộc)") }}</span>{% endif %}</label>
   <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ form.get(name, '') }}" {% if auto %}autocomplete="{{ auto }}"{% endif %}
          {% if req %}required{% endif %} {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-err"{% endif %} {% if hint %}placeholder="{{ hint }}"{% endif %}>
   {% if errors.get(name) %}<span class="err" id="{{ name }}-err">{{ errors[name] }}</span>{% endif %}
@@ -11,53 +11,53 @@
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 {% block main %}
 <div class="wrap">
-  <h1 class="page-title">Đặt hàng</h1>
+  <h1 class="page-title">{{ _("Đặt hàng") }}</h1>
   {% set field_errors = errors|reject('in', ['limit', 'changed'])|list %}
-  {% if field_errors %}<p class="flash" role="alert" id="formErr" tabindex="-1">Còn {{ field_errors|length }} mục cần sửa.</p>{% endif %}
+  {% if field_errors %}<p class="flash" role="alert" id="formErr" tabindex="-1">{{ _("Còn %(n)s mục cần sửa.", n=field_errors|length) }}</p>{% endif %}
   <form class="cart" method="post" novalidate>
     <input type="hidden" name="csrf" value="{{ csrf_token() }}">
     <input type="hidden" name="token" value="{{ token }}">{# mã một lần: bấm hai lần không tạo hai đơn #}
     <input type="hidden" name="sig" value="{{ sig }}">{# dấu của giỏ đang hiện: giỏ đổi thì không tạo đơn #}
     <div class="form">
       <fieldset class="fieldset">
-        <legend>Người nhận</legend>
+        <legend>{{ _("Người nhận") }}</legend>
         <div class="row2">
-          {{ field('name', 'Họ và tên', auto='name') }}
-          {{ field('phone', 'Số điện thoại', type='tel', auto='tel', hint='09xx xxx xxx') }}
+          {{ field('name', _("Họ và tên"), auto='name') }}
+          {{ field('phone', _("Số điện thoại"), type='tel', auto='tel', hint='09xx xxx xxx') }}
         </div>
         {{ field('email', 'Email', type='email', auto='email', req=False) }}
       </fieldset>
 
       <fieldset class="fieldset">
-        <legend>Giao đến</legend>
+        <legend>{{ _("Giao đến") }}</legend>
         <div class="field {% if errors.province %}bad{% endif %}">
-          <label for="province">Tỉnh, thành phố</label>
+          <label for="province">{{ _("Tỉnh, thành phố") }}</label>
           <select id="province" name="province" required autocomplete="address-level1" {% if errors.province %}aria-invalid="true" aria-describedby="province-err"{% endif %}>
-            <option value="">Chọn tỉnh, thành phố</option>
+            <option value="">{{ _("Chọn tỉnh, thành phố") }}</option>
             {% for pv in provinces %}<option {% if form.get('province') == pv %}selected{% endif %}>{{ pv }}</option>{% endfor %}
           </select>
           {% if errors.province %}<span class="err" id="province-err">{{ errors.province }}</span>{% endif %}
         </div>
-        {{ field('address', 'Địa chỉ', auto='street-address', hint='Số nhà, đường, phường hoặc xã') }}
+        {{ field('address', _("Địa chỉ"), auto='street-address', hint=_("Số nhà, đường, phường hoặc xã")) }}
         <div class="field">
-          <label for="note">Ghi chú <span>(không bắt buộc)</span></label>
-          <textarea id="note" name="note" placeholder="Cần lắp đặt, xuất hóa đơn…">{{ form.get('note', '') }}</textarea>
+          <label for="note">{{ _("Ghi chú") }} <span>{{ _("(không bắt buộc)") }}</span></label>
+          <textarea id="note" name="note" placeholder="{{ _("Cần lắp đặt, xuất hóa đơn…") }}">{{ form.get('note', '') }}</textarea>
         </div>
       </fieldset>
 
       <fieldset class="fieldset">
-        <legend>Thanh toán</legend>
+        <legend>{{ _("Thanh toán") }}</legend>
         <div class="pay">
           <label><input type="radio" name="payment" value="cod" {% if form.get('payment', 'cod') == 'cod' %}checked{% endif %}>
-            <span><b>Thanh toán khi nhận hàng (COD)</b><small>Kiểm hàng rồi mới trả tiền.</small></span></label>
+            <span><b>{{ _("Thanh toán khi nhận hàng (COD)") }}</b><small>{{ _("Kiểm hàng rồi mới trả tiền.") }}</small></span></label>
           <label><input type="radio" name="payment" value="chuyen-khoan" {% if form.get('payment') == 'chuyen-khoan' %}checked{% endif %}>
-            <span><b>Chuyển khoản ngân hàng</b><small>{% if cfg.BANK_ACCOUNT %}Số tài khoản hiện ở bước sau.{% else %}Nhân viên gửi số tài khoản khi gọi xác nhận.{% endif %}</small></span></label>
+            <span><b>{{ _("Chuyển khoản ngân hàng") }}</b><small>{% if cfg.BANK_ACCOUNT %}{{ _("Số tài khoản hiện ở bước sau.") }}{% else %}{{ _("Nhân viên gửi số tài khoản khi gọi xác nhận.") }}{% endif %}</small></span></label>
         </div>
       </fieldset>
     </div>
 
-    <aside class="summary" aria-label="Đơn hàng của bạn">
-      <h2>Đơn hàng ({{ lines|sum(attribute='qty') }})</h2>
+    <aside class="summary" aria-label="{{ _("Đơn hàng của bạn") }}">
+      <h2>{{ _("Đơn hàng") }} ({{ lines|sum(attribute='qty') }})</h2>
       <div class="mini">
         {% for l in lines %}
         <div class="it">
@@ -67,13 +67,13 @@
         </div>
         {% endfor %}
       </div>
-      <div class="sum-row sep"><span>Tạm tính</span><span>{{ subtotal|vnd }}</span></div>
-      <div class="sum-row"><span>Vận chuyển</span><span>{{ shipping_label(shipping) }}</span></div>
-      <div class="sum-row total"><span>Tổng cộng</span><span>{{ (subtotal + (shipping or 0))|vnd }}</span></div>
-      {% if shipping is none %}<p class="note">Báo phí giao khi gọi xác nhận.</p>{% endif %}
+      <div class="sum-row sep"><span>{{ _("Tạm tính") }}</span><span>{{ subtotal|vnd }}</span></div>
+      <div class="sum-row"><span>{{ _("Vận chuyển") }}</span><span>{{ shipping_label(shipping) }}</span></div>
+      <div class="sum-row total"><span>{{ _("Tổng cộng") }}</span><span>{{ (subtotal + (shipping or 0))|vnd }}</span></div>
+      {% if shipping is none %}<p class="note">{{ _("Báo phí giao khi gọi xác nhận.") }}</p>{% endif %}
       {% for e in ('changed', 'limit') if errors.get(e) %}<p class="flash" role="alert">{{ errors[e] }}</p>{% endfor %}
-      <button class="btn block" type="submit" id="placeBtn">Đặt hàng</button>
-      <p class="note">Đặt hàng là đồng ý với <a class="link" href="{{ url_for('content.page', slug='chinh-sach-doi-tra') }}">chính sách đổi trả</a> và <a class="link" href="{{ url_for('content.page', slug='chinh-sach-bao-mat') }}">bảo mật</a>.</p>
+      <button class="btn block" type="submit" id="placeBtn">{{ _("Đặt hàng") }}</button>
+      <p class="note"><a class="link" href="{{ url_for('content.page', slug='chinh-sach-doi-tra') }}">{{ _("Chính sách đổi trả") }}</a> · <a class="link" href="{{ url_for('content.page', slug='chinh-sach-bao-mat') }}">{{ _("Bảo mật") }}</a></p>
     </aside>
   </form>
 </div>

@@ -4,6 +4,9 @@
 @media (max-width:900px){.pdp{grid-template-columns:minmax(0,1fr)}}
 /* Ảnh và từng khối thông tin hiện lần lượt */
 .pdp .info > *{animation:rise .7s var(--ease-out) both}
+/* Đổi mẫu trong "Cùng dòng sản phẩm" (html.vt-still, page-transition.js): vẫn là trang đó, nên thông tin đổi tại chỗ,
+   không biến mất rồi hiện lại từng dòng */
+.vt-still .pdp .info > *{animation:none}
 .pdp .info > :nth-child(1){animation-delay:.08s}.pdp .info > :nth-child(2){animation-delay:.14s}
 .pdp .info > :nth-child(3){animation-delay:.2s}.pdp .info > :nth-child(4){animation-delay:.26s}
 .pdp .info > :nth-child(5){animation-delay:.32s}.pdp .info > :nth-child(n+6){animation-delay:.38s}
@@ -29,10 +32,10 @@
   display:grid;place-items:center;font-size:20px;line-height:1;padding-bottom:2px;opacity:0;transition:var(--tap)}
 .g-main:hover .g-nav,.g-main:focus-within .g-nav{opacity:1}       /* bàn phím cũng thấy nút */
 @media (hover:none){.g-nav{display:none}}                          /* cảm ứng: vuốt, không có nút vô hình chắn tay */
-.g-nav:active{transform:translateY(-50%) scale(.94)}
+.g-nav:active{transform:translateY(-50%) scale(.96)}
 .g-nav.prev{left:14px}.g-nav.next{right:14px}
 .g-count{position:absolute;right:14px;bottom:14px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
-.g-nav.glass,.g-count.glass{--glass-blur:10px;--glass-a:.6;--glass-b:.42}
+.g-nav.glass,.g-count.glass{--glass-blur:10px;--glass-a:.54}
 .g-thumbs{display:flex;gap:10px;overflow-x:auto;padding:2px}
 .g-thumbs button{position:relative;flex:0 0 72px;height:72px;border-radius:var(--r-sm);corner-shape:var(--smooth);background:var(--plate);overflow:hidden;transition:var(--tap)}
 /* viền vẽ ở lớp ::after nằm trên ảnh: bóng đổ inset của nút bị ảnh nền trắng che mất */
@@ -42,13 +45,13 @@
 .g-thumbs button:active{transform:scale(.96)}
 .g-thumbs img{width:100%;height:100%;object-fit:contain;border-radius:inherit;outline:1px solid rgba(0,0,0,.08);outline-offset:-1px}
 .zoom{position:fixed;inset:0;z-index:var(--z-zoom);background:rgba(255,255,255,.97);display:grid;place-items:center;padding:24px;cursor:zoom-out}
-.zoom img{max-height:92vh;object-fit:contain;transition:transform .4s var(--ease-out)}
+.zoom img{max-height:92vh;object-fit:contain;transition:transform var(--t-move) var(--ease-out)}
 .zoom-x{position:absolute;top:max(16px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;
   display:grid;place-items:center;background:var(--surface);box-shadow:var(--ring);transition:var(--tap)}
-.zoom-x:active{transform:scale(.94)}
+.zoom-x:active{transform:scale(.96)}
 .zoom-x svg{width:20px;height:20px}
 .zoom.fx-out{transform:none}                                          /* vào/ra: nền mờ dần, ảnh phóng nhẹ */
-.zoom.fx-out img{transform:scale(.96);transition-duration:.16s}
+.zoom.fx-out img{transform:scale(.96);transition-duration:var(--t-out)}
 
 /* ── Cột thông tin: tên, mã, giá ── */
 .info{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-content:start;min-width:0}
@@ -116,7 +119,7 @@
 .desc-fold{position:relative;max-height:1100px;overflow:hidden;transition:max-height .6s var(--ease)}
 .desc-fold.open{max-height:none;max-height:max-content}               /* mở ra mượt nhờ interpolate-size (base.css) */
 .desc-fold:focus{outline:none}                                         /* nhận tiêu điểm bằng mã sau "Xem thêm" */
-.desc-fold::after{content:"";position:absolute;left:0;right:0;bottom:0;height:160px;background:linear-gradient(transparent,var(--bg));pointer-events:none;transition:opacity .4s}
+.desc-fold::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);pointer-events:none;transition:opacity .4s}   /* chỗ gập: một đường kẻ mảnh, không phủ mờ */
 .desc-fold.open::after{opacity:0}
 .more-row{display:flex;justify-content:center;margin-top:18px}
 
@@ -124,8 +127,8 @@
 /* Viên kính lỏng nổi cách đáy 10px (glass.css). Hai đầu tròn hẳn, nút viên thuốc bên trong cách mép 10px: đồng tâm */
 .sticky-buy{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));
   bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:var(--z-sticky);border-radius:999px;padding:10px 10px 10px 20px;
-  display:none;align-items:center;gap:12px;transform:translateY(calc(100% + 24px));visibility:hidden;transition:transform .25s var(--ease-out),visibility 0s .25s}
-.sticky-buy.show{transform:none;visibility:visible;transition:transform .4s var(--ease-out),visibility 0s}   /* ẩn hẳn: nút khuất không nhận Tab; ra nhanh hơn vào */
+  display:none;align-items:center;gap:12px;transform:translateY(calc(100% + 24px));visibility:hidden;transition:transform var(--t-out-lg) var(--ease-out),visibility 0s var(--t-out-lg)}
+.sticky-buy.show{transform:none;visibility:visible;transition:transform var(--t-move) var(--ease-out),visibility 0s}   /* ẩn hẳn: nút khuất không nhận Tab; ra nhanh hơn vào */
 .sticky-buy .p{flex:1;min-width:0;font:600 17px var(--display);font-variant-numeric:tabular-nums}
 .sticky-buy .p small{display:block;font:400 12px var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sticky-call{gap:8px}

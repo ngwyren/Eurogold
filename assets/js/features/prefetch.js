@@ -12,7 +12,7 @@ EG.feature("prefetch", function () {
   if (!EG.isStatic) return;
   var conn = navigator.connection;
   if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ""))) return;
-  var base = EG.base, home = base + "/";
+  var base = EG.base, home = EG.root + "/";
   var skip = { not: { selector_matches: "[rel~=nofollow], [download], [target=_blank]" } };
   var files = { not: { href_matches: base + "/static/*" } };
 

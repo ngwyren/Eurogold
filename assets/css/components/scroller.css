@@ -7,7 +7,8 @@
 .scroller-list{--fade:44px;--fade-start:0px;--fade-end:var(--fade);overflow-x:auto;scroll-padding-inline:var(--fade);
   -webkit-mask-image:linear-gradient(to right,transparent,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent);
   mask-image:linear-gradient(to right,transparent,#000 var(--fade-start),#000 calc(100% - var(--fade-end)),transparent)}
-@supports (animation-timeline: scroll()){
+/* Safari bị loại ra (lý do ở motion.css, "Chuyển động theo cuộn"): ở đó scrollers.js đặt hai biến mép mờ khi cuộn */
+@supports (animation-timeline: scroll()) and (not (font:-apple-system-body)){
   .scroller-list{--fade-end:0px;animation:scroller-fade linear both;animation-timeline:scroll(self inline)}
   @keyframes scroller-fade{0%{--fade-start:0px;--fade-end:var(--fade)}10%{--fade-start:var(--fade)}90%{--fade-end:var(--fade)}100%{--fade-start:var(--fade);--fade-end:0px}}
 }

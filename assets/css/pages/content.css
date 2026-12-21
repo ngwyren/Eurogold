@@ -37,16 +37,23 @@
 .posts.duo h2{font-size:clamp(1.15rem,1.8vw,1.4rem)}
 @media (max-width:700px){.posts,.posts.duo{grid-template-columns:minmax(0,1fr)}}
 .post-card{display:grid;gap:10px;align-content:start;min-width:0}
-.post-im{position:relative;display:block;aspect-ratio:3/2;border-radius:var(--r);corner-shape:var(--smooth);overflow:hidden;background:var(--surface)}
+/* Ảnh tin tức không bị cắt (chủ shop, 20/12), như ảnh sản phẩm: ảnh hiện trọn trong khung, phần dư là nền trắng.
+   Thẻ trong lưới phải thẳng hàng nên chung một khung 4:3, gần với phần lớn ảnh bài (từ vuông tới 2:1). */
+.post-im{position:relative;display:block;aspect-ratio:4/3;border-radius:var(--r);corner-shape:var(--smooth);overflow:hidden;background:var(--plate);
+  transition:translate var(--t-move) var(--ease-out),box-shadow var(--t-move) var(--ease-out)}
 .post-im::after{content:"";position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);pointer-events:none;z-index:1}
-.post-im img{width:100%;height:100%;object-fit:cover;border-radius:inherit;corner-shape:inherit;transition:transform .5s var(--ease-out)}
-.post-card:hover img,.post-lead:hover img{transform:scale(1.04)}
+.post-im img{width:100%;height:100%;object-fit:contain;border-radius:inherit;corner-shape:inherit}
+/* Rê chuột: cùng kiểu với thẻ sản phẩm (card.css): khung ảnh nhấc 4px, bóng mềm; ảnh không phóng, chữ không đổi màu */
+@media (hover:hover){.post-card:hover .post-im,.post-lead:hover .post-im{translate:0 -4px;box-shadow:var(--lift)}}
 .post-card time,.post-lead time,.post-head time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .post-card h2{font-size:1.15rem;line-height:1.35;letter-spacing:-.015em}
 .post-card p,.post-card h3{text-wrap:pretty}
-.post-card:hover h2{color:var(--accent)}
 .post-lead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(22px,4vw,48px);align-items:center;margin-bottom:56px}
+/* Ảnh bài nổi bật đứng một mình, không phải thẳng hàng với ảnh nào: khung lấy đúng tỉ lệ của ảnh (--ar = rộng / cao,
+   store/content.py đọc từ file) và cao tối đa --cap, nên ảnh hiện trọn mà không có dải trống. Ảnh đầu bài viết
+   (.post-hero bên dưới) cũng vậy. Không đo được ảnh thì dùng khung mặc định, ảnh vẫn hiện trọn. */
+.post-lead .post-im{--cap:min(600px,68vh);aspect-ratio:var(--ar,4/3);width:min(100%,calc(var(--cap) * var(--ar,4/3)))}
 .post-lead .post-tx{display:grid;gap:12px;justify-items:start}
 .post-lead h2{font-size:clamp(1.6rem,3.2vw,2.4rem);line-height:1.15}
 .post-lead p{color:var(--muted);font-size:16.5px}
@@ -57,8 +64,9 @@
 .post-head{display:grid;gap:14px;padding-block:18px 28px}
 .post-head h1{font-size:clamp(2rem,4.6vw,3.1rem);line-height:1.12}
 .post-head .lede{font-size:clamp(1.05rem,1.6vw,1.22rem);color:var(--muted)}
-.post-hero{margin:0 0 36px;border-radius:var(--r);corner-shape:var(--smooth);overflow:hidden;background:var(--surface);aspect-ratio:16/9}
-.post-hero img{width:100%;height:100%;object-fit:cover}
+.post-hero{--cap:min(600px,68vh);margin:0 auto 36px;border-radius:var(--r);corner-shape:var(--smooth);overflow:hidden;background:var(--plate);
+  aspect-ratio:var(--ar,3/2);width:min(100%,calc(var(--cap) * var(--ar,3/2)))}
+.post-hero img{display:block;width:100%;height:100%;object-fit:contain}
 .post-body{font-size:17px}
 .post-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;margin-top:40px;padding:24px 26px;border-radius:var(--r);corner-shape:var(--smooth);background:var(--surface)}
 .post-cta div{display:grid;gap:4px}

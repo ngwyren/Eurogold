@@ -12,7 +12,7 @@ from .base import StoreTest
 TEMPLATES = os.path.join(ROOT, "templates")
 
 # style="" trong template chỉ dùng cho giá trị tính lúc chạy, không dùng để trang trí (trang trí đặt trong assets/css).
-ALLOWED_STYLE = re.compile(r"""^(--[ik]:[^;"]+|\{\{ fill\([^)]*\) \}\}|--p:\{\{ free\.pct \}\}%)$""")
+ALLOWED_STYLE = re.compile(r"""^(--[ik]:[^;"]+|\{\{ fill\([^)]*\) \}\}|--p:\{\{ free\.pct \}\}%|--ar:\{\{ [a-z]+\.image_ar \}\})$""")
 
 
 def template_files():
@@ -94,6 +94,12 @@ class AssetsTest(StoreTest):
                     css = re.sub(r"/\*.*?\*/", "", fh.read(), flags=re.S)
                 self.assertNotIn("display:revert", css, rel)
 
+    def test_news_images_are_never_cropped(self):
+        """Ảnh tin tức hiện trọn trong khung (chủ shop, 20/12: "tránh cắt ảnh"): không dùng object-fit:cover."""
+        with open(os.path.join(SRC, "css", "pages", "content.css"), encoding="utf-8") as fh:
+            css = re.sub(r"/\*.*?\*/", "", fh.read(), flags=re.S)
+        self.assertNotIn("object-fit:cover", css)
+
 
 class MotionConventionTest(StoreTest):
     def read_tree(self, sub, ext):
@@ -135,7 +141,9 @@ class TemplateConventionTest(StoreTest):
         """CSP chỉ cho script từ chính web (script-src 'self'): script nội tuyến sẽ bị chặn."""
         for rel, text in template_files():
             for attrs in re.findall(r"<script([^>]*)>", text):
-                self.assertTrue("src=" in attrs or "application/ld+json" in attrs, f"{rel}: <script{attrs}>")
+                # khối dữ liệu (JSON-LD, bảng dịch cho JS) không phải mã chạy được: CSP không chặn
+                self.assertTrue("src=" in attrs or "application/ld+json" in attrs or 'type="application/json"' in attrs,
+                                f"{rel}: <script{attrs}>")
             self.assertNotRegex(text, r"\son[a-z]+=\"", rel)
 
 

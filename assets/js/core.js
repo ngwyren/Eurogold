@@ -6,6 +6,9 @@
    EG.reduce, EG.behavior              người dùng bật "giảm chuyển động"; "auto" hoặc "smooth" cho scrollTo
    EG.isStatic, EG.base                bản xem thử tĩnh trên GitHub Pages (<html data-static data-base>): không có máy chủ;
                                        mọi đường dẫn ghép trong JS phải thêm EG.base ở đầu ("" khi chạy bằng Flask)
+   EG.lang, EG.root                    ngôn ngữ đang xem ("vi", "en"…) và gốc đường dẫn của nó: EG.base + "/en". Link tới trang,
+                                       API thì ghép với EG.root; file trong /static thì ghép với EG.base
+   EG.t(text, vars)                    bản dịch một câu (viết tiếng Việt trong mã); vars điền vào %(tên)s (store/i18n.py)
    EG.esc(text)                        thoát ký tự HTML khi ghép chuỗi vào innerHTML
    EG.post(url, data)                  gửi POST kèm CSRF, luôn trả về Promise<{ok, error?, ...}> (không bao giờ reject).
                                        Các yêu cầu xếp hàng chạy lần lượt, nên bấm nhanh nhiều lần không làm giỏ hàng lệch.
@@ -20,9 +23,29 @@
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var CSRF = ($('meta[name="csrf"]') || {}).content || "";
 
+  var HTML = document.documentElement;
+  var BASE = HTML.getAttribute("data-base") || "";
+  var LANG = HTML.getAttribute("data-lang") || "vi";
+  var ROOT = BASE + (LANG === "vi" ? "" : "/" + LANG);
+
+  // Bản dịch: tiếng Việt viết thẳng trong mã, ngôn ngữ khác tra trong bảng đi kèm trang (<script id="i18n">)
+  var dict = null;
+  function t(text, vars) {
+    if (dict === null) {
+      var el = document.getElementById("i18n");
+      try { dict = el ? JSON.parse(el.textContent) : {}; } catch (e) { dict = {}; }
+    }
+    var out = dict[text] || text;
+    if (Array.isArray(out)) out = vars && Number(vars.n) === 1 ? out[0] : out[out.length - 1];
+    if (vars) {
+      for (var k in vars) out = out.split("%(" + k + ")s").join(vars[k]);
+      out = out.split("%%").join("%");
+    }
+    return out;
+  }
   var MESSAGE = {
-    offline: "Mất kết nối. Vui lòng kiểm tra mạng và thử lại.",
-    failed: "Có lỗi xảy ra. Vui lòng tải lại trang và thử lại."
+    offline: function () { return EG.t("Mất kết nối. Vui lòng kiểm tra mạng và thử lại."); },
+    failed: function () { return EG.t("Có lỗi xảy ra. Vui lòng tải lại trang và thử lại."); }
   };
 
   var ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -35,23 +58,23 @@
   function send(url, data) {
     var body = new URLSearchParams(data || {});
     body.set("csrf", CSRF);
-    return fetch(url, {
+    return fetch(ROOT + url, {
       method: "POST", body: body, credentials: "same-origin",
       headers: { "Accept": "application/json", "X-CSRF": CSRF }
     }).then(function (r) {
       if ((r.headers.get("Content-Type") || "").indexOf("application/json") !== 0) {
-        return { ok: false, status: r.status, error: MESSAGE.failed };
+        return { ok: false, status: r.status, error: MESSAGE.failed() };
       }
       return r.json().then(function (d) {
         d.status = r.status;
         if (!r.ok) d.ok = false;
-        if (!d.ok && !d.error) d.error = MESSAGE.failed;
+        if (!d.ok && !d.error) d.error = MESSAGE.failed();
         return d;
       });
     }, function () {
-      return { ok: false, status: 0, error: MESSAGE.offline };
+      return { ok: false, status: 0, error: MESSAGE.offline() };
     }).catch(function () {
-      return { ok: false, status: 0, error: MESSAGE.failed };
+      return { ok: false, status: 0, error: MESSAGE.failed() };
     });
   }
 
@@ -117,7 +140,7 @@
   window.EG = {
     $: $, $$: $$, esc: esc, post: post, feature: feature, show: show,
     reduce: reduce, behavior: reduce ? "auto" : "smooth",
-    isStatic: document.documentElement.hasAttribute("data-static"),
-    base: document.documentElement.getAttribute("data-base") || ""
+    isStatic: HTML.hasAttribute("data-static"),
+    base: BASE, lang: LANG, root: ROOT, t: t
   };
 })();

@@ -7,6 +7,7 @@ Chạy:
 Bản tĩnh không có máy chủ (cấu hình STATIC_SITE trong store/config.py), nên:
   - không có giỏ hàng, đặt hàng, tra cứu đơn, quản trị: khách gọi hotline để đặt;
   - tìm kiếm đọc search.json và lọc ngay trên trình duyệt (assets/js/features/search.js);
+  - mỗi ngôn ngữ (store/i18n.py) là một bộ trang riêng dưới /en, /zh, /ko, /ja, có search.json riêng;
   - không đổi được thứ tự sắp xếp; trang 2 trở đi của danh sách là file "<đường dẫn>-trang-2";
   - không đưa catalogue PDF lên (quá nặng).
 Trang "/sp/abc" lưu thành "sp/abc.html": GitHub Pages tự tìm file .html khi link không có đuôi.
@@ -22,12 +23,13 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from urllib.parse import unquote, urlsplit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from store import create_app, catalog  # noqa: E402
+from store import create_app, catalog, i18n  # noqa: E402
 from store.format import vnd  # noqa: E402
 
 # Phần web cần máy chủ, hoặc chỉ là đường chuyển hướng từ web cũ: không xuất
@@ -50,6 +52,20 @@ def rebase(text, base):
     return re.sub(r'url\((["\']?)/(?!/)', lambda m: "url(" + m.group(1) + base + "/", text)
 
 
+LANG_PREFIX = re.compile(r"^/(%s)(?=/|$)" % "|".join(i18n.OTHERS))
+
+
+def bare(path):
+    """Đường dẫn bỏ tiền tố ngôn ngữ: "/en/gio-hang" → "/gio-hang"."""
+    return LANG_PREFIX.sub("", path) or "/"
+
+
+def js_fold(text):
+    """Chuẩn hoá chữ giống hàm fold() trong assets/js/features/search.js, để từ khoá gõ vào khớp được."""
+    text = unicodedata.normalize("NFD", (text or "").replace("đ", "d").replace("Đ", "d"))
+    return re.sub(r"\s+", " ", re.sub("[\u0300-\u036f]", "", text).lower()).strip()
+
+
 def out_file(path):
     return "index.html" if path == "/" else path.strip("/") + ".html"
 
@@ -57,7 +73,8 @@ def out_file(path):
 def crawl(client, base):
     """Đi theo mọi link nội bộ từ trang chủ. Trả về {đường dẫn: html}, các link hỏng và link có ?query."""
     pages, broken, queries = {}, [], set()
-    todo, seen = ["/", "/tim-kiem"], {"/", "/tim-kiem"}
+    seeds = ["/", "/tim-kiem"] + [f"/{code}/tim-kiem" for code in i18n.OTHERS]   # trang tìm kiếm không có link nào dẫn tới
+    todo, seen = list(seeds), set(seeds)
     while todo:
         path = todo.pop()
         m = PAGED.match(path)
@@ -77,7 +94,7 @@ def crawl(client, base):
         pages[path] = html
         for link in HREF.findall(html):
             p, _, q = link.partition("?")
-            if p.startswith(SKIP):
+            if bare(p).startswith(SKIP):
                 continue
             if q:
                 queries.add(link)
@@ -88,7 +105,7 @@ def crawl(client, base):
     return pages, broken, queries
 
 
-def search_index(app):
+def search_index(app, prefix=""):
     """Danh sách sản phẩm cho tìm kiếm trên trình duyệt, theo thứ tự "nổi bật" như trang /tim-kiem.
     Khoá viết tắt cho nhẹ; ý nghĩa ghi ở assets/js/features/search.js. Đường dẫn chưa có base."""
     fill = app.jinja_env.globals["fill"]
@@ -97,7 +114,9 @@ def search_index(app):
     for p in items:
         at = p["name"].lower().find(p["code"].lower()) if p["code"] else -1
         code = p["code"] if p["code"] and (at < 0 or at + len(p["code"]) > 40) else ""   # như macro card
-        it = {"n": p["name"], "u": "/sp/" + p["slug"], "s": p["search"]}
+        it = {"n": p["name"], "u": prefix + "/sp/" + p["slug"], "s": p["search"]}
+        if prefix:                      # ngôn ngữ khác: tìm được theo tên đã dịch, vẫn tìm được theo mã và tên tiếng Việt
+            it["s"] = js_fold(p["name"]) + " " + p["search"]
         if p["image"]:
             it["i"] = catalog.thumb(p["image"])
             if fill(p["image"]):
@@ -152,6 +171,12 @@ def main():
     pages["/404"] = not_found.get_data(as_text=True)
     with app.test_request_context():
         index = search_index(app)
+    # Mỗi ngôn ngữ một file tìm kiếm riêng (/en/search.json…): tên sản phẩm và link theo ngôn ngữ đó
+    lang_index = {}
+    for code in i18n.OTHERS:
+        with app.test_request_context(f"/{code}/"):
+            i18n.g.lang = code
+            lang_index[code] = search_index(app, "/" + code)
 
     # File tĩnh trang có dùng: CSS (kèm font trong CSS), JS, ảnh; thêm ảnh của search.json
     refs = {r for html in pages.values() for r in STATIC_REF.findall(html)}
@@ -199,11 +224,12 @@ def main():
             write(os.path.join(out, path.strip("/"), "index.html"), html)
     for ref, text in css.items():
         write(os.path.join(out, ref.lstrip("/")), rebase(renamed(text), base))
-    for it in index:
-        it["u"] = base + it["u"]
-        if "i" in it:
-            it["i"] = base + rename.get(it["i"], it["i"])
-    write(os.path.join(out, "search.json"), json.dumps(index, ensure_ascii=False, separators=(",", ":")))
+    for name, items in [("search.json", index)] + [(f"{code}/search.json", lang_index[code]) for code in i18n.OTHERS]:
+        for it in items:
+            it["u"] = base + it["u"]
+            if "i" in it:
+                it["i"] = base + rename.get(it["i"], it["i"])
+        write(os.path.join(out, name), json.dumps(items, ensure_ascii=False, separators=(",", ":")))
 
     for ref in refs - images:
         rel = unquote(ref).lstrip("/")

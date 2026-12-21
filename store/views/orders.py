@@ -8,6 +8,7 @@ import secrets
 from flask import Blueprint, abort, current_app, redirect, render_template, request, session, url_for
 
 from .. import cart, orders
+from ..i18n import gettext as tr
 from ..security import RateLimiter, client_ip
 
 bp = Blueprint("orders", __name__)
@@ -43,10 +44,10 @@ def checkout():
     if request.method == "POST":
         form, errors = orders.validate(request.form)
         if request.form.get("sig") != cart_sig(s):
-            errors["changed"] = "Giỏ hàng vừa thay đổi. Kiểm tra lại giá và số lượng rồi bấm Đặt hàng."
+            errors["changed"] = tr("Giỏ hàng vừa thay đổi. Kiểm tra lại giá và số lượng rồi bấm Đặt hàng.")
         if not errors and not order_limit.hit(client_ip()):
-            errors["limit"] = ("Bạn vừa đặt nhiều đơn liên tiếp. Vui lòng thử lại sau ít phút "
-                               f"hoặc gọi {current_app.config['HOTLINE']}.")
+            errors["limit"] = tr("Bạn vừa đặt nhiều đơn liên tiếp. Vui lòng thử lại sau ít phút hoặc gọi %(phone)s.",
+                                  phone=current_app.config["HOTLINE"])
         if not errors:
             code = orders.create(form, s, token)
             cart.clear()
@@ -74,11 +75,11 @@ def lookup():
         phone = orders.normalize_phone(request.form.get("phone"))
         if not lookup_limit.hit(client_ip()) or phone_fails.blocked(phone):
             return render_template("orders/lookup.html", code=code,
-                                   error="Bạn đã tra cứu quá nhiều lần. Vui lòng thử lại sau 10 phút."), 429
+                                   error=tr("Bạn đã tra cứu quá nhiều lần. Vui lòng thử lại sau 10 phút.")), 429
         o, _ = orders.find(code)
         if o and orders.phone_matches(o, request.form.get("phone")):
             _remember("lookup", code)
             return redirect(url_for("orders.view", code=code))
         phone_fails.record(phone)
-        error = "Không tìm thấy đơn hàng với mã và số điện thoại này."
+        error = tr("Không tìm thấy đơn hàng với mã và số điện thoại này.")
     return render_template("orders/lookup.html", code=code, error=error)

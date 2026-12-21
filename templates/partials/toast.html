@@ -2,6 +2,6 @@
    CSS: assets/css/components/toast.css. JS: assets/js/features/cart.js. -#}
 <p class="sr" id="toastLive" role="status" aria-live="polite"></p>{# trình đọc màn hình đọc từ đây: hộp bên dưới ẩn hẳn khi đóng #}
 <div class="toast glass frost" id="toast">
-  <div class="toast-row"><img id="toastImg" alt="" hidden><div><p class="ok" id="toastHead">Đã thêm vào giỏ</p><p class="nm" id="toastName"></p></div></div>
-  <div class="toast-actions"><button class="btn ghost" type="button" data-close-toast>Mua tiếp</button><a class="btn" href="{{ url_for('cart.view') }}">Xem giỏ hàng</a></div>
+  <div class="toast-row"><img id="toastImg" alt="" hidden><div><p class="ok" id="toastHead">{{ _("Đã thêm vào giỏ") }}</p><p class="nm" id="toastName"></p></div></div>
+  <div class="toast-actions"><button class="btn ghost" type="button" data-close-toast>{{ _("Mua tiếp") }}</button><a class="btn" href="{{ url_for('cart.view') }}">{{ _("Xem giỏ hàng") }}</a></div>
 </div>

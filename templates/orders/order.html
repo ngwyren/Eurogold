@@ -1,45 +1,45 @@
 {% extends "base.html" %}
 {% from "macros.html" import status, mark %}
-{% block title %}Đơn hàng {{ o.code }} · Eurogold Việt Nam{% endblock %}
+{% block title %}{{ _("Đơn hàng") }} {{ o.code }} {{ _("· Eurogold Việt Nam") }}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 {% block main %}
 <div class="wrap narrow order-page">
   <div class="done-head">
     {% if o.status != 'huy' %}
     <svg class="tick" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="31"/><path d="m24 37 8 8 16-17"/></svg>
-    <h1>{% if o.status == 'moi' %}{{ mark('Cảm ơn', 'in') }}{% else %}Đơn hàng của bạn{% endif %}</h1>
-    {% else %}<h1>Đơn hàng đã hủy</h1>{% endif %}
+    <h1>{% if o.status == 'moi' %}{{ mark(_("Cảm ơn"), 'in') }}{% else %}{{ _("Đơn hàng của bạn") }}{% endif %}</h1>
+    {% else %}<h1>{{ _("Đơn hàng đã hủy") }}</h1>{% endif %}
     <p class="code">{{ o.code }}</p>
-    <p class="muted">{% if o.status == 'moi' %}Eurogold sẽ gọi {{ o.phone }} để xác nhận.{% else %}Đặt lúc {{ o.created_at[11:16] }} ngày {{ o.created_at[8:10] }}/{{ o.created_at[5:7] }}/{{ o.created_at[:4] }}.{% endif %}</p>
+    <p class="muted">{% if o.status == 'moi' %}{{ _("Eurogold sẽ gọi %(phone)s để xác nhận.", phone=o.phone) }}{% else %}{{ _("Đặt lúc %(time)s ngày %(date)s.", time=o.created_at[11:16], date=o.created_at[8:10] ~ "/" ~ o.created_at[5:7] ~ "/" ~ o.created_at[:4]) }}{% endif %}</p>
   </div>
 
   {% if o.status != 'huy' %}
-  <div class="steps" aria-label="Trạng thái đơn hàng">
+  <div class="steps" aria-label="{{ _("Trạng thái đơn hàng") }}">
     {% set cur = ORDER_FLOW.index(o.status) if o.status in ORDER_FLOW else 0 %}
-    {% for s in ORDER_FLOW %}<div class="{% if loop.index0 <= cur %}on{% endif %}" {% if loop.index0 == cur %}aria-current="step"{% endif %}>{{ ORDER_STATUS[s] }}{% if loop.index0 < cur %}<span class="sr"> (đã xong)</span>{% endif %}</div>{% endfor %}
+    {% for s in ORDER_FLOW %}<div class="{% if loop.index0 <= cur %}on{% endif %}" {% if loop.index0 == cur %}aria-current="step"{% endif %}>{{ _(ORDER_STATUS[s]) }}{% if loop.index0 < cur %}<span class="sr"> {{ _("(đã xong)") }}</span>{% endif %}</div>{% endfor %}
   </div>
   {% endif %}
 
   {% if o.payment == 'chuyen-khoan' and o.status in ('moi', 'xac-nhan') %}
   <section class="bank">
-    <h2>Thông tin chuyển khoản</h2>
+    <h2>{{ _("Thông tin chuyển khoản") }}</h2>
     {% if cfg.BANK_ACCOUNT %}
     <dl>
-      <dt>Ngân hàng</dt><dd>{{ cfg.BANK_NAME }}</dd><span></span>
-      <dt>Số tài khoản</dt><dd id="bankAcc">{{ cfg.BANK_ACCOUNT }}</dd><button class="copy" type="button" data-copy="{{ cfg.BANK_ACCOUNT }}">Sao chép</button>
-      <dt>Chủ tài khoản</dt><dd>{{ cfg.BANK_HOLDER }}</dd><span></span>
-      <dt>Số tiền</dt><dd>{{ o.total|vnd }}</dd><button class="copy" type="button" data-copy="{{ o.total }}">Sao chép</button>
-      <dt>Nội dung</dt><dd>{{ o.code }} {{ o.phone }}</dd><button class="copy" type="button" data-copy="{{ o.code }} {{ o.phone }}">Sao chép</button>
+      <dt>{{ _("Ngân hàng") }}</dt><dd>{{ cfg.BANK_NAME }}</dd><span></span>
+      <dt>{{ _("Số tài khoản") }}</dt><dd id="bankAcc">{{ cfg.BANK_ACCOUNT }}</dd><button class="copy" type="button" data-copy="{{ cfg.BANK_ACCOUNT }}">{{ _("Sao chép") }}</button>
+      <dt>{{ _("Chủ tài khoản") }}</dt><dd>{{ cfg.BANK_HOLDER }}</dd><span></span>
+      <dt>{{ _("Số tiền") }}</dt><dd>{{ o.total|vnd }}</dd><button class="copy" type="button" data-copy="{{ o.total }}">{{ _("Sao chép") }}</button>
+      <dt>{{ _("Nội dung") }}</dt><dd>{{ o.code }} {{ o.phone }}</dd><button class="copy" type="button" data-copy="{{ o.code }} {{ o.phone }}">{{ _("Sao chép") }}</button>
     </dl>
     {% else %}
-    <p class="note">Nhân viên Eurogold gọi xác nhận đơn và gửi số tài khoản của công ty. Nội dung chuyển khoản: {{ o.code }} {{ o.phone }}.</p>
+    <p class="note">{{ _("Nhân viên Eurogold gọi xác nhận đơn và gửi số tài khoản của công ty. Nội dung chuyển khoản: %(memo)s.", memo=o.code ~ " " ~ o.phone) }}</p>
     {% endif %}
-    <p class="note">Eurogold gọi xác nhận trong 12 giờ sau khi nhận tiền.{% if shipping_text(o) == 'Báo sau' %} Phí giao báo sau.{% endif %}</p>
+    <p class="note">{{ _("Eurogold gọi xác nhận trong 12 giờ sau khi nhận tiền.") }}{% if shipping_text(o) == 'Báo sau' %} {{ _("Phí giao báo sau.") }}{% endif %}</p>
   </section>
   {% endif %}
 
   <section class="summary">
-    <div class="summary-head"><h2>Chi tiết đơn</h2>{{ status(o.status) }}</div>
+    <div class="summary-head"><h2>{{ _("Chi tiết đơn") }}</h2>{{ status(o.status) }}</div>
     <div class="mini">
       {% for it in items %}
       <div class="it">
@@ -49,16 +49,16 @@
       </div>
       {% endfor %}
     </div>
-    <div class="sum-row sep"><span>Tạm tính</span><span>{{ o.subtotal|vnd }}</span></div>
-    <div class="sum-row"><span>Vận chuyển</span><span>{{ shipping_text(o) }}</span></div>
-    <div class="sum-row total"><span>Tổng cộng</span><span>{{ o.total|vnd }}</span></div>
+    <div class="sum-row sep"><span>{{ _("Tạm tính") }}</span><span>{{ o.subtotal|vnd }}</span></div>
+    <div class="sum-row"><span>{{ _("Vận chuyển") }}</span><span>{{ shipping_text(o) }}</span></div>
+    <div class="sum-row total"><span>{{ _("Tổng cộng") }}</span><span>{{ o.total|vnd }}</span></div>
     <div class="sum-row sep ship-to">
-      <b>Giao đến</b>
+      <b>{{ _("Giao đến") }}</b>
       <span>{{ o.name }} · {{ o.phone }}</span>
       <span class="muted">{{ o.address }}, {{ o.province }}</span>
-      <span class="muted">{{ PAYMENTS[o.payment] }}</span>
+      <span class="muted">{{ _(PAYMENTS[o.payment]) }}</span>
     </div>
   </section>
-  <p class="back-row"><a class="link" href="{{ url_for('shop.home') }}">Tiếp tục mua sắm</a></p>
+  <p class="back-row"><a class="link" href="{{ url_for('shop.home') }}">{{ _("Tiếp tục mua sắm") }}</a></p>
 </div>
 {% endblock %}

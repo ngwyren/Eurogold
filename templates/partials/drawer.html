@@ -2,21 +2,24 @@
    CSS: assets/css/components/drawer.css. JS: assets/js/features/drawer.js. -#}
 <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
   <div class="drawer-bg" data-close></div>
-  <nav class="drawer-panel" aria-label="Danh mục sản phẩm">
+  <nav class="drawer-panel" aria-label="{{ _("Danh mục sản phẩm") }}">
     <div class="drawer-head"><span class="brand">EUROGOLD</span>
-      <button class="icon-btn" type="button" data-close aria-label="Đóng menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      <button class="icon-btn" type="button" data-close aria-label="{{ _("Đóng menu") }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
-    {% if has_sale %}<a class="plain sale-link" href="{{ url_for('shop.on_sale') }}">Khuyến mãi</a>{% endif %}
+    {% if has_sale %}<a class="plain sale-link" href="{{ url_for('shop.on_sale') }}">{{ _("Khuyến mãi") }}</a>{% endif %}
     {% for g in MENU %}
       {% if g.children %}
       <details><summary>{{ g.label }}</summary><ul>
-        <li><a href="{{ url_for('shop.category', slug=g.slug) }}">Tất cả {{ g.label|lower }}</a></li>
+        <li><a href="{{ url_for('shop.category', slug=g.slug) }}" data-all>{{ _("Tất cả") }}</a></li>
         {% for c in g.children %}<li><a href="{{ url_for('shop.category', slug=c.slug) }}">{{ c.label }}</a></li>{% endfor %}
       </ul></details>
       {% else %}<a class="plain" href="{{ url_for('shop.category', slug=g.slug) }}">{{ g.label }}</a>{% endif %}
     {% endfor %}
-    <a class="plain" href="{{ url_for('content.news') }}">Tin tức</a>
-    {% if not cfg.STATIC_SITE %}<a class="plain" href="{{ url_for('orders.lookup') }}">Tra cứu đơn hàng</a>{% endif %}
-    <a class="plain" href="{{ url_for('content.contact') }}">Liên hệ</a>
+    <a class="plain" href="{{ url_for('content.news') }}">{{ _("Tin tức") }}</a>
+    {% if not cfg.STATIC_SITE %}<a class="plain" href="{{ url_for('orders.lookup') }}">{{ _("Tra cứu đơn hàng") }}</a>{% endif %}
+    <a class="plain" href="{{ url_for('content.contact') }}">{{ _("Liên hệ") }}</a>
+    <div class="drawer-langs" role="group" aria-label="{{ _("Ngôn ngữ") }}">
+      {% for l in lang_links() %}<a class="chip{% if l.on %} on{% endif %}" href="{{ l.url }}" lang="{{ l.html }}" hreflang="{{ l.html }}"{% if l.on %} aria-current="true"{% endif %}>{{ l.label }}</a>{% endfor %}
+    </div>
   </nav>
 </div>

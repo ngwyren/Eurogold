@@ -27,6 +27,8 @@ EG.feature("scrollers", function () {
   try { saved = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { /* chế độ riêng tư: bỏ qua */ }
   var restore = saved.path && saved.path === cameFrom() ? saved.rows || {} : {};
   var rows = [];
+  // Mép mờ theo vị trí cuộn: Chrome để CSS lo (scroller.css); Safari và trình duyệt chưa hỗ trợ thì đặt ở đây
+  var cssFade = window.CSS && CSS.supports("animation-timeline", "scroll()") && !CSS.supports("font", "-apple-system-body");
 
   EG.$$(".scroller").forEach(function (wrap) {
     var list = EG.$(".scroller-list", wrap), btns = EG.$$(".scroller-btn", wrap);
@@ -34,7 +36,11 @@ EG.feature("scrollers", function () {
     var sync = function () {
       var max = list.scrollWidth - list.clientWidth;
       btns.forEach(function (b) { b.disabled = b.dataset.dir === "-1" ? list.scrollLeft < 4 : list.scrollLeft > max - 4; });
+      if (cssFade) return;
+      list.style.setProperty("--fade-start", Math.max(0, Math.min(fade, list.scrollLeft)) + "px");
+      list.style.setProperty("--fade-end", Math.max(0, Math.min(fade, max - list.scrollLeft)) + "px");
     };
+    var fade = parseFloat(getComputedStyle(list).getPropertyValue("--fade")) || 44;
     btns.forEach(function (b) { b.addEventListener("click", function () { page(list, +b.dataset.dir); }); });
     var id = rowId(list), current = EG.$(".on", list);
     rows.push({ id: id, list: list });

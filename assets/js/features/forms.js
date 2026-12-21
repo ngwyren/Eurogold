@@ -45,7 +45,7 @@ EG.feature("forms", function () {
       btn.textContent = text;
       setTimeout(function () { btn.textContent = label; delete btn.dataset.copying; }, 1800);
     };
-    copyText(btn.dataset.copy, btn).then(function () { show("Đã chép"); }, function () { show("Chưa chép được"); });
+    copyText(btn.dataset.copy, btn).then(function () { show(EG.t("Đã chép")); }, function () { show(EG.t("Chưa chép được")); });
   });
 
   EG.$$("[data-autosubmit]").forEach(function (select) {
@@ -56,7 +56,7 @@ EG.feature("forms", function () {
   if (place) {
     var placeLabel = place.textContent;
     place.form.addEventListener("submit", function () {
-      setTimeout(function () { place.disabled = true; place.textContent = "Đang gửi đơn…"; }, 0);
+      setTimeout(function () { place.disabled = true; place.textContent = EG.t("Đang gửi đơn…"); }, 0);
     });
     // Bấm Quay lại sau khi gửi: trình duyệt khôi phục trang cũ nguyên trạng, nên mở khoá nút lại.
     window.addEventListener("pageshow", function (e) {

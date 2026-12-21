@@ -3,7 +3,8 @@ import math
 
 from flask import Blueprint, abort, jsonify, redirect, render_template, request, url_for
 
-from .. import catalog, content
+from .. import catalog, content, i18n
+from ..i18n import gettext as tr
 from ..format import vnd
 from .common import page_arg
 
@@ -26,6 +27,12 @@ KITCHEN = [
 ]
 
 
+def kitchen_scenes(slug):
+    """Hình render món trong gian bếp 3D (static/kitchen/<khoá>.jpg, chụp từ kitchen3d.js) cho trang danh mục đó.
+    Có danh mục ứng với hai món (giá gia vị: nâng hạ và kéo ra), nên trả về danh sách."""
+    return [{"key": key, "label": i18n.tname("kitchen", key, label)} for key, label, s in KITCHEN if s == slug]
+
+
 def kitchen_zones():
     cats = catalog.all_categories()
     zones = []
@@ -35,7 +42,7 @@ def kitchen_zones():
             continue
         top, n = catalog.list_products(catalog.category_ids(c), per_page=1)
         if n:
-            zones.append({"key": key, "label": label, "slug": slug, "count": n, "image": top[0]["image"]})
+            zones.append({"key": key, "label": i18n.tname("kitchen", key, label), "slug": slug, "count": n, "image": top[0]["image"]})
     return zones
 
 
@@ -64,8 +71,8 @@ def home():
     shown |= {p["id"] for p in sale10 + new10}
     # Ưu tiên dòng nâng hạ điện (món cao cấp nhất, ảnh đẹp); không có thì lấy món kế tiếp chưa hiện ở lưới nào
     rest = [p for p in catalog.one_per_family(featured + newest, 60) if p["id"] not in shown and p["image"]]
-    spotlight = next((p for p in rest if "nâng hạ điện" in p["name"].lower()), rest[0] if rest else None)
-    return render_template("shop/home.html", tiles=tiles, zones=kitchen_zones(), posts=content.get().posts[:3],
+    spotlight = next((p for p in rest if "nâng hạ điện" in p["name_vi"].lower()), rest[0] if rest else None)
+    return render_template("shop/home.html", tiles=tiles, zones=kitchen_zones(), posts=[i18n.post(p) for p in content.get().posts[:3]],
                            featured=top10, sale=sale10, newest=new10, spotlight=spotlight)
 
 
@@ -80,6 +87,7 @@ def _listing(title, query, default_sort, **ctx):
     ctx.setdefault("cat", None)
     ctx.setdefault("parent", None)
     ctx.setdefault("siblings", [])
+    ctx.setdefault("scenes", [])
     sorts = catalog.SORTS if catalog.pricing()[0] else {k: catalog.SORTS[k] for k in ("noi-bat", "moi")}
     return render_template("shop/listing.html", title=title, products=products, total=total, page=page, pages=pages,
                            sort=sort, sorts=sorts, **ctx)
@@ -96,18 +104,18 @@ def category(slug):
     group = next((s for s, kids in catalog.MENU if s == slug or slug in kids), None)
     siblings = next((g["children"] for g in catalog.menu() if g["slug"] == group), []) if group else []
     return _listing(catalog.display_name(c), {"cat_ids": catalog.category_ids(c)}, "noi-bat",
-                    cat=c, parent=parent, siblings=siblings, group_slug=group)
+                    cat=c, parent=parent, siblings=siblings, group_slug=group, scenes=kitchen_scenes(slug))
 
 
 @bp.route("/khuyen-mai")
 def on_sale():
-    return _listing("Khuyến mãi", {"on_sale": True}, "giam-gia")
+    return _listing(tr("Khuyến mãi"), {"on_sale": True}, "giam-gia")
 
 
 @bp.route("/tim-kiem")
 def search():
     q = (request.args.get("q") or "").strip()[:80]
-    return _listing(f"Kết quả cho “{q}”" if q else "Tìm kiếm", {"q": q} if q else None, "noi-bat", q=q)
+    return _listing(tr("Kết quả cho “%(q)s”", q=q) if q else tr("Tìm kiếm"), {"q": q} if q else None, "noi-bat", q=q)
 
 
 @bp.route("/api/goi-y")
@@ -119,7 +127,7 @@ def suggest():
     items, total = catalog.list_products(q=q, per_page=6)
     return jsonify({"total": total, "items": [
         {"name": p["name"], "url": url_for("shop.product", slug=p["slug"]),
-         "price": vnd(p["price"]) if p["price"] else "Liên hệ", "image": catalog.thumb(p["image"])} for p in items]})
+         "price": vnd(p["price"]) if p["price"] else tr("Liên hệ"), "image": catalog.thumb(p["image"])} for p in items]})
 
 
 @bp.route("/sp/<slug>")

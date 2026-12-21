@@ -1,0 +1,1388 @@
+{
+ "Hà Nội": {
+  "en": "Hanoi",
+  "zh": "河内",
+  "ko": "하노이",
+  "ja": "ハノイ"
+ },
+ "TP. Hồ Chí Minh": {
+  "en": "Ho Chi Minh City",
+  "zh": "胡志明市",
+  "ko": "호찌민시",
+  "ja": "ホーチミン市"
+ },
+ "Eurogold Việt Nam · Phụ kiện tủ bếp, tủ áo chính hãng": {
+  "en": "Eurogold Vietnam · Genuine kitchen cabinet and wardrobe accessories",
+  "zh": "Eurogold 越南 · 正品橱柜、衣柜五金",
+  "ko": "Eurogold 베트남 · 정품 주방·옷장 수납 액세서리",
+  "ja": "Eurogold ベトナム · 正規品のキッチン・ワードローブ収納金物"
+ },
+ "Phụ kiện tủ bếp, tủ áo, chậu vòi, bếp từ, hút mùi, máy rửa bát Eurogold chính hãng. Miễn phí vận chuyển cho đơn từ %(amount)s.": {
+  "en": "Genuine Eurogold kitchen cabinet and wardrobe accessories, sinks and faucets, induction hobs, range hoods and dishwashers. Free shipping on orders from %(amount)s.",
+  "zh": "Eurogold 正品橱柜五金、衣柜五金、水槽龙头、电磁灶、抽油烟机、洗碗机。订单满 %(amount)s 免运费。",
+  "ko": "Eurogold 정품 주방·옷장 수납 액세서리, 싱크볼·수전, 인덕션, 레인지 후드, 식기세척기. %(amount)s 이상 주문 시 무료 배송.",
+  "ja": "Eurogold正規品のキッチン収納金物、ワードローブ収納金物、シンク・水栓、IHクッキングヒーター、レンジフード、食器洗い乾燥機。%(amount)s以上のご注文で送料無料。"
+ },
+ "Eurogold Việt Nam": {
+  "en": "Eurogold Vietnam",
+  "zh": "Eurogold 越南",
+  "ko": "Eurogold 베트남",
+  "ja": "Eurogold ベトナム"
+ },
+ "Bỏ qua, đến nội dung chính": {
+  "en": "Skip to main content",
+  "zh": "跳至主要内容",
+  "ko": "본문으로 건너뛰기",
+  "ja": "メインコンテンツへスキップ"
+ },
+ "Giỏ hàng · Eurogold Việt Nam": {
+  "en": "Cart · Eurogold Vietnam",
+  "zh": "购物车 · Eurogold 越南",
+  "ko": "장바구니 · Eurogold 베트남",
+  "ja": "カート · Eurogold ベトナム"
+ },
+ "Giỏ hàng": {
+  "en": "Cart",
+  "zh": "购物车",
+  "ko": "장바구니",
+  "ja": "カート"
+ },
+ "Giảm số lượng %(name)s": {
+  "en": "Decrease quantity of %(name)s",
+  "zh": "减少 %(name)s 的数量",
+  "ko": "%(name)s 수량 줄이기",
+  "ja": "%(name)sの数量を減らす"
+ },
+ "Số lượng": {
+  "en": "Quantity",
+  "zh": "数量",
+  "ko": "수량",
+  "ja": "数量"
+ },
+ "Tăng số lượng %(name)s": {
+  "en": "Increase quantity of %(name)s",
+  "zh": "增加 %(name)s 的数量",
+  "ko": "%(name)s 수량 늘리기",
+  "ja": "%(name)sの数量を増やす"
+ },
+ "Xóa %(name)s": {
+  "en": "Remove %(name)s",
+  "zh": "删除 %(name)s",
+  "ko": "%(name)s 삭제",
+  "ja": "%(name)sを削除"
+ },
+ "Xóa": {
+  "en": "Remove",
+  "zh": "删除",
+  "ko": "삭제",
+  "ja": "削除"
+ },
+ "Cập nhật": {
+  "en": "Update",
+  "zh": "更新",
+  "ko": "업데이트",
+  "ja": "更新"
+ },
+ "Tóm tắt đơn hàng": {
+  "en": "Order summary",
+  "zh": "订单摘要",
+  "ko": "주문 요약",
+  "ja": "注文の概要"
+ },
+ "Tóm tắt": {
+  "en": "Summary",
+  "zh": "摘要",
+  "ko": "요약",
+  "ja": "概要"
+ },
+ "Thêm %(amount)s để miễn phí giao hàng": {
+  "en": "Add %(amount)s for free shipping",
+  "zh": "再买 %(amount)s 即可免运费",
+  "ko": "%(amount)s 더 담으면 무료 배송",
+  "ja": "あと%(amount)sで送料無料"
+ },
+ "Được miễn phí giao hàng": {
+  "en": "Your order ships free",
+  "zh": "已享免运费",
+  "ko": "무료 배송 적용",
+  "ja": "送料無料の対象です"
+ },
+ "Tạm tính": {
+  "en": "Subtotal",
+  "zh": "小计",
+  "ko": "소계",
+  "ja": "小計"
+ },
+ "Vận chuyển": {
+  "en": "Shipping",
+  "zh": "运费",
+  "ko": "배송비",
+  "ja": "送料"
+ },
+ "Tổng cộng": {
+  "en": "Total",
+  "zh": "合计",
+  "ko": "합계",
+  "ja": "合計"
+ },
+ "Đơn dưới %(amount)s: báo phí giao khi gọi xác nhận.": {
+  "en": "Orders under %(amount)s: shipping fee quoted on the confirmation call.",
+  "zh": "订单未满 %(amount)s：电话确认时告知运费。",
+  "ko": "%(amount)s 미만 주문: 확인 전화 시 배송비를 안내해 드립니다.",
+  "ja": "%(amount)s未満のご注文：送料は確認のお電話でご案内します。"
+ },
+ "Đặt hàng": {
+  "en": "Place order",
+  "zh": "下单",
+  "ko": "주문하기",
+  "ja": "注文する"
+ },
+ "Tiếp tục mua sắm": {
+  "en": "Continue shopping",
+  "zh": "继续购物",
+  "ko": "쇼핑 계속하기",
+  "ja": "買い物を続ける"
+ },
+ "Chưa có sản phẩm.": {
+  "en": "No items yet.",
+  "zh": "暂无商品。",
+  "ko": "담긴 상품이 없습니다.",
+  "ja": "商品はまだありません。"
+ },
+ "Mua sắm ngay": {
+  "en": "Shop now",
+  "zh": "立即选购",
+  "ko": "쇼핑하러 가기",
+  "ja": "買い物を始める"
+ },
+ "Liên hệ · Eurogold Việt Nam": {
+  "en": "Contact us · Eurogold Vietnam",
+  "zh": "联系我们 · Eurogold 越南",
+  "ko": "문의 · Eurogold 베트남",
+  "ja": "お問い合わせ · Eurogold ベトナム"
+ },
+ "Tổng đài": {
+  "en": "Hotline",
+  "zh": "服务热线",
+  "ko": "고객센터",
+  "ja": "コールセンター"
+ },
+ "Liên hệ": {
+  "en": "Contact us",
+  "zh": "联系我们",
+  "ko": "문의",
+  "ja": "お問い合わせ"
+ },
+ "Chi nhánh %(city)s": {
+  "en": "%(city)s branch",
+  "zh": "%(city)s分店",
+  "ko": "%(city)s 지점",
+  "ja": "%(city)s支店"
+ },
+ "Chỉ đường": {
+  "en": "Get directions",
+  "zh": "查看路线",
+  "ko": "길찾기",
+  "ja": "ルート案内"
+ },
+ "Nhắn Zalo nhận catalogue": {
+  "en": "Message us on Zalo for the catalog",
+  "zh": "通过 Zalo 索取产品目录",
+  "ko": "Zalo로 카탈로그 받기",
+  "ja": "Zaloでカタログを受け取る"
+ },
+ "Tin tức và mẹo cho căn bếp · Eurogold Việt Nam": {
+  "en": "News and kitchen tips · Eurogold Vietnam",
+  "zh": "资讯与厨房小窍门 · Eurogold 越南",
+  "ko": "뉴스와 주방 팁 · Eurogold 베트남",
+  "ja": "ニュースとキッチンのヒント · Eurogold ベトナム"
+ },
+ "Mẹo sắp xếp bếp gọn gàng, cách chọn phụ kiện tủ bếp, phân biệt inox 201, 304, 430 và xu hướng không gian bếp hiện đại từ Eurogold.": {
+  "en": "Tips for a tidy kitchen, how to choose kitchen cabinet accessories, telling inox 201, 304, 430 apart, and modern kitchen trends from Eurogold.",
+  "zh": "Eurogold 分享厨房整理窍门与橱柜五金选购方法，讲解 201、304、430 不锈钢的区别，以及现代厨房空间趋势。",
+  "ko": "Eurogold가 전하는 깔끔한 주방 정리 팁, 주방 수납 액세서리 고르는 법, 스테인리스(inox 201, 304, 430) 구별법, 모던 주방 공간 트렌드.",
+  "ja": "Eurogoldがお届けする、キッチンをすっきり整えるコツ、キッチン収納金物の選び方、201・304・430ステンレスの見分け方、モダンなキッチン空間のトレンド。"
+ },
+ "Đường dẫn": {
+  "en": "Breadcrumb",
+  "zh": "面包屑导航",
+  "ko": "현재 위치",
+  "ja": "パンくずリスト"
+ },
+ "Trang chủ": {
+  "en": "Home",
+  "zh": "首页",
+  "ko": "홈",
+  "ja": "ホーム"
+ },
+ "Tin tức": {
+  "en": "News",
+  "zh": "资讯",
+  "ko": "뉴스",
+  "ja": "ニュース"
+ },
+ "Đọc bài": {
+  "en": "Read article",
+  "zh": "阅读全文",
+  "ko": "글 읽기",
+  "ja": "記事を読む"
+ },
+ "· Eurogold Việt Nam": {
+  "en": "· Eurogold Vietnam",
+  "zh": "· Eurogold 越南",
+  "ko": "· Eurogold 베트남",
+  "ja": "· Eurogold ベトナム"
+ },
+ "Trang thông tin": {
+  "en": "Information pages",
+  "zh": "信息页面",
+  "ko": "안내 페이지",
+  "ja": "ご案内ページ"
+ },
+ "Cần tư vấn?": {
+  "en": "Need advice?",
+  "zh": "需要咨询？",
+  "ko": "상담이 필요하신가요?",
+  "ja": "ご相談をご希望ですか？"
+ },
+ "Gọi %(phone)s": {
+  "en": "Call %(phone)s",
+  "zh": "致电 %(phone)s",
+  "ko": "전화 %(phone)s",
+  "ja": "%(phone)sに電話"
+ },
+ "Xem sản phẩm": {
+  "en": "View products",
+  "zh": "查看商品",
+  "ko": "상품 보기",
+  "ja": "商品を見る"
+ },
+ "Bài khác": {
+  "en": "Other articles",
+  "zh": "其他文章",
+  "ko": "다른 글",
+  "ja": "その他の記事"
+ },
+ "Bài mới hơn": {
+  "en": "Newer article",
+  "zh": "较新文章",
+  "ko": "다음 글",
+  "ja": "新しい記事"
+ },
+ "Bài cũ hơn": {
+  "en": "Older article",
+  "zh": "较早文章",
+  "ko": "이전 글",
+  "ja": "過去の記事"
+ },
+ "Đọc thêm": {
+  "en": "Read more",
+  "zh": "延伸阅读",
+  "ko": "더 읽기",
+  "ja": "もっと読む"
+ },
+ "Tất cả bài viết": {
+  "en": "All articles",
+  "zh": "全部文章",
+  "ko": "모든 글",
+  "ja": "すべての記事"
+ },
+ "Về trang chủ": {
+  "en": "Back to home",
+  "zh": "返回首页",
+  "ko": "홈으로",
+  "ja": "ホームへ戻る"
+ },
+ "Thêm %(name)s vào giỏ": {
+  "en": "Add %(name)s to cart",
+  "zh": "将 %(name)s 加入购物车",
+  "ko": "%(name)s 장바구니에 담기",
+  "ja": "%(name)sをカートに追加"
+ },
+ "%(n)s mẫu": {
+  "en": [
+   "%(n)s model",
+   "%(n)s models"
+  ],
+  "zh": "%(n)s 款",
+  "ko": "%(n)s개 모델",
+  "ja": "%(n)sモデル"
+ },
+ "Từ": {
+  "en": "From",
+  "zh": "起价",
+  "ko": "최저",
+  "ja": "最安"
+ },
+ "Phân trang": {
+  "en": "Pagination",
+  "zh": "分页",
+  "ko": "페이지 이동",
+  "ja": "ページネーション"
+ },
+ "Trang trước": {
+  "en": "Previous page",
+  "zh": "上一页",
+  "ko": "이전 페이지",
+  "ja": "前のページ"
+ },
+ "Trang sau": {
+  "en": "Next page",
+  "zh": "下一页",
+  "ko": "다음 페이지",
+  "ja": "次のページ"
+ },
+ "Lỗi:": {
+  "en": "Error:",
+  "zh": "错误：",
+  "ko": "오류:",
+  "ja": "エラー："
+ },
+ "Đặt hàng · Eurogold Việt Nam": {
+  "en": "Place order · Eurogold Vietnam",
+  "zh": "下单 · Eurogold 越南",
+  "ko": "주문하기 · Eurogold 베트남",
+  "ja": "ご注文手続き · Eurogold ベトナム"
+ },
+ "(không bắt buộc)": {
+  "en": "(optional)",
+  "zh": "（选填）",
+  "ko": "(선택)",
+  "ja": "（任意）"
+ },
+ "Còn %(n)s mục cần sửa.": {
+  "en": [
+   "%(n)s field needs fixing.",
+   "%(n)s fields need fixing."
+  ],
+  "zh": "还有 %(n)s 项需要修改。",
+  "ko": "수정이 필요한 항목이 %(n)s개 있습니다.",
+  "ja": "修正が必要な項目が%(n)s件あります。"
+ },
+ "Người nhận": {
+  "en": "Recipient",
+  "zh": "收货人",
+  "ko": "받는 분",
+  "ja": "受取人"
+ },
+ "Giao đến": {
+  "en": "Ship to",
+  "zh": "配送至",
+  "ko": "배송지",
+  "ja": "お届け先"
+ },
+ "Tỉnh, thành phố": {
+  "en": "Province or city",
+  "zh": "省市",
+  "ko": "성·시",
+  "ja": "省・市"
+ },
+ "Chọn tỉnh, thành phố": {
+  "en": "Choose a province or city",
+  "zh": "选择省市",
+  "ko": "성·시 선택",
+  "ja": "省・市を選択"
+ },
+ "Ghi chú": {
+  "en": "Notes",
+  "zh": "备注",
+  "ko": "요청 사항",
+  "ja": "備考"
+ },
+ "Cần lắp đặt, xuất hóa đơn…": {
+  "en": "Installation needed, invoice required…",
+  "zh": "如需安装、开具发票……",
+  "ko": "설치 요청, 세금계산서 발행…",
+  "ja": "取付のご希望、請求書の発行…"
+ },
+ "Thanh toán": {
+  "en": "Payment",
+  "zh": "支付",
+  "ko": "결제",
+  "ja": "お支払い"
+ },
+ "Thanh toán khi nhận hàng (COD)": {
+  "en": "Cash on delivery (COD)",
+  "zh": "货到付款（COD）",
+  "ko": "수령 시 결제 (COD)",
+  "ja": "代金引換（COD）"
+ },
+ "Kiểm hàng rồi mới trả tiền.": {
+  "en": "Inspect the goods before you pay.",
+  "zh": "先验货，后付款。",
+  "ko": "상품을 확인한 후 결제합니다.",
+  "ja": "商品をご確認のうえ、お支払いください。"
+ },
+ "Chuyển khoản ngân hàng": {
+  "en": "Bank transfer",
+  "zh": "银行转账",
+  "ko": "계좌 이체",
+  "ja": "銀行振込"
+ },
+ "Số tài khoản hiện ở bước sau.": {
+  "en": "The account number is shown in the next step.",
+  "zh": "账号将在下一步显示。",
+  "ko": "계좌 번호는 다음 단계에서 표시됩니다.",
+  "ja": "口座番号は次のステップで表示されます。"
+ },
+ "Nhân viên gửi số tài khoản khi gọi xác nhận.": {
+  "en": "Our staff will send the account number on the confirmation call.",
+  "zh": "工作人员电话确认时提供账号。",
+  "ko": "담당자가 확인 전화 시 계좌 번호를 안내해 드립니다.",
+  "ja": "確認のお電話の際に、担当者が口座番号をお知らせします。"
+ },
+ "Đơn hàng của bạn": {
+  "en": "Your order",
+  "zh": "您的订单",
+  "ko": "주문 내역",
+  "ja": "ご注文内容"
+ },
+ "Đơn hàng": {
+  "en": "Order",
+  "zh": "订单",
+  "ko": "주문",
+  "ja": "ご注文"
+ },
+ "Báo phí giao khi gọi xác nhận.": {
+  "en": "Shipping fee quoted on the confirmation call.",
+  "zh": "电话确认时告知运费。",
+  "ko": "확인 전화 시 배송비를 안내해 드립니다.",
+  "ja": "送料は確認のお電話でご案内します。"
+ },
+ "Chính sách đổi trả": {
+  "en": "Return and exchange policy",
+  "zh": "退换货政策",
+  "ko": "교환·반품 정책",
+  "ja": "返品・交換ポリシー"
+ },
+ "Bảo mật": {
+  "en": "Privacy",
+  "zh": "隐私政策",
+  "ko": "개인정보 보호",
+  "ja": "プライバシー"
+ },
+ "Tra cứu đơn hàng · Eurogold Việt Nam": {
+  "en": "Track your order · Eurogold Vietnam",
+  "zh": "订单查询 · Eurogold 越南",
+  "ko": "주문 조회 · Eurogold 베트남",
+  "ja": "注文照会 · Eurogold ベトナム"
+ },
+ "Tra cứu đơn hàng": {
+  "en": "Track your order",
+  "zh": "订单查询",
+  "ko": "주문 조회",
+  "ja": "注文照会"
+ },
+ "Mã đơn bắt đầu bằng EG.": {
+  "en": "Order numbers start with EG.",
+  "zh": "订单号以 EG 开头。",
+  "ko": "주문 번호는 EG로 시작합니다.",
+  "ja": "注文番号はEGで始まります。"
+ },
+ "Mã đơn hàng": {
+  "en": "Order number",
+  "zh": "订单号",
+  "ko": "주문 번호",
+  "ja": "注文番号"
+ },
+ "Số điện thoại": {
+  "en": "Phone number",
+  "zh": "电话号码",
+  "ko": "전화번호",
+  "ja": "電話番号"
+ },
+ "Tra cứu": {
+  "en": "Track",
+  "zh": "查询",
+  "ko": "조회",
+  "ja": "照会する"
+ },
+ "Đơn hàng đã hủy": {
+  "en": "Order canceled",
+  "zh": "订单已取消",
+  "ko": "취소된 주문",
+  "ja": "キャンセル済みのご注文"
+ },
+ "Eurogold sẽ gọi %(phone)s để xác nhận.": {
+  "en": "Eurogold will call %(phone)s to confirm.",
+  "zh": "Eurogold 将致电 %(phone)s 确认。",
+  "ko": "Eurogold에서 %(phone)s 번호로 확인 전화를 드립니다.",
+  "ja": "Eurogoldより%(phone)sへ確認のお電話を差し上げます。"
+ },
+ "Đặt lúc %(time)s ngày %(date)s.": {
+  "en": "Placed at %(time)s on %(date)s.",
+  "zh": "下单于 %(date)s %(time)s。",
+  "ko": "주문 일시: %(date)s %(time)s.",
+  "ja": "%(date)s %(time)sにご注文いただきました。"
+ },
+ "Trạng thái đơn hàng": {
+  "en": "Order status",
+  "zh": "订单状态",
+  "ko": "주문 상태",
+  "ja": "ご注文状況"
+ },
+ "(đã xong)": {
+  "en": "(done)",
+  "zh": "（已完成）",
+  "ko": "(완료)",
+  "ja": "（完了）"
+ },
+ "Thông tin chuyển khoản": {
+  "en": "Bank transfer details",
+  "zh": "转账信息",
+  "ko": "계좌 이체 정보",
+  "ja": "お振込先情報"
+ },
+ "Ngân hàng": {
+  "en": "Bank",
+  "zh": "银行",
+  "ko": "은행",
+  "ja": "銀行"
+ },
+ "Số tài khoản": {
+  "en": "Account number",
+  "zh": "账号",
+  "ko": "계좌 번호",
+  "ja": "口座番号"
+ },
+ "Sao chép": {
+  "en": "Copy",
+  "zh": "复制",
+  "ko": "복사",
+  "ja": "コピー"
+ },
+ "Chủ tài khoản": {
+  "en": "Account holder",
+  "zh": "账户名",
+  "ko": "예금주",
+  "ja": "口座名義"
+ },
+ "Số tiền": {
+  "en": "Amount",
+  "zh": "金额",
+  "ko": "금액",
+  "ja": "金額"
+ },
+ "Nội dung": {
+  "en": "Memo",
+  "zh": "转账备注",
+  "ko": "이체 메모",
+  "ja": "振込メモ"
+ },
+ "Nhân viên Eurogold gọi xác nhận đơn và gửi số tài khoản của công ty. Nội dung chuyển khoản: %(memo)s.": {
+  "en": "Eurogold staff will call to confirm your order and send the company's account number. Transfer memo: %(memo)s.",
+  "zh": "Eurogold 工作人员将致电确认订单，并提供公司账号。转账备注：%(memo)s。",
+  "ko": "Eurogold 담당자가 주문 확인 전화를 드리고 회사 계좌 번호를 안내해 드립니다. 이체 메모: %(memo)s.",
+  "ja": "Eurogoldの担当者がご注文確認のお電話を差し上げ、当社の口座番号をお知らせします。振込メモ：%(memo)s。"
+ },
+ "Eurogold gọi xác nhận trong 12 giờ sau khi nhận tiền.": {
+  "en": "Eurogold will call to confirm within 12 hours of receiving payment.",
+  "zh": "收到款项后，Eurogold 将在 12 小时内致电确认。",
+  "ko": "입금 확인 후 12시간 이내에 Eurogold에서 확인 전화를 드립니다.",
+  "ja": "ご入金の確認後、12時間以内にEurogoldより確認のお電話を差し上げます。"
+ },
+ "Phí giao báo sau.": {
+  "en": "Shipping fee quoted later.",
+  "zh": "运费另行告知。",
+  "ko": "배송비는 추후 안내해 드립니다.",
+  "ja": "送料は後ほどご案内します。"
+ },
+ "Chi tiết đơn": {
+  "en": "Order details",
+  "zh": "订单详情",
+  "ko": "주문 상세",
+  "ja": "ご注文明細"
+ },
+ "Danh mục sản phẩm": {
+  "en": "Product categories",
+  "zh": "商品分类",
+  "ko": "상품 카테고리",
+  "ja": "商品カテゴリー"
+ },
+ "Đóng menu": {
+  "en": "Close menu",
+  "zh": "关闭菜单",
+  "ko": "메뉴 닫기",
+  "ja": "メニューを閉じる"
+ },
+ "Khuyến mãi": {
+  "en": "Sale",
+  "zh": "促销",
+  "ko": "프로모션",
+  "ja": "セール"
+ },
+ "Tất cả": {
+  "en": "All",
+  "zh": "全部",
+  "ko": "전체",
+  "ja": "すべて"
+ },
+ "Ngôn ngữ": {
+  "en": "Language",
+  "zh": "语言",
+  "ko": "언어",
+  "ja": "言語"
+ },
+ "Mua sắm": {
+  "en": "Shop",
+  "zh": "选购",
+  "ko": "쇼핑",
+  "ja": "ショップ"
+ },
+ "Hỗ trợ khách hàng": {
+  "en": "Customer support",
+  "zh": "客户服务",
+  "ko": "고객 지원",
+  "ja": "カスタマーサポート"
+ },
+ "Liên hệ và catalogue": {
+  "en": "Contact and catalog",
+  "zh": "联系与产品目录",
+  "ko": "문의 및 카탈로그",
+  "ja": "お問い合わせ・カタログ"
+ },
+ "Chính sách": {
+  "en": "Policies",
+  "zh": "政策",
+  "ko": "정책",
+  "ja": "ポリシー"
+ },
+ "Về Eurogold": {
+  "en": "About Eurogold",
+  "zh": "关于 Eurogold",
+  "ko": "Eurogold 소개",
+  "ja": "Eurogoldについて"
+ },
+ "Phụ kiện Eurogold chính hãng": {
+  "en": "Genuine Eurogold accessories",
+  "zh": "Eurogold 正品五金",
+  "ko": "Eurogold 정품 액세서리",
+  "ja": "Eurogold正規品の収納金物"
+ },
+ "Mở danh mục sản phẩm": {
+  "en": "Open product categories",
+  "zh": "打开商品分类",
+  "ko": "상품 카테고리 열기",
+  "ja": "商品カテゴリーを開く"
+ },
+ "Eurogold, về trang chủ": {
+  "en": "Eurogold, back to home",
+  "zh": "Eurogold，返回首页",
+  "ko": "Eurogold, 홈으로",
+  "ja": "Eurogold、ホームへ"
+ },
+ "Sản phẩm": {
+  "en": "Products",
+  "zh": "商品",
+  "ko": "상품",
+  "ja": "商品"
+ },
+ "Tìm sản phẩm": {
+  "en": "Search products",
+  "zh": "搜索商品",
+  "ko": "상품 검색",
+  "ja": "商品を検索"
+ },
+ "Gợi ý sản phẩm": {
+  "en": "Product suggestions",
+  "zh": "商品建议",
+  "ko": "추천 상품",
+  "ja": "商品の候補"
+ },
+ "Giỏ hàng, %(n)s sản phẩm": {
+  "en": [
+   "Cart, %(n)s item",
+   "Cart, %(n)s items"
+  ],
+  "zh": "购物车，%(n)s 件商品",
+  "ko": "장바구니, 상품 %(n)s개",
+  "ja": "カート、商品%(n)s点"
+ },
+ "Đã thêm vào giỏ": {
+  "en": "Added to cart",
+  "zh": "已加入购物车",
+  "ko": "장바구니에 담았습니다",
+  "ja": "カートに追加しました"
+ },
+ "Mua tiếp": {
+  "en": "Keep shopping",
+  "zh": "继续选购",
+  "ko": "계속 쇼핑",
+  "ja": "買い物を続ける"
+ },
+ "Xem giỏ hàng": {
+  "en": "View cart",
+  "zh": "查看购物车",
+  "ko": "장바구니 보기",
+  "ja": "カートを見る"
+ },
+ "Gọn gàng,": {
+  "en": "Tidy,",
+  "zh": "井然有序，",
+  "ko": "깔끔하게,",
+  "ja": "すっきり、"
+ },
+ "từ bên trong": {
+  "en": "from the inside",
+  "zh": "由内而外",
+  "ko": "안에서부터",
+  "ja": "内側から"
+ },
+ "Các món trong gian bếp": {
+  "en": "Items in the kitchen",
+  "zh": "厨房中的单品",
+  "ko": "주방 속 아이템",
+  "ja": "キッチンのアイテム"
+ },
+ "%(n)s sản phẩm": {
+  "en": [
+   "%(n)s product",
+   "%(n)s products"
+  ],
+  "zh": "%(n)s 件商品",
+  "ko": "상품 %(n)s개",
+  "ja": "%(n)s商品"
+ },
+ "Cam kết của Eurogold": {
+  "en": "The Eurogold promise",
+  "zh": "Eurogold 的承诺",
+  "ko": "Eurogold의 약속",
+  "ja": "Eurogoldのお約束"
+ },
+ "Phí giao, đơn từ %(amount)s": {
+  "en": "Shipping, orders from %(amount)s",
+  "zh": "运费，订单满 %(amount)s",
+  "ko": "배송비, %(amount)s 이상 주문",
+  "ja": "送料、%(amount)s以上のご注文"
+ },
+ "Tư vấn, lắp đặt": {
+  "en": "Advice, installation",
+  "zh": "咨询与安装",
+  "ko": "상담·설치",
+  "ja": "ご相談・取付"
+ },
+ "Chính hãng": {
+  "en": "Genuine",
+  "zh": "正品",
+  "ko": "정품",
+  "ja": "正規品"
+ },
+ "Hoàn tiền nếu hàng giả": {
+  "en": "Refund if counterfeit",
+  "zh": "如为假货即退款",
+  "ko": "가품일 경우 환불",
+  "ja": "偽造品の場合は返金"
+ },
+ "Danh mục": {
+  "en": "Categories",
+  "zh": "分类",
+  "ko": "카테고리",
+  "ja": "カテゴリー"
+ },
+ "Bán chạy": {
+  "en": "Best sellers",
+  "zh": "热销",
+  "ko": "베스트셀러",
+  "ja": "ベストセラー"
+ },
+ "Liên hệ báo giá": {
+  "en": "Request a quote",
+  "zh": "咨询报价",
+  "ko": "견적 문의",
+  "ja": "お見積りを依頼"
+ },
+ "Giảm đến %(n)s%%": {
+  "en": "Up to %(n)s%% off",
+  "zh": "最高优惠 %(n)s%%",
+  "ko": "최대 %(n)s%% 할인",
+  "ja": "最大%(n)s%%オフ"
+ },
+ "Mới về": {
+  "en": "New arrivals",
+  "zh": "新品",
+  "ko": "신상품",
+  "ja": "新着"
+ },
+ "Mẹo cho căn bếp": {
+  "en": "Kitchen tips",
+  "zh": "厨房小窍门",
+  "ko": "주방 팁",
+  "ja": "キッチンのヒント"
+ },
+ "Liên hệ Eurogold": {
+  "en": "Contact Eurogold",
+  "zh": "联系 Eurogold",
+  "ko": "Eurogold 문의",
+  "ja": "Eurogoldへのお問い合わせ"
+ },
+ "Trang %(n)s": {
+  "en": "Page %(n)s",
+  "zh": "第 %(n)s 页",
+  "ko": "%(n)s페이지",
+  "ja": "%(n)sページ目"
+ },
+ "%(name)s Eurogold chính hãng: %(n)s sản phẩm. Miễn phí vận chuyển cho đơn từ %(amount)s.": {
+  "en": [
+   "%(name)s, genuine Eurogold: %(n)s product. Free shipping on orders from %(amount)s.",
+   "%(name)s, genuine Eurogold: %(n)s products. Free shipping on orders from %(amount)s."
+  ],
+  "zh": "Eurogold 正品%(name)s，共 %(n)s 件商品。订单满 %(amount)s 免运费。",
+  "ko": "Eurogold 정품 %(name)s: 상품 %(n)s개. %(amount)s 이상 주문 시 무료 배송.",
+  "ja": "Eurogold正規品の%(name)s：%(n)s商品。%(amount)s以上のご注文で送料無料。"
+ },
+ "Danh mục con": {
+  "en": "Subcategories",
+  "zh": "子分类",
+  "ko": "하위 카테고리",
+  "ja": "サブカテゴリー"
+ },
+ "Xem thêm": {
+  "en": "Show more",
+  "zh": "查看更多",
+  "ko": "더 보기",
+  "ja": "もっと見る"
+ },
+ "Không tìm thấy sản phẩm phù hợp": {
+  "en": "No matching products found",
+  "zh": "未找到相关商品",
+  "ko": "일치하는 상품을 찾을 수 없습니다",
+  "ja": "該当する商品が見つかりません"
+ },
+ "Thử từ khóa ngắn hơn, hoặc nhập mã sản phẩm như “EVI160G”.": {
+  "en": "Try a shorter keyword, or enter a product code such as “EVI160G”.",
+  "zh": "请尝试更短的关键词，或输入商品编号，例如“EVI160G”。",
+  "ko": "더 짧은 검색어를 사용하거나 “EVI160G” 같은 상품 코드를 입력해 보세요.",
+  "ja": "キーワードを短くするか、「EVI160G」のような品番を入力してください。"
+ },
+ "Xem các danh mục": {
+  "en": "Browse categories",
+  "zh": "浏览分类",
+  "ko": "카테고리 보기",
+  "ja": "カテゴリーを見る"
+ },
+ "Sắp xếp": {
+  "en": "Sort",
+  "zh": "排序",
+  "ko": "정렬",
+  "ja": "並び替え"
+ },
+ "Áp dụng": {
+  "en": "Apply",
+  "zh": "应用",
+  "ko": "적용",
+  "ja": "適用"
+ },
+ "Danh mục đang cập nhật": {
+  "en": "This category is being updated",
+  "zh": "分类更新中",
+  "ko": "카테고리 준비 중",
+  "ja": "カテゴリーは準備中です"
+ },
+ "Gọi %(phone)s để được tư vấn.": {
+  "en": "Call %(phone)s for advice.",
+  "zh": "欢迎致电 %(phone)s 咨询。",
+  "ko": "%(phone)s 번으로 전화하시면 상담해 드립니다.",
+  "ja": "ご相談は%(phone)sまでお電話ください。"
+ },
+ "Phóng to ảnh %(n)s": {
+  "en": "Enlarge image %(n)s",
+  "zh": "放大图片 %(n)s",
+  "ko": "이미지 %(n)s 확대",
+  "ja": "画像%(n)sを拡大"
+ },
+ "Ảnh trước": {
+  "en": "Previous image",
+  "zh": "上一张",
+  "ko": "이전 이미지",
+  "ja": "前の画像"
+ },
+ "Ảnh sau": {
+  "en": "Next image",
+  "zh": "下一张",
+  "ko": "다음 이미지",
+  "ja": "次の画像"
+ },
+ "Xem ảnh %(n)s": {
+  "en": "View image %(n)s",
+  "zh": "查看图片 %(n)s",
+  "ko": "이미지 %(n)s 보기",
+  "ja": "画像%(n)sを表示"
+ },
+ "Mã:": {
+  "en": "Code:",
+  "zh": "编号：",
+  "ko": "코드:",
+  "ja": "品番："
+ },
+ "Tiết kiệm": {
+  "en": "Save",
+  "zh": "节省",
+  "ko": "할인",
+  "ja": "割引"
+ },
+ "Cùng dòng sản phẩm": {
+  "en": "Same product line",
+  "zh": "同系列商品",
+  "ko": "같은 상품 라인",
+  "ja": "同シリーズの商品"
+ },
+ "Chọn phân loại": {
+  "en": "Choose an option",
+  "zh": "选择规格",
+  "ko": "옵션 선택",
+  "ja": "タイプを選択"
+ },
+ "Chưa chọn": {
+  "en": "None selected",
+  "zh": "未选择",
+  "ko": "미선택",
+  "ja": "未選択"
+ },
+ "Giảm số lượng": {
+  "en": "Decrease quantity",
+  "zh": "减少数量",
+  "ko": "수량 줄이기",
+  "ja": "数量を減らす"
+ },
+ "Tăng số lượng": {
+  "en": "Increase quantity",
+  "zh": "增加数量",
+  "ko": "수량 늘리기",
+  "ja": "数量を増やす"
+ },
+ "Thêm vào giỏ": {
+  "en": "Add to cart",
+  "zh": "加入购物车",
+  "ko": "장바구니 담기",
+  "ja": "カートに入れる"
+ },
+ "Gọi đặt hàng": {
+  "en": "Call to order",
+  "zh": "致电订购",
+  "ko": "전화 주문",
+  "ja": "電話で注文"
+ },
+ "Gọi báo giá": {
+  "en": "Call for a quote",
+  "zh": "致电询价",
+  "ko": "전화 견적 문의",
+  "ja": "電話で見積り"
+ },
+ "Nhắn Zalo %(phone)s": {
+  "en": "Message us on Zalo at %(phone)s",
+  "zh": "Zalo 联系 %(phone)s",
+  "ko": "Zalo 문의 %(phone)s",
+  "ja": "Zaloでメッセージ %(phone)s"
+ },
+ "Sao chép mã để gửi Zalo": {
+  "en": "Copy code to send via Zalo",
+  "zh": "复制编号并发送至 Zalo",
+  "ko": "코드를 복사해 Zalo로 보내기",
+  "ja": "品番をコピーしてZaloで送る"
+ },
+ "Sao chép tên để gửi Zalo": {
+  "en": "Copy name to send via Zalo",
+  "zh": "复制名称并发送至 Zalo",
+  "ko": "상품명을 복사해 Zalo로 보내기",
+  "ja": "商品名をコピーしてZaloで送る"
+ },
+ "Giao miễn phí từ %(amount)s": {
+  "en": "Free shipping from %(amount)s",
+  "zh": "满 %(amount)s 免运费",
+  "ko": "%(amount)s 이상 무료 배송",
+  "ja": "%(amount)s以上で送料無料"
+ },
+ "Bảo hành": {
+  "en": "Warranty",
+  "zh": "保修",
+  "ko": "보증",
+  "ja": "保証"
+ },
+ "Kiểm hàng trước khi trả tiền": {
+  "en": "Inspect before you pay",
+  "zh": "先验货，后付款",
+  "ko": "결제 전 상품 확인",
+  "ja": "お支払い前に商品を確認"
+ },
+ "Chi tiết sản phẩm": {
+  "en": "Product details",
+  "zh": "商品详情",
+  "ko": "상품 상세",
+  "ja": "商品詳細"
+ },
+ "Có thể bạn cần": {
+  "en": "You may also need",
+  "zh": "您可能还需要",
+  "ko": "함께 필요한 상품",
+  "ja": "こちらもおすすめ"
+ },
+ "Gọi ngay": {
+  "en": "Call now",
+  "zh": "立即致电",
+  "ko": "바로 전화",
+  "ja": "今すぐ電話"
+ },
+ "Ảnh phóng to": {
+  "en": "Enlarged image",
+  "zh": "大图",
+  "ko": "확대 이미지",
+  "ja": "拡大画像"
+ },
+ "Đóng": {
+  "en": "Close",
+  "zh": "关闭",
+  "ko": "닫기",
+  "ja": "閉じる"
+ },
+ "Một số sản phẩm không còn bán online nên đã được bỏ khỏi giỏ.": {
+  "en": "Some products are no longer sold online and were removed from your cart.",
+  "zh": "部分商品已停止线上销售，已从购物车中移除。",
+  "ko": "일부 상품은 온라인 판매가 종료되어 장바구니에서 제외되었습니다.",
+  "ja": "一部の商品はオンライン販売を終了したため、カートから削除されました。"
+ },
+ "Nổi bật": {
+  "en": "Featured",
+  "zh": "精选",
+  "ko": "추천순",
+  "ja": "おすすめ順"
+ },
+ "Mới nhất": {
+  "en": "Newest",
+  "zh": "最新",
+  "ko": "최신순",
+  "ja": "新着順"
+ },
+ "Giá thấp đến cao": {
+  "en": "Price: low to high",
+  "zh": "价格从低到高",
+  "ko": "낮은 가격순",
+  "ja": "価格の安い順"
+ },
+ "Giá cao đến thấp": {
+  "en": "Price: high to low",
+  "zh": "价格从高到低",
+  "ko": "높은 가격순",
+  "ja": "価格の高い順"
+ },
+ "Giảm nhiều nhất": {
+  "en": "Biggest discount",
+  "zh": "折扣最大",
+  "ko": "할인율순",
+  "ja": "割引率の高い順"
+ },
+ "Miễn phí": {
+  "en": "Free",
+  "zh": "免费",
+  "ko": "무료",
+  "ja": "無料"
+ },
+ "Báo sau": {
+  "en": "Quoted later",
+  "zh": "另行报价",
+  "ko": "추후 안내",
+  "ja": "後ほどご案内"
+ },
+ "Mới": {
+  "en": "New",
+  "zh": "新订单",
+  "ko": "신규",
+  "ja": "新規"
+ },
+ "Đã xác nhận": {
+  "en": "Confirmed",
+  "zh": "已确认",
+  "ko": "확인 완료",
+  "ja": "確認済み"
+ },
+ "Đang giao": {
+  "en": "In transit",
+  "zh": "配送中",
+  "ko": "배송 중",
+  "ja": "配送中"
+ },
+ "Hoàn thành": {
+  "en": "Completed",
+  "zh": "已完成",
+  "ko": "완료",
+  "ja": "完了"
+ },
+ "Đã hủy": {
+  "en": "Canceled",
+  "zh": "已取消",
+  "ko": "취소됨",
+  "ja": "キャンセル済み"
+ },
+ "Nhập họ tên người nhận.": {
+  "en": "Enter the recipient's full name.",
+  "zh": "请输入收货人姓名。",
+  "ko": "받는 분의 성함을 입력해 주세요.",
+  "ja": "受取人のお名前を入力してください。"
+ },
+ "Số điện thoại chưa đúng. Ví dụ: 0912345678.": {
+  "en": "Phone number is not valid. Example: 0912345678.",
+  "zh": "电话号码有误。例如：0912345678。",
+  "ko": "전화번호가 올바르지 않습니다. 예: 0912345678.",
+  "ja": "電話番号が正しくありません。例：0912345678。"
+ },
+ "Email chưa đúng định dạng.": {
+  "en": "Email address is not valid.",
+  "zh": "邮箱格式不正确。",
+  "ko": "이메일 형식이 올바르지 않습니다.",
+  "ja": "メールアドレスの形式が正しくありません。"
+ },
+ "Chọn tỉnh, thành phố.": {
+  "en": "Choose a province or city.",
+  "zh": "请选择省市。",
+  "ko": "성·시를 선택해 주세요.",
+  "ja": "省・市を選択してください。"
+ },
+ "Nhập địa chỉ giao hàng: số nhà, đường, phường/xã.": {
+  "en": "Enter the delivery address: house number, street, ward/commune.",
+  "zh": "请输入收货地址：门牌号、街道、坊/社。",
+  "ko": "배송 주소를 입력해 주세요: 번지, 거리명, 동/면.",
+  "ja": "お届け先住所を入力してください：番地、通り、街区／村。"
+ },
+ "Phiên làm việc đã hết hạn. Vui lòng tải lại trang và thử lại.": {
+  "en": "Your session has expired. Please reload the page and try again.",
+  "zh": "会话已过期。请刷新页面后重试。",
+  "ko": "세션이 만료되었습니다. 페이지를 새로 고친 후 다시 시도해 주세요.",
+  "ja": "セッションの有効期限が切れました。ページを再読み込みして、もう一度お試しください。"
+ },
+ ", giá từ %(price)s": {
+  "en": ", from %(price)s",
+  "zh": "，价格 %(price)s 起",
+  "ko": ", %(price)s부터",
+  "ja": "、価格%(price)sから"
+ },
+ ", giá %(price)s": {
+  "en": ", priced at %(price)s",
+  "zh": "，价格 %(price)s",
+  "ko": ", 가격 %(price)s",
+  "ja": "、価格%(price)s"
+ },
+ "Không tìm thấy trang": {
+  "en": "Page not found",
+  "zh": "未找到页面",
+  "ko": "페이지를 찾을 수 없습니다",
+  "ja": "ページが見つかりません"
+ },
+ "Trang không còn, hoặc sản phẩm đã ngừng bán.": {
+  "en": "This page no longer exists, or the product has been discontinued.",
+  "zh": "页面已不存在，或商品已停售。",
+  "ko": "페이지가 없어졌거나 판매가 종료된 상품입니다.",
+  "ja": "ページが存在しないか、商品の販売が終了しています。"
+ },
+ "Không gửi được yêu cầu": {
+  "en": "Request could not be sent",
+  "zh": "请求未能发送",
+  "ko": "요청을 보낼 수 없습니다",
+  "ja": "リクエストを送信できませんでした"
+ },
+ "Có lỗi xảy ra": {
+  "en": "Something went wrong",
+  "zh": "出现错误",
+  "ko": "오류가 발생했습니다",
+  "ja": "エラーが発生しました"
+ },
+ "Hệ thống đang gặp sự cố. Vui lòng thử lại, hoặc gọi %(phone)s để đặt hàng.": {
+  "en": "We are having technical trouble. Please try again, or call %(phone)s to order.",
+  "zh": "系统出现故障。请重试，或致电 %(phone)s 下单。",
+  "ko": "시스템에 문제가 발생했습니다. 다시 시도하시거나 %(phone)s 번으로 전화해 주문해 주세요.",
+  "ja": "システムに問題が発生しています。もう一度お試しいただくか、%(phone)sへお電話でご注文ください。"
+ },
+ "Vui lòng chọn phân loại sản phẩm.": {
+  "en": "Please choose a product option.",
+  "zh": "请选择商品规格。",
+  "ko": "상품 옵션을 선택해 주세요.",
+  "ja": "商品のタイプを選択してください。"
+ },
+ "Sản phẩm này chưa đặt online được. Gọi %(phone)s để được báo giá.": {
+  "en": "This product cannot be ordered online yet. Call %(phone)s for a quote.",
+  "zh": "该商品暂不支持线上下单。请致电 %(phone)s 获取报价。",
+  "ko": "이 상품은 아직 온라인으로 주문할 수 없습니다. %(phone)s 번으로 전화하시면 견적을 안내해 드립니다.",
+  "ja": "この商品はまだオンラインでご注文いただけません。お見積りは%(phone)sへお電話ください。"
+ },
+ "Giỏ hàng vừa thay đổi. Kiểm tra lại giá và số lượng rồi bấm Đặt hàng.": {
+  "en": "Your cart has just changed. Check the prices and quantities, then click Place order.",
+  "zh": "购物车刚刚发生变化。请核对价格和数量后再点击“下单”。",
+  "ko": "장바구니가 방금 변경되었습니다. 가격과 수량을 다시 확인한 후 주문하기를 눌러 주세요.",
+  "ja": "カートの内容が変更されました。価格と数量をご確認のうえ、「注文する」を押してください。"
+ },
+ "Bạn vừa đặt nhiều đơn liên tiếp. Vui lòng thử lại sau ít phút hoặc gọi %(phone)s.": {
+  "en": "You have placed several orders in a row. Please try again in a few minutes or call %(phone)s.",
+  "zh": "您刚刚连续提交了多笔订单。请稍后再试，或致电 %(phone)s。",
+  "ko": "연속으로 여러 건을 주문하셨습니다. 몇 분 후 다시 시도하시거나 %(phone)s 번으로 전화해 주세요.",
+  "ja": "短時間に複数のご注文がありました。数分後にもう一度お試しいただくか、%(phone)sへお電話ください。"
+ },
+ "Bạn đã tra cứu quá nhiều lần. Vui lòng thử lại sau 10 phút.": {
+  "en": "Too many attempts. Please try again in 10 minutes.",
+  "zh": "查询次数过多。请 10 分钟后再试。",
+  "ko": "조회 횟수가 너무 많습니다. 10분 후 다시 시도해 주세요.",
+  "ja": "照会回数が上限に達しました。10分後にもう一度お試しください。"
+ },
+ "Không tìm thấy đơn hàng với mã và số điện thoại này.": {
+  "en": "No order found with this order number and phone number.",
+  "zh": "未找到与该订单号和电话号码匹配的订单。",
+  "ko": "해당 주문 번호와 전화번호로 주문을 찾을 수 없습니다.",
+  "ja": "この注文番号と電話番号に該当するご注文が見つかりません。"
+ },
+ "Kết quả cho “%(q)s”": {
+  "en": "Results for “%(q)s”",
+  "zh": "“%(q)s”的搜索结果",
+  "ko": "“%(q)s” 검색 결과",
+  "ja": "「%(q)s」の検索結果"
+ },
+ "Tìm kiếm": {
+  "en": "Search",
+  "zh": "搜索",
+  "ko": "검색",
+  "ja": "検索"
+ },
+ "Mất kết nối. Vui lòng kiểm tra mạng và thử lại.": {
+  "en": "Connection lost. Please check your network and try again.",
+  "zh": "连接已断开。请检查网络后重试。",
+  "ko": "연결이 끊겼습니다. 네트워크를 확인한 후 다시 시도해 주세요.",
+  "ja": "接続が切れました。ネットワークを確認して、もう一度お試しください。"
+ },
+ "Có lỗi xảy ra. Vui lòng tải lại trang và thử lại.": {
+  "en": "Something went wrong. Please reload the page and try again.",
+  "zh": "出现错误。请刷新页面后重试。",
+  "ko": "오류가 발생했습니다. 페이지를 새로 고친 후 다시 시도해 주세요.",
+  "ja": "エラーが発生しました。ページを再読み込みして、もう一度お試しください。"
+ },
+ "Đã xoá %(name)s.": {
+  "en": "Removed %(name)s.",
+  "zh": "已删除 %(name)s。",
+  "ko": "%(name)s 삭제 완료.",
+  "ja": "%(name)sを削除しました。"
+ },
+ "Giỏ hàng trống.": {
+  "en": "Your cart is empty.",
+  "zh": "购物车为空。",
+  "ko": "장바구니가 비어 있습니다.",
+  "ja": "カートは空です。"
+ },
+ "Tổng cộng %(total)s.": {
+  "en": "Total: %(total)s.",
+  "zh": "合计 %(total)s。",
+  "ko": "합계 %(total)s.",
+  "ja": "合計%(total)s。"
+ },
+ "Chưa thực hiện được": {
+  "en": "Unable to complete",
+  "zh": "暂时无法完成",
+  "ko": "처리하지 못했습니다",
+  "ja": "実行できませんでした"
+ },
+ "Đã chép": {
+  "en": "Copied",
+  "zh": "已复制",
+  "ko": "복사 완료",
+  "ja": "コピーしました"
+ },
+ "Chưa chép được": {
+  "en": "Could not copy",
+  "zh": "未能复制",
+  "ko": "복사하지 못했습니다",
+  "ja": "コピーできませんでした"
+ },
+ "Đang gửi đơn…": {
+  "en": "Sending order…",
+  "zh": "正在提交订单……",
+  "ko": "주문 전송 중…",
+  "ja": "ご注文を送信中…"
+ },
+ "Không có sản phẩm phù hợp.": {
+  "en": "No matching products.",
+  "zh": "没有相关商品。",
+  "ko": "일치하는 상품이 없습니다.",
+  "ja": "該当する商品がありません。"
+ },
+ "%(n)s danh mục": {
+  "en": [
+   "%(n)s category",
+   "%(n)s categories"
+  ],
+  "zh": "%(n)s 个分类",
+  "ko": "카테고리 %(n)s개",
+  "ja": "%(n)sカテゴリー"
+ },
+ "%(n)s sản phẩm phù hợp. Dùng phím mũi tên để chọn.": {
+  "en": [
+   "%(n)s matching product. Use the arrow keys to choose.",
+   "%(n)s matching products. Use the arrow keys to choose."
+  ],
+  "zh": "%(n)s 件相关商品。使用方向键选择。",
+  "ko": "일치하는 상품 %(n)s개. 화살표 키로 선택하세요.",
+  "ja": "該当する商品が%(n)s点あります。矢印キーで選択できます。"
+ },
+ "Xem tất cả %(n)s kết quả": {
+  "en": [
+   "View %(n)s result",
+   "View all %(n)s results"
+  ],
+  "zh": "查看全部 %(n)s 条结果",
+  "ko": "결과 %(n)s개 모두 보기",
+  "ja": "%(n)s件の結果をすべて見る"
+ },
+ "Danh mục phù hợp": {
+  "en": "Matching categories",
+  "zh": "相关分类",
+  "ko": "일치하는 카테고리",
+  "ja": "該当するカテゴリー"
+ },
+ "Chưa tải được danh sách sản phẩm. Vui lòng tải lại trang.": {
+  "en": "Could not load the product list. Please reload the page.",
+  "zh": "商品列表未能加载。请刷新页面。",
+  "ko": "상품 목록을 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.",
+  "ja": "商品リストを読み込めませんでした。ページを再読み込みしてください。"
+ },
+ "Vui lòng chọn một phân loại": {
+  "en": "Please choose an option",
+  "zh": "请选择一种规格",
+  "ko": "옵션을 하나 선택해 주세요",
+  "ja": "タイプを1つ選択してください"
+ },
+ "Đã chép, dán vào Zalo để hỏi giá": {
+  "en": "Copied, paste into Zalo to ask for the price",
+  "zh": "已复制，粘贴到 Zalo 即可询价",
+  "ko": "복사 완료, Zalo에 붙여넣어 가격을 문의하세요",
+  "ja": "コピーしました。Zaloに貼り付けて価格をお問い合わせください"
+ },
+ "Chưa chép được, hãy chụp màn hình gửi Zalo": {
+  "en": "Could not copy, please send a screenshot via Zalo",
+  "zh": "未能复制，请截图发送至 Zalo",
+  "ko": "복사하지 못했습니다. 화면을 캡처해 Zalo로 보내 주세요",
+  "ja": "コピーできませんでした。スクリーンショットをZaloでお送りください"
+ },
+ "Văn phòng giao dịch": {
+  "en": "Sales office",
+  "zh": "营业办事处",
+  "ko": "영업 사무소",
+  "ja": "営業所"
+ },
+ "Họ và tên": {
+  "en": "Full name",
+  "zh": "姓名",
+  "ko": "성함",
+  "ja": "お名前"
+ },
+ "Địa chỉ": {
+  "en": "Address",
+  "zh": "地址",
+  "ko": "주소",
+  "ja": "住所"
+ },
+ "Số nhà, đường, phường hoặc xã": {
+  "en": "House number, street, ward or commune",
+  "zh": "门牌号、街道、坊或社",
+  "ko": "번지, 도로명, 동 또는 면",
+  "ja": "番地、通り、街区または村"
+ },
+ "Cảm ơn": {
+  "en": "Thank you",
+  "zh": "谢谢",
+  "ko": "감사합니다",
+  "ja": "ありがとうございます"
+ }
+}

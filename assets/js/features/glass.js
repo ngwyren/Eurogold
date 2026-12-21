@@ -1,7 +1,6 @@
-/* ═════ Kính lỏng: vệt sáng theo con trỏ và mép kính bẻ cong ánh sáng ═════
+/* ═════ Kính lỏng: mép kính bẻ cong ánh sáng ═════
    CSS: assets/css/components/glass.css.
-   1. Vệt sáng: rê chuột trên thanh đầu trang, thanh tab danh mục thì vệt sáng trong kính đi theo con trỏ (--gx, --gy).
-   2. Thấu kính: gần mép, những gì nằm sau kính bị kéo vào giữa và phóng to, giữa kính vẫn trong. Độ bẻ tăng từ 0 ở
+   Thấu kính: gần mép, những gì nằm sau kính bị kéo vào giữa và phóng to, giữa kính vẫn trong. Độ bẻ tăng từ 0 ở
       ngay mép, lớn nhất ở giữa dải mép rồi về 0 trước khi tới giữa, không bao giờ gập lại, nên nội dung trượt vào dưới
       kính không bị che, nhân đôi hay giật: nó giãn ra khi vào rồi ổn định. Mỗi tấm kính có một bản đồ (đỏ: đẩy ngang,
       xanh lá: đẩy dọc), vẽ lại khi tấm kính đổi cỡ. Chỉ Chromium bẻ được thứ nằm sau một phần tử, và chỉ bật trên máy
@@ -12,27 +11,7 @@ EG.feature("glass", function () {
   var fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
   var plain = matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more)").matches;
 
-  // 1. Vệt sáng theo con trỏ
-  if (fine && !EG.reduce) {
-    EG.$$(".hdr-in.glass, .tabbar.glass").forEach(function (el) {
-      var raf = 0, x = 0, y = 0;
-      el.addEventListener("pointermove", function (e) {
-        var r = el.getBoundingClientRect();
-        x = e.clientX - r.left; y = e.clientY - r.top;
-        if (!raf) raf = requestAnimationFrame(function () {
-          raf = 0;
-          el.style.setProperty("--gx", x + "px");
-          el.style.setProperty("--gy", y + "px");
-        });
-      });
-      el.addEventListener("pointerleave", function () {
-        el.style.removeProperty("--gx");
-        el.style.removeProperty("--gy");
-      });
-    });
-  }
-
-  // 2. Thấu kính
+  // Thấu kính
   if (!fine || plain || !window.chrome || !CSS.supports("backdrop-filter", "url(#a) blur(1px)")) return;
   var K = 4;                                             // độ bẻ: mép phóng tới khoảng 4 lần; quá 5,2 sẽ gập
   var maps = new Map();

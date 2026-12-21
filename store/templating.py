@@ -13,7 +13,8 @@ from urllib.parse import quote, urlencode
 from flask import current_app, request, url_for
 from markupsafe import Markup
 
-from . import cart, catalog, orders, richtext, shopinfo
+from . import cart, catalog, i18n, orders, richtext, shopinfo
+from .i18n import gettext as tr
 from .format import shipping_label, vnd, vndate
 
 
@@ -56,9 +57,11 @@ def product_description(p, limit=158):
         lead = plain(p.get("description")) or lead
     priced = [v["price"] for v in p.get("variations") or [] if v.get("price")]
     if priced and len(set(priced)) > 1:
-        price = f", giá từ {vnd(min(priced))}"
+        price = tr(", giá từ %(price)s", price=vnd(min(priced)))
     else:
-        price = f", giá {vnd(p['price'])}" if p.get("price") else ""
+        price = tr(", giá %(price)s", price=vnd(p["price"])) if p.get("price") else ""
+    if i18n.current() != i18n.DEFAULT:      # mô tả chưa dịch: thẻ mô tả chỉ gồm tên và giá
+        lead = ""
     text = f"{p['name']}{price}. {lead}".strip()
     if len(text) > limit:
         text = text[:limit - 1].rsplit(" ", 1)[0].rstrip(",.;:") + "…"
@@ -67,7 +70,7 @@ def product_description(p, limit=158):
 
 def breadcrumb_ld(cats, last_name):
     """Dữ liệu cấu trúc BreadcrumbList (schema.org) cho Google."""
-    items = [("Trang chủ", "/")] + [(c["name"], url_for("shop.category", slug=c["slug"])) for c in cats] + \
+    items = [(tr("Trang chủ"), url_for("shop.home"))] + [(c["name"], url_for("shop.category", slug=c["slug"])) for c in cats] + \
             [(last_name, request.path)]
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": abs_url(u)} for i, (n, u) in enumerate(items)]}
@@ -103,7 +106,13 @@ class ImageFill:
 
 
 def image_size(path):
-    """(rộng, cao) đọc từ đầu file PNG/JPEG/WebP/GIF, không cần thư viện ảnh. Không đọc được: None."""
+    """(rộng, cao) đọc từ đầu file PNG/JPEG/WebP/GIF, không cần thư viện ảnh. Không đọc được, hoặc file hỏng
+    (rộng hay cao bằng 0): None."""
+    size = _read_size(path)
+    return size if size and size[0] and size[1] else None
+
+
+def _read_size(path):
     try:
         with open(path, "rb") as f:
             head = f.read(30)
@@ -131,7 +140,10 @@ def image_size(path):
                 if marker[1] in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
                     b = f.read(7)
                     return int.from_bytes(b[5:7], "big"), int.from_bytes(b[3:5], "big")
-                f.seek(int.from_bytes(f.read(2), "big") - 2, 1)
+                size = f.read(2)
+                if len(size) < 2 or size < b"\x00\x02":        # file cụt: dừng, không lùi lại mà lặp mãi
+                    return None
+                f.seek(int.from_bytes(size, "big") - 2, 1)
     except (OSError, ValueError):
         return None
 

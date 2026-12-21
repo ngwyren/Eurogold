@@ -8,16 +8,17 @@ from flask import current_app
 
 from .db import get_db
 from .format import vnd
+from .i18n import N_, gettext as tr
 
 ORDER_STATUS = {
-    "moi": "Mới",
-    "xac-nhan": "Đã xác nhận",
-    "dang-giao": "Đang giao",
-    "hoan-thanh": "Hoàn thành",
-    "huy": "Đã hủy",
+    "moi": N_("Mới"),
+    "xac-nhan": N_("Đã xác nhận"),
+    "dang-giao": N_("Đang giao"),
+    "hoan-thanh": N_("Hoàn thành"),
+    "huy": N_("Đã hủy"),
 }
 FLOW = ["moi", "xac-nhan", "dang-giao", "hoan-thanh"]  # các bước hiện cho khách (không gồm "huy")
-PAYMENTS = {"cod": "Thanh toán khi nhận hàng (COD)", "chuyen-khoan": "Chuyển khoản ngân hàng"}
+PAYMENTS = {"cod": N_("Thanh toán khi nhận hàng (COD)"), "chuyen-khoan": N_("Chuyển khoản ngân hàng")}
 
 PROVINCES = [
     "Hà Nội", "TP. Hồ Chí Minh", "Hải Phòng", "Đà Nẵng", "Cần Thơ", "Huế", "An Giang", "Bắc Ninh", "Cà Mau",
@@ -49,15 +50,15 @@ def validate(data):
     form["phone"] = normalize_phone(form["phone"])
     errors = {}
     if len(form["name"]) < 2:
-        errors["name"] = "Nhập họ tên người nhận."
+        errors["name"] = tr("Nhập họ tên người nhận.")
     if not PHONE_RE.match(form["phone"]):
-        errors["phone"] = "Số điện thoại chưa đúng. Ví dụ: 0912345678."
+        errors["phone"] = tr("Số điện thoại chưa đúng. Ví dụ: 0912345678.")
     if form["email"] and not EMAIL_RE.match(form["email"]):
-        errors["email"] = "Email chưa đúng định dạng."
+        errors["email"] = tr("Email chưa đúng định dạng.")
     if form["province"] not in PROVINCES:
-        errors["province"] = "Chọn tỉnh, thành phố."
+        errors["province"] = tr("Chọn tỉnh, thành phố.")
     if len(form["address"]) < 6:
-        errors["address"] = "Nhập địa chỉ giao hàng: số nhà, đường, phường/xã."
+        errors["address"] = tr("Nhập địa chỉ giao hàng: số nhà, đường, phường/xã.")
     if form["payment"] not in PAYMENTS:
         form["payment"] = "cod"
     for k, n in LIMITS.items():
@@ -100,7 +101,7 @@ def create(form, summary, token):
     for line in summary.lines:
         db.execute("""INSERT INTO order_items(order_id,product_id,variation_id,name,variant,sku,price,qty,image)
                       VALUES (?,?,?,?,?,?,?,?,?)""",
-                   (cur.lastrowid, line["product_id"], line["variation_id"], line["name"], line["variant"],
+                   (cur.lastrowid, line["product_id"], line["variation_id"], line.get("name_vi") or line["name"], line["variant"],
                     line["sku"], line["price"], line["qty"], line["image"]))
     db.commit()
     return code
@@ -129,5 +130,5 @@ def shipping_text(o):
     if o["shipping"]:
         return vnd(o["shipping"])
     if o["shipping_quoted"] or o["subtotal"] >= current_app.config["FREE_SHIPPING_FROM"]:
-        return "Miễn phí"
-    return "Báo sau"
+        return tr("Miễn phí")
+    return tr("Báo sau")

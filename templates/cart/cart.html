@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Giỏ hàng · Eurogold Việt Nam{% endblock %}
+{% block title %}{{ _("Giỏ hàng · Eurogold Việt Nam") }}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 {% block main %}
 <div class="wrap">
-  <h1 class="page-title" tabindex="-1">Giỏ hàng</h1>
+  <h1 class="page-title" tabindex="-1">{{ _("Giỏ hàng") }}</h1>
   <p class="sr" id="cartLive" role="status" aria-live="polite"></p>
   {% if lines %}
   <div class="cart fx" id="cart">
@@ -19,13 +19,13 @@
             <input type="hidden" name="csrf" value="{{ csrf_token() }}">
             <input type="hidden" name="key" value="{{ l.key }}">
             <div class="stepper sm">
-              <button type="button" data-qty="-1" aria-label="Giảm số lượng {{ l.name }}">−</button>
-              <label class="sr" for="q{{ loop.index }}">Số lượng {{ l.name }}</label>
+              <button type="button" data-qty="-1" aria-label="{{ _("Giảm số lượng %(name)s", name=l.name) }}">−</button>
+              <label class="sr" for="q{{ loop.index }}">{{ _("Số lượng") }} {{ l.name }}</label>
               <input id="q{{ loop.index }}" name="qty" type="number" inputmode="numeric" min="1" max="99" value="{{ l.qty }}">
-              <button type="button" data-qty="1" aria-label="Tăng số lượng {{ l.name }}">+</button>
+              <button type="button" data-qty="1" aria-label="{{ _("Tăng số lượng %(name)s", name=l.name) }}">+</button>
             </div>
-            <button class="rm" type="submit" name="remove" value="1" aria-label="Xóa {{ l.name }}">Xóa</button>
-            <noscript><button class="rm" type="submit">Cập nhật</button></noscript>
+            <button class="rm" type="submit" name="remove" value="1" aria-label="{{ _("Xóa %(name)s", name=l.name) }}">{{ _("Xóa") }}</button>
+            <noscript><button class="rm" type="submit">{{ _("Cập nhật") }}</button></noscript>
           </form>
         </div>
         <p class="tot" data-line-total>{{ l.total|vnd }}</p>
@@ -33,24 +33,24 @@
       {% endfor %}
     </div>
 
-    <aside class="summary" aria-label="Tóm tắt đơn hàng">
-      <h2>Tóm tắt</h2>
+    <aside class="summary" aria-label="{{ _("Tóm tắt đơn hàng") }}">
+      <h2>{{ _("Tóm tắt") }}</h2>
       <div class="ship-bar {% if not free.left %}done{% endif %}" id="shipBar">
-        <span id="shipText">{% if free.left %}Thêm <b>{{ free.left|vnd }}</b> để miễn phí giao hàng{% else %}Được miễn phí giao hàng{% endif %}</span>
+        <span id="shipText">{% if free.left %}{{ _("Thêm %(amount)s để miễn phí giao hàng", amount="<b>" ~ (free.left|vnd) ~ "</b>")|safe }}{% else %}{{ _("Được miễn phí giao hàng") }}{% endif %}</span>
         <span class="bar"><i id="shipFill" style="--p:{{ free.pct }}%"></i></span>
       </div>
-      <div class="sum-row"><span>Tạm tính</span><span id="sumSub">{{ subtotal|vnd }}</span></div>
-      <div class="sum-row"><span>Vận chuyển</span><span id="sumShip">{{ shipping_label(shipping) }}</span></div>
-      <div class="sum-row total"><span>Tổng cộng</span><span id="sumTotal">{{ (subtotal + (shipping or 0))|vnd }}</span></div>
-      {% if cfg.SHIPPING_FEE is none %}<p class="note fx" id="shipNote" {% if shipping == 0 %}hidden{% endif %}>Đơn dưới {{ cfg.FREE_SHIPPING_FROM|vnd }}: báo phí giao khi gọi xác nhận.</p>{% endif %}
-      <a class="btn block" href="{{ url_for('orders.checkout') }}">Đặt hàng</a>
-      <a class="link" href="{{ url_for('shop.home') }}">Tiếp tục mua sắm</a>
+      <div class="sum-row"><span>{{ _("Tạm tính") }}</span><span id="sumSub">{{ subtotal|vnd }}</span></div>
+      <div class="sum-row"><span>{{ _("Vận chuyển") }}</span><span id="sumShip">{{ shipping_label(shipping) }}</span></div>
+      <div class="sum-row total"><span>{{ _("Tổng cộng") }}</span><span id="sumTotal">{{ (subtotal + (shipping or 0))|vnd }}</span></div>
+      {% if cfg.SHIPPING_FEE is none %}<p class="note fx" id="shipNote" {% if shipping == 0 %}hidden{% endif %}>{{ _("Đơn dưới %(amount)s: báo phí giao khi gọi xác nhận.", amount=cfg.FREE_SHIPPING_FROM|vnd) }}</p>{% endif %}
+      <a class="btn block" href="{{ url_for('orders.checkout') }}">{{ _("Đặt hàng") }}</a>
+      <a class="link" href="{{ url_for('shop.home') }}">{{ _("Tiếp tục mua sắm") }}</a>
     </aside>
   </div>
   {% endif %}
   <div class="empty fx" id="cartEmpty" {% if lines %}hidden{% endif %}>
-    <h2>Chưa có sản phẩm.</h2>
-    <a class="btn" href="{{ url_for('shop.home') }}#danh-muc">Mua sắm ngay</a>
+    <h2>{{ _("Chưa có sản phẩm.") }}</h2>
+    <a class="btn" href="{{ url_for('shop.home') }}#danh-muc">{{ _("Mua sắm ngay") }}</a>
   </div>
 </div>
 {% endblock %}

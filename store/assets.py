@@ -67,7 +67,8 @@ BUNDLES = {
         "js/features/reveal.js",           # hiện dần khi cuộn tới
         "js/features/page-transition.js",  # ảnh bay giữa các trang
         "js/features/prefetch.js",         # tải trước trang khi rê chuột, chạm (bản tĩnh)
-        "js/features/glass.js",            # kính lỏng: vệt sáng theo con trỏ, mép thấu kính
+        "js/features/glass.js",            # kính lỏng: mép kính bẻ cong ánh sáng
+        "js/features/lang.js",             # nút đổi ngôn ngữ: đóng khi bấm ra ngoài
         "js/features/tone.js",             # đầu trang đổi sang kính tối khi nằm trên phần nền đen
     ],
     # Chỉ trang sản phẩm (templates/shop/product.html), nạp sau site.js.

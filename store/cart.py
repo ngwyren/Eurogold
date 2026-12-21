@@ -9,6 +9,7 @@ from collections import namedtuple
 from flask import current_app, flash, session
 
 from .catalog import product_row
+from .i18n import gettext as tr
 from .db import get_db
 
 MAX_QTY = 99
@@ -51,7 +52,7 @@ def resolve(key):
     if not row:
         return None
     p = product_row(row)
-    line = {"key": key, "product_id": p["id"], "variation_id": None, "slug": p["slug"], "name": p["name"],
+    line = {"key": key, "product_id": p["id"], "variation_id": None, "slug": p["slug"], "name": p["name"], "name_vi": p["name_vi"],
             "variant": "", "sku": p["sku"], "price": p["price"], "regular_price": p["regular_price"],
             "image": p["image"], "in_stock": bool(p["in_stock"])}
     if vid:
@@ -89,7 +90,7 @@ def lines():
         out.append(line)
     if changed:
         save(c)
-        flash("Một số sản phẩm không còn bán online nên đã được bỏ khỏi giỏ.")
+        flash(tr("Một số sản phẩm không còn bán online nên đã được bỏ khỏi giỏ."))
     return out
 
 

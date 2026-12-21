@@ -14,7 +14,7 @@
   var index;   // Promise<[{n tên, u link, i ảnh, f style ảnh, p giá, r giá gốc, d % giảm, v có phân loại, c mã, m số mẫu, s chữ tìm}]>
   function load() {
     if (!index) {
-      index = fetch(EG.base + "/search.json").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+      index = fetch(EG.root + "/search.json").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
       index.catch(function () { index = null; });   // lỗi mạng: lần gõ sau thử tải lại
     }
     return index;
@@ -32,7 +32,7 @@
       var href = a.getAttribute("href"), text = a.textContent.trim(), group = a.closest("details");
       if (seen[href]) return;
       seen[href] = true;
-      if (group && /^Tất cả /.test(text)) text = EG.$("summary", group).textContent.trim();   // link "Tất cả …" của nhóm
+      if (group && a.hasAttribute("data-all")) text = EG.$("summary", group).textContent.trim();   // link "Tất cả" của nhóm
       cats.push({ name: text, url: href, folded: fold(text), lower: text.toLowerCase().normalize("NFC") });
     });
     return cats;
@@ -96,13 +96,13 @@ EG.feature("search", function () {
   function render(d, q) {
     var found = EG.findCategories(q), items = d.items || [];
     if (!items.length && !found.length) {
-      say("Không có sản phẩm phù hợp.");
-      return show('<p class="muted none">Không có sản phẩm phù hợp.</p>');
+      say(EG.t("Không có sản phẩm phù hợp."));
+      return show('<p class="muted none">' + EG.esc(EG.t("Không có sản phẩm phù hợp.")) + '</p>');
     }
-    say((found.length ? found.length + " danh mục, " : "") + d.total + " sản phẩm phù hợp. Dùng phím mũi tên để chọn.");
+    say((found.length ? EG.t("%(n)s danh mục", { n: found.length }) + ", " : "") + EG.t("%(n)s sản phẩm phù hợp. Dùng phím mũi tên để chọn.", { n: d.total }));
     var html = found.map(function (c, k) {
       return '<a id="sg-c' + k + '" role="option" aria-selected="false" class="cat" href="' + EG.esc(c.url) + '">' +
-        '<span class="ic">' + GRID + '</span><span class="nm">' + EG.esc(c.name) + '</span><span class="pr">Danh mục</span></a>';
+        '<span class="ic">' + GRID + '</span><span class="nm">' + EG.esc(c.name) + '</span><span class="pr">' + EG.esc(EG.t("Danh mục")) + '</span></a>';
     }).join("");
     html += items.map(function (it, k) {
       return '<a id="sg-' + k + '" role="option" aria-selected="false" href="' + EG.esc(it.url) + '">' +
@@ -110,8 +110,8 @@ EG.feature("search", function () {
         '<span class="pr">' + EG.esc(it.price) + "</span></a>";
     }).join("");
     if (d.total > d.items.length) {
-      html += '<a id="sg-all" role="option" aria-selected="false" class="all" href="' + EG.base + '/tim-kiem?q=' + encodeURIComponent(q) + '">' +
-        "Xem tất cả " + d.total + " kết quả</a>";
+      html += '<a id="sg-all" role="option" aria-selected="false" class="all" href="' + EG.root + '/tim-kiem?q=' + encodeURIComponent(q) + '">' +
+        EG.esc(EG.t("Xem tất cả %(n)s kết quả", { n: d.total })) + "</a>";
     }
     show(html);
   }
@@ -120,14 +120,14 @@ EG.feature("search", function () {
       EG.findProducts(q).then(function (list) {
         if (input.value.trim() !== q) return;
         render({ total: list.length, items: list.slice(0, 6).map(function (it) {
-          return { name: it.n, url: it.u, image: it.i, price: it.p || "Liên hệ" };
+          return { name: it.n, url: it.u, image: it.i, price: it.p || EG.t("Liên hệ") };
         }) }, q);
       }, hide);
       return;
     }
     if (request) request.abort();
     request = "AbortController" in window ? new AbortController() : null;
-    fetch("/api/goi-y?q=" + encodeURIComponent(q), { signal: request && request.signal, headers: { "Accept": "application/json" } })
+    fetch(EG.root + "/api/goi-y?q=" + encodeURIComponent(q), { signal: request && request.signal, headers: { "Accept": "application/json" } })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (d) { if (input.value.trim() === q) render(d, q); })
       .catch(function (err) { if (err.name !== "AbortError") hide(); });
@@ -170,12 +170,12 @@ EG.searchCategories = function (q) {
   if (!q || !head || !EG.findCategories || EG.$(".sr-cats")) return;
   var found = EG.findCategories(q);
   if (!found.length) return;
-  head.insertAdjacentHTML("afterend", '<nav class="sr-cats" aria-label="Danh mục phù hợp">' + found.map(function (c) {
+  head.insertAdjacentHTML("afterend", '<nav class="sr-cats" aria-label="' + EG.esc(EG.t("Danh mục phù hợp")) + '">' + found.map(function (c) {
     return '<a class="chip" href="' + EG.esc(c.url) + '">' + EG.esc(c.name) + "</a>";
   }).join("") + "</nav>");
 };
 EG.feature("search-categories", function () {
-  if (location.pathname !== EG.base + "/tim-kiem" || EG.isStatic) return;   // bản tĩnh: search-page gọi sau khi đọc q
+  if (location.pathname !== EG.root + "/tim-kiem" || EG.isStatic) return;   // bản tĩnh: search-page gọi sau khi đọc q
   EG.searchCategories((new URLSearchParams(location.search).get("q") || "").trim().slice(0, 80));
 });
 
@@ -190,8 +190,8 @@ EG.feature("search-page", function () {
   var input = EG.$("#q");
   if (input) input.value = q;
   if (q) {
-    title.textContent = "Kết quả cho “" + q + "”";
-    document.title = title.textContent + " · Eurogold Việt Nam";
+    title.textContent = EG.t("Kết quả cho “%(q)s”", { q: q });
+    document.title = title.textContent + " " + EG.t("· Eurogold Việt Nam");
   }
   EG.searchCategories(q);
   function card(it) {
@@ -199,9 +199,9 @@ EG.feature("search-page", function () {
       (it.d ? '<span class="off">−' + it.d + "%</span>" : "") +
       (it.i ? '<img src="' + esc(it.i) + '" alt="" loading="lazy" decoding="async" width="520" height="520"' +
               (it.f ? ' style="' + esc(it.f) + '"' : "") + ">" : "") + "</a>";
-    var code = esc(it.c || "") + (it.c && it.m ? " · " : "") + (it.m ? '<span class="fam-n">' + it.m + " mẫu</span>" : "");
-    var price = it.p ? (it.v ? '<span class="from">Từ</span>' : "") + "<b>" + esc(it.p) + "</b>" + (it.r ? "<s>" + esc(it.r) + "</s>" : "")
-                     : "<b>Liên hệ</b>";
+    var code = esc(it.c || "") + (it.c && it.m ? " · " : "") + (it.m ? '<span class="fam-n">' + esc(EG.t("%(n)s mẫu", { n: it.m })) + "</span>" : "");
+    var price = it.p ? (it.v ? '<span class="from">' + esc(EG.t("Từ")) + '</span>' : "") + "<b>" + esc(it.p) + "</b>" + (it.r ? "<s>" + esc(it.r) + "</s>" : "")
+                     : "<b>" + esc(EG.t("Liên hệ")) + "</b>";
     return '<article class="card">' + plate +
       '<div class="meta"><a class="nm" href="' + esc(it.u) + '">' + esc(it.n) + '</a><span class="card-code">' + code + "</span></div>" +
       '<div class="pr">' + price + "</div></article>";
@@ -215,10 +215,10 @@ EG.feature("search-page", function () {
   EG.$("button", more).addEventListener("click", next);
   EG.findProducts(q).then(function (found) {
     list = found;
-    count.textContent = list.length + " sản phẩm";
+    count.textContent = EG.t("%(n)s sản phẩm", { n: list.length });
     EG.show(empty, !list.length);
     next();
   }, function () {
-    count.textContent = "Chưa tải được danh sách sản phẩm. Vui lòng tải lại trang.";
+    count.textContent = EG.t("Chưa tải được danh sách sản phẩm. Vui lòng tải lại trang.");
   });
 });

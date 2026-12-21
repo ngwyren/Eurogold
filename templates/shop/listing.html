@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import card, pager %}
-{% block title %}{{ title }}{% if page > 1 %} · Trang {{ page }}{% endif %} · Eurogold Việt Nam{% endblock %}
-{% block description %}{% if page > 1 %}Trang {{ page }}. {% endif %}{% if cat %}Mua {{ title|lower }} Eurogold chính hãng: {{ total }} sản phẩm. Miễn phí vận chuyển cho đơn từ {{ cfg.FREE_SHIPPING_FROM|vnd }}, giao toàn quốc.{% elif q is not defined %}{{ total }} sản phẩm Eurogold chính hãng đang giảm giá: phụ kiện tủ bếp, tủ áo, chậu vòi, bếp từ. Miễn phí vận chuyển cho đơn từ {{ cfg.FREE_SHIPPING_FROM|vnd }}.{% else %}{{ super() }}{% endif %}{% endblock %}
+{% block title %}{{ title }}{% if page > 1 %} · {{ _("Trang %(n)s", n=page) }}{% endif %} {{ _("· Eurogold Việt Nam") }}{% endblock %}
+{% block description %}{% if q is defined %}{{ super() }}{% else %}{% if page > 1 %}{{ _("Trang %(n)s", n=page) }}. {% endif %}{{ _("%(name)s Eurogold chính hãng: %(n)s sản phẩm. Miễn phí vận chuyển cho đơn từ %(amount)s.", name=title, n=total, amount=cfg.FREE_SHIPPING_FROM|vnd) }}{% endif %}{% endblock %}
 {% block robots %}{% if q is defined or not products %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
 {% block canonical_href %}{{ abs_url(request.path) }}{% if page > 1 %}?trang={{ page }}{% endif %}{% endblock %}
 {% block head %}
@@ -9,8 +9,8 @@
 {% endblock %}
 {% block main %}
 <div class="wrap">
-  <nav class="crumbs" aria-label="Đường dẫn">
-    <a href="{{ url_for('shop.home') }}">Trang chủ</a>
+  <nav class="crumbs" aria-label="{{ _("Đường dẫn") }}">
+    <a href="{{ url_for('shop.home') }}">{{ _("Trang chủ") }}</a>
     {% if parent %}<span aria-hidden="true">/</span><a href="{{ url_for('shop.category', slug=parent.slug) }}">{{ parent.name }}</a>{% endif %}
     <span aria-hidden="true">/</span><span>{{ title }}</span>
   </nav>
@@ -21,9 +21,9 @@
   {% if siblings %}
   <div class="scroller tabbar glass">
   <button class="scroller-btn" type="button" data-dir="-1" tabindex="-1" aria-hidden="true">‹</button>
-  <nav class="chips scroller-list" aria-label="Danh mục con">
+  <nav class="chips scroller-list" aria-label="{{ _("Danh mục con") }}">
     <span class="chip-pill" aria-hidden="true"></span>
-    <a class="chip {% if cat.slug == group_slug %}on{% endif %}" href="{{ url_for('shop.category', slug=group_slug) }}" {% if cat.slug == group_slug %}aria-current="page"{% endif %}>Tất cả</a>
+    <a class="chip {% if cat.slug == group_slug %}on{% endif %}" href="{{ url_for('shop.category', slug=group_slug) }}" {% if cat.slug == group_slug %}aria-current="page"{% endif %}>{{ _("Tất cả") }}</a>
     {% for c in siblings %}
     <a class="chip {% if c.slug == cat.slug %}on{% endif %}" href="{{ url_for('shop.category', slug=c.slug) }}" {% if c.slug == cat.slug %}aria-current="page"{% endif %}>{{ c.label }}<small>{{ c.n }}</small></a>
     {% endfor %}
@@ -32,27 +32,37 @@
   </div>
   {% endif %}
 
+  {% if scenes and page == 1 %}
+  {# Món này trong gian bếp 3D của trang chủ, chụp sẵn (static/kitchen, chụp lại khi sửa kitchen3d.js) #}
+  <div class="scenes{% if scenes|length > 1 %} two{% endif %}">
+    {% for s in scenes %}
+    <figure class="scene"><img src="/static/kitchen/{{ s.key }}.jpg" srcset="/static/kitchen/{{ s.key }}-800.jpg 800w, /static/kitchen/{{ s.key }}.jpg 1600w"
+      sizes="{{ '(max-width:800px) 50vw, 380px' if scenes|length > 1 else '(max-width:800px) 100vw, 760px' }}" width="1600" height="992" alt="{{ s.label }}" decoding="async"></figure>
+    {% endfor %}
+  </div>
+  {% endif %}
+
   {% if cfg.STATIC_SITE and q is defined %}
   {# Bản xem thử tĩnh: không có máy chủ, assets/js/features/search.js đọc ?q= và lọc search.json ngay trên trình duyệt #}
   <div class="toolbar"><span class="count" id="srCount" aria-live="polite"></span></div>
   <div class="grid" id="srGrid"></div>
-  <div class="sr-more fx" id="srMore" hidden><button class="btn" type="button">Xem thêm</button></div>
+  <div class="sr-more fx" id="srMore" hidden><button class="btn" type="button">{{ _("Xem thêm") }}</button></div>
   <div class="empty fx" id="srEmpty" hidden>
-    <h2>Không tìm thấy sản phẩm phù hợp</h2>
-    <p class="muted">Thử từ khóa ngắn hơn, hoặc nhập mã sản phẩm như “EVI160G”.</p>
-    <a class="btn" href="{{ url_for('shop.home') }}#danh-muc">Xem các danh mục</a>
+    <h2>{{ _("Không tìm thấy sản phẩm phù hợp") }}</h2>
+    <p class="muted">{{ _("Thử từ khóa ngắn hơn, hoặc nhập mã sản phẩm như “EVI160G”.") }}</p>
+    <a class="btn" href="{{ url_for('shop.home') }}#danh-muc">{{ _("Xem các danh mục") }}</a>
   </div>
   {% else %}
     <div class="toolbar">
-      <span class="count" aria-live="polite">{{ total }} sản phẩm</span>
+      <span class="count" aria-live="polite">{{ _("%(n)s sản phẩm", n=total) }}</span>
       {% if total and not cfg.STATIC_SITE %}
       <form class="select" method="get">
         {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
-        <label class="sr" for="sort">Sắp xếp</label>
+        <label class="sr" for="sort">{{ _("Sắp xếp") }}</label>
         <select id="sort" name="sap-xep" data-autosubmit>
-          {% for k, v in sorts.items() %}<option value="{{ k }}" {% if k == sort %}selected{% endif %}>{{ v[0] }}</option>{% endfor %}
+          {% for k, v in sorts.items() %}<option value="{{ k }}" {% if k == sort %}selected{% endif %}>{{ _(v[0]) }}</option>{% endfor %}
         </select>
-        <noscript><button class="chip" type="submit">Áp dụng</button></noscript>
+        <noscript><button class="chip" type="submit">{{ _("Áp dụng") }}</button></noscript>
       </form>
       {% endif %}
     </div>
@@ -62,9 +72,9 @@
       {{ pager(page, pages) }}
     {% else %}
       <div class="empty">
-        <h2>{% if q %}Không tìm thấy sản phẩm phù hợp{% else %}Danh mục đang cập nhật{% endif %}</h2>
-        <p class="muted">{% if q %}Thử từ khóa ngắn hơn, hoặc nhập mã sản phẩm như “EVI160G”.{% else %}Gọi {{ cfg.HOTLINE }} để được tư vấn sản phẩm phù hợp.{% endif %}</p>
-        <a class="btn" href="{{ url_for('shop.home') }}#danh-muc">Xem các danh mục</a>
+        <h2>{% if q %}{{ _("Không tìm thấy sản phẩm phù hợp") }}{% else %}{{ _("Danh mục đang cập nhật") }}{% endif %}</h2>
+        <p class="muted">{% if q %}{{ _("Thử từ khóa ngắn hơn, hoặc nhập mã sản phẩm như “EVI160G”.") }}{% else %}{{ _("Gọi %(phone)s để được tư vấn.", phone=cfg.HOTLINE) }}{% endif %}</p>
+        <a class="btn" href="{{ url_for('shop.home') }}#danh-muc">{{ _("Xem các danh mục") }}</a>
       </div>
     {% endif %}
   {% endif %}

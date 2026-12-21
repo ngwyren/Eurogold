@@ -2,10 +2,10 @@
    Mọi màu, góc bo, lớp chồng, đường cong chuyển động của web đều lấy từ đây.
    Đổi một giá trị ở đây là cả web đổi theo; trong các file khác không viết mã màu trực tiếp.
 
-   Phong cách (đổi 15/12): đen, trắng, xanh, bố cục kiểu các mẫu portfolio trên Framer. Nền trắng ngà, khối trắng bo góc,
-   các phần lớn xen kẽ nền đen (mở đầu trang chủ, liên hệ, chân trang). Nhãn nhỏ chữ đơn cách in hoa (--mono).
-   Màu nhấn duy nhất là xanh thương hiệu #0f55bf, dùng cả cho giảm giá; trên nền đen dùng bản sáng --accent-on-dark.
-   Đỏ chỉ cho lỗi. */
+   Phong cách (đổi 20/12): chỉ đen và trắng. Nền trắng ngà, khối trắng bo góc, các phần lớn xen kẽ nền đen (mở đầu
+   trang chủ, liên hệ, chân trang). Không màu nhấn: nút, link, trạng thái đều là đen trên nền sáng và trắng trên nền đen
+   (--accent giữ tên cũ, nay bằng màu mực). Không gradient: nền, kính, chữ đều một màu phẳng. Đỏ chỉ cho lỗi.
+   Chữ: tiêu đề Be Vietnam Pro nét vừa (500), chữ thường dùng font hệ thống của máy; không dùng chữ đơn cách ở cửa hàng. */
 :root{
   color-scheme:light;
 
@@ -25,7 +25,7 @@
   --night:#0b0b0c;                 /* nền đen: mở đầu trang chủ, liên hệ, chân trang */
   --night-2:#161618;               /* khối nổi trên nền đen */
   --line-dark:rgba(255,255,255,.12);
-  --accent-on-dark:#4d8bff;        /* xanh thương hiệu sáng hơn, đọc rõ trên nền đen */
+  --accent-on-dark:#fff;           /* màu nhấn trên nền đen: trắng */
   --white:#fff;                    /* chữ, nút trắng trên nền đen (giữ trắng cả khi .dark đổi --fg) */
   --ink-on-dark:#e4e5e8;           /* chữ đoạn văn dài trên nền đen */
   --night-hover:#202023;           /* khối nổi trên nền đen khi rê chuột */
@@ -33,10 +33,10 @@
   --row-hover:#fafafb;             /* hàng bảng khi rê chuột (quản trị) */
 
   /* ── Thương hiệu và trạng thái ── */
-  --accent:#0f55bf; --accent-press:#0c4599; --accent-soft:#e8eefa; --accent-tint:#9db8e6; --on-accent:#fff;
+  --accent:#0b0b0c; --accent-press:#303136; --accent-soft:#ebebe9; --on-accent:#fff;   /* màu nhấn = màu mực; -soft: nền mục đang chọn */
   --on-dark:#fff;                  /* chữ trên nền --fg */
   --sale:#c8341f;   --sale-soft:#fdf3f1;   /* lỗi, xoá */
-  --ok:#1d7a46;     --ok-soft:#e6f4ec;     /* thành công, hoàn thành */
+  --ok:#0b0b0c;     --ok-soft:#ebebe9;     /* thành công, hoàn thành: cũng màu mực */
   --warn:#a15c00;   --warn-soft:#fff4e0;   /* đã xác nhận */
   --ship:#5b3cc4;   --ship-soft:#efe9fd;   /* đang giao */
   --neutral:#585d66; --neutral-soft:#f1f1f3; /* đã huỷ */
@@ -49,17 +49,17 @@
 
   /* ── Chữ ── */
   --display:"Be Vietnam Pro","Helvetica Neue",Arial,sans-serif;  /* tiêu đề, giá */
-  --body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;   /* nhãn nhỏ, mã sản phẩm, số thứ tự */
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;   /* font hệ thống: San Francisco, Segoe UI, Roboto */
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;   /* chỉ dùng trong trang quản trị */
 
   /* ── Bố cục ── */
   --wrap:1240px;                   /* bề rộng nội dung tối đa */
   --gutter:20px;                   /* lề hai bên trên điện thoại */
   --nav-h:60px;                    /* chiều cao vùng đầu trang (để trừ khi cuộn tới neo, khối dính) */
 
-  /* ── Góc bo (đổi 20/12, hướng sang trọng): ảnh, thẻ, khung gần như vuông cạnh, kiểu tạp chí và kiến trúc.
-     Chỉ nút, ô chọn, thanh đầu trang giữ bo tròn viên thuốc (999px, đặt riêng ở từng thành phần). ── */
-  --r-sm:2px; --r:3px; --r-lg:4px;
+  /* ── Góc bo: nhỏ · thẻ · khối lớn, cong liên tục kiểu iOS (chủ shop chọn "bo góc kiểu số 2" ngày 10/12 và chọn lại 20/12
+     sau khi thử góc vuông). Có góc squircle thì bán kính lớn hơn để nhìn tròn tương đương. Nút, chip, thanh tab: viên thuốc. ── */
+  --r-sm:10px; --r:18px; --r-lg:30px;
   --smooth:superellipse(1.6);
 
   /* ── Lớp chồng (z-index), từ thấp lên cao ── */
@@ -78,12 +78,28 @@
   /* Nút nhỏ đổi trạng thái nhanh và thu nhẹ khi bấm: transition:var(--tap) và :active{transform:scale(.96)} */
   --tap:transform var(--press) ease-out,background-color var(--press) ease-out,box-shadow var(--press) ease-out,
         color var(--press) ease-out,opacity var(--press) ease-out;
+  /* Nhịp chung, để chỗ nào cũng chuyển động cùng một kiểu:
+     · thứ nổi lên (menu, thông báo, huy hiệu, nút hiện trên thẻ) lúc vào: mờ sang rõ trong --t-fade, trôi về chỗ trong
+       --t-move; lúc ra: --t-out, nhanh hơn lúc vào
+     · thẻ có ảnh nhấc lên khi rê chuột, mũi tên nhích sang: --t-move
+     · chữ, nền đổi màu khi rê chuột: --t-hover */
+  --t-fade:.28s; --t-move:.4s; --t-out:.16s; --t-hover:.2s;
+  --t-out-lg:.25s;                       /* tấm lớn trượt ra (ngăn kéo menu, thanh mua dính): quãng đường dài hơn nên chậm hơn --t-out */
 
   /* ── Đầu trang: viên thuốc kính trắng ── */
-  --island:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.56));
+  --island:rgba(255,255,255,.68);
   --island-fg:var(--fg);
   --island-soft:var(--hover);
 
   /* ── Bóng mềm nhiều lớp cho thẻ nổi (kiểu Framer) ── */
   --lift:0 1px 2px rgba(11,11,12,.04),0 8px 24px -12px rgba(11,11,12,.18),0 24px 48px -24px rgba(11,11,12,.16);
 }
+@supports (corner-shape:squircle){:root{--r-sm:13px;--r:24px;--r-lg:40px}}
+
+/* ── Trung, Nhật, Hàn: font hệ thống của từng hệ chữ đứng ngay sau font Latin, để chữ Hán ra đúng kiểu của ngôn ngữ đó ── */
+:root:lang(zh){--cjk:"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC"}
+:root:lang(ja){--cjk:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP"}
+:root:lang(ko){--cjk:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR"}
+:root:lang(zh),:root:lang(ja),:root:lang(ko){
+  --display:"Be Vietnam Pro",var(--cjk),sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,var(--cjk),sans-serif}

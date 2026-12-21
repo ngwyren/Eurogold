@@ -26,7 +26,15 @@
 @view-transition{navigation:auto}
 .hdr-in{view-transition-name:hdr}   /* đặt trên viên thuốc, không trên .hdr: phần tử có tên này chặn kính bên trong nhìn xuyên ra trang */
 .g-main figure:first-child img:not(.g-bg),.vt-photo{view-transition-name:pimg}   /* .vt-photo: ảnh thẻ được bấm (page-transition.js) */
-::view-transition-group(hdr),::view-transition-old(hdr),::view-transition-new(hdr){animation:none}
+/* Ở trang sản phẩm, khi một thẻ "Có thể bạn cần" mang tên pimg thì ảnh lớn của trang nhường tên (mỗi trang chỉ một phần tử
+   được mang một tên): ảnh thẻ bay lên thành ảnh lớn của sản phẩm mới, đúng như khi bấm thẻ ở trang danh sách */
+.vt-card .g-main figure:first-child img:not(.g-bg){view-transition-name:none}
+/* Viên thuốc đứng yên, hai ảnh chụp cũ và mới mờ chuyển cho nhau cùng nhịp với trang mới (cùng thời lượng, cùng độ trễ). Độ đậm của hai ảnh cộng lại luôn
+   đủ 1, nên hai trang cùng tông thì không thấy gì đổi; từ trang sáng về trang chủ nền đen thì viên thuốc đổi tông dần
+   theo trang. Trước đây cả hai ảnh hiện nguyên chồng lên nhau: viên thuốc đổi màu ngay từ khung hình đầu. */
+::view-transition-group(hdr){animation:none}
+::view-transition-old(hdr){animation:vt-fade-out .38s var(--ease-out) .06s both}
+::view-transition-new(hdr){animation:vt-fade-in .38s var(--ease-out) .06s both}
 ::view-transition-old(root){animation:vt-out .16s ease-in both}
 ::view-transition-new(root){animation:vt-in .38s var(--ease-out) .06s both}
 @keyframes vt-out{to{opacity:0;transform:translateY(-8px)}}
@@ -48,29 +56,32 @@
    Thanh tab chứa nhóm của viên nền và các tab bên trong (view-transition-group:contain), nên lúc chuyển cảnh các tab
    đang khuất ngoài mép cuộn vẫn bị thanh cắt. Trình duyệt chưa lồng nhóm được (Safari): không đặt tên cho viên nền và
    từng tab, cả thanh mờ chuyển như một ảnh, không có tab nào bay ra ngoài thanh. */
-.tabbar{view-transition-name:tabbar}
+/* Chỉ đặt tên khi đổi tab (html.vt-tab, page-transition.js gắn ở cả trang cũ lẫn trang mới). Đi sang trang không có
+   thanh tab (bấm logo về trang chủ, vào một sản phẩm) thì thanh tab là một phần của trang và lui cùng trang: nếu vẫn
+   mang tên riêng, nó nằm lại gần nửa giây trên trang mới như một vệt mờ (lỗi 20/12). */
+.vt-tab .tabbar{view-transition-name:tabbar}
 ::view-transition-group(tabbar){animation-duration:.45s;animation-timing-function:var(--spring)}
 @supports (view-transition-group:contain){
-  .tabbar{view-transition-group:contain}
+  .vt-tab .tabbar{view-transition-group:contain}
   ::view-transition-group-children(tabbar){overflow:clip;border-radius:999px}
-  .chip-pill{view-transition-name:chip-pill}
-  .chip-pill ~ .chip{view-transition-class:chip}
-  .chip-pill ~ a:nth-of-type(1){view-transition-name:chip-1}
-  .chip-pill ~ a:nth-of-type(2){view-transition-name:chip-2}
-  .chip-pill ~ a:nth-of-type(3){view-transition-name:chip-3}
-  .chip-pill ~ a:nth-of-type(4){view-transition-name:chip-4}
-  .chip-pill ~ a:nth-of-type(5){view-transition-name:chip-5}
-  .chip-pill ~ a:nth-of-type(6){view-transition-name:chip-6}
-  .chip-pill ~ a:nth-of-type(7){view-transition-name:chip-7}
-  .chip-pill ~ a:nth-of-type(8){view-transition-name:chip-8}
-  .chip-pill ~ a:nth-of-type(9){view-transition-name:chip-9}
-  .chip-pill ~ a:nth-of-type(10){view-transition-name:chip-10}
-  .chip-pill ~ a:nth-of-type(11){view-transition-name:chip-11}
-  .chip-pill ~ a:nth-of-type(12){view-transition-name:chip-12}
-  .chip-pill ~ a:nth-of-type(13){view-transition-name:chip-13}
-  .chip-pill ~ a:nth-of-type(14){view-transition-name:chip-14}
-  .chip-pill ~ a:nth-of-type(15){view-transition-name:chip-15}
-  .chip-pill ~ a:nth-of-type(16){view-transition-name:chip-16}
+  .vt-tab .chip-pill{view-transition-name:chip-pill}
+  .vt-tab .chip-pill ~ .chip{view-transition-class:chip}
+  .vt-tab .chip-pill ~ a:nth-of-type(1){view-transition-name:chip-1}
+  .vt-tab .chip-pill ~ a:nth-of-type(2){view-transition-name:chip-2}
+  .vt-tab .chip-pill ~ a:nth-of-type(3){view-transition-name:chip-3}
+  .vt-tab .chip-pill ~ a:nth-of-type(4){view-transition-name:chip-4}
+  .vt-tab .chip-pill ~ a:nth-of-type(5){view-transition-name:chip-5}
+  .vt-tab .chip-pill ~ a:nth-of-type(6){view-transition-name:chip-6}
+  .vt-tab .chip-pill ~ a:nth-of-type(7){view-transition-name:chip-7}
+  .vt-tab .chip-pill ~ a:nth-of-type(8){view-transition-name:chip-8}
+  .vt-tab .chip-pill ~ a:nth-of-type(9){view-transition-name:chip-9}
+  .vt-tab .chip-pill ~ a:nth-of-type(10){view-transition-name:chip-10}
+  .vt-tab .chip-pill ~ a:nth-of-type(11){view-transition-name:chip-11}
+  .vt-tab .chip-pill ~ a:nth-of-type(12){view-transition-name:chip-12}
+  .vt-tab .chip-pill ~ a:nth-of-type(13){view-transition-name:chip-13}
+  .vt-tab .chip-pill ~ a:nth-of-type(14){view-transition-name:chip-14}
+  .vt-tab .chip-pill ~ a:nth-of-type(15){view-transition-name:chip-15}
+  .vt-tab .chip-pill ~ a:nth-of-type(16){view-transition-name:chip-16}
 }
 /* Viên nền trượt như một khối đặc: khung bay tự bo tròn và cắt, hai ảnh chụp (cũ hẹp, mới rộng) phủ kín khung.
    Trước đây ảnh chụp giữ tỉ lệ nên khi khung đổi bề rộng, ảnh cũ phình thành một mảng xám treo dưới hàng tab. */
@@ -80,18 +91,24 @@
 /* Như giọt nước: lúc bắt đầu trượt viên nền dẹt và dài ra một chút, tới nơi thì đầy lại */
 @keyframes pill-liquid{28%{scale:1.05 .84}}
 ::view-transition-group(*.chip){animation-duration:.45s;animation-timing-function:var(--spring)}
-/* Chuyển tab trong cùng nhóm danh mục (html.vt-tab, gắn bởi page-transition.js): nội dung mờ chuyển tại chỗ, không trượt
-   lên xuống, vì hàng tab đứng yên mà phần còn lại nhảy 14px thì nhìn giật */
-.vt-tab::view-transition-old(root){animation:vt-fade-out .14s ease-in both}
-.vt-tab::view-transition-new(root){animation:vt-fade-in .32s var(--ease-out) .08s both}
+/* Ở lại cùng một chỗ (html.vt-tab, gắn bởi page-transition.js): đổi tab trong nhóm danh mục, sang trang 2, đổi cách sắp
+   xếp, đổi mẫu cùng dòng ở trang sản phẩm. Nội dung mờ chuyển tại chỗ, không trượt lên xuống, vì phần đứng yên (hàng tab,
+   ảnh lớn) mà phần còn lại nhảy 14px thì giật. Cùng nhịp với chuyển trang thường ở trên, chỉ bỏ phần trượt. */
+.vt-tab::view-transition-old(root){animation:vt-fade-out .16s ease-in both}
+.vt-tab::view-transition-new(root){animation:vt-fade-in .38s var(--ease-out) .06s both}
 @keyframes vt-fade-out{to{opacity:0}}
 @keyframes vt-fade-in{from{opacity:0}}
 
 /* ── Chuyển động theo cuộn (chỉ CSS, chạy trên luồng đồ họa) ──
    Tiêu đề đầu trang lùi lên, khối liên hệ đen mở rộng ra hai mép, chữ EUROGOLD trồi lên từng chữ cái.
    Không làm ảnh trôi hay phóng bên trong khung bo góc: lớp ảnh tách riêng cần mặt nạ bo góc, quay lại tab thì
-   góc hiện vuông một nhịp rồi mới bo. Trình duyệt chưa hỗ trợ: trang đứng yên, không lỗi. */
-@supports (animation-timeline:view()){
+   góc hiện vuông một nhịp rồi mới bo. Trình duyệt chưa hỗ trợ: trang đứng yên, không lỗi.
+
+   Safari (iPhone, iPad, Mac) bị loại ra bằng điều kiện (not (font:-apple-system-body)), kiểu chữ chỉ WebKit của Apple
+   hiểu. Đo trên iPhone 21/12: chỉ cần trang có một hiệu ứng theo cuộn là Safari tính lại cả trang mỗi khung hình trên
+   luồng chính, kể cả khi đứng yên: trang danh mục còn 20 hình/giây, trang chủ 14; bỏ đi thì đủ 60. Khi Safari chạy
+   được các hiệu ứng này trên luồng đồ họa như Chrome thì gỡ điều kiện (ở đây, khối bên dưới và scroller.css). */
+@supports (animation-timeline:view()) and (not (font:-apple-system-body)){
   @media (prefers-reduced-motion:no-preference){
     /* Tiêu đề mở đầu lùi lên và mờ dần khi cuộn qua gian bếp */
     .hero-top{animation:heroOut linear both;animation-timeline:scroll(root);animation-range:0 70vh}
@@ -116,8 +133,8 @@
 /* ── Mờ đi khi cuộn qua: hiệu ứng ra của "hiện dần khi cuộn tới" ──
    Khối trôi lên dưới đầu trang thì mờ và lùi nhẹ, chạy theo thanh cuộn (cuộn ngược lại thì hiện lại).
    Chỉ mờ trong 120px cuối của khối, nên khối cao vẫn đọc được tới dòng cuối. Vùng tính bắt đầu dưới đầu trang
-   (--nav-h). JS (reveal.js) gắn .rv-exit; ra ở mép dưới khi cuộn lên cũng do reveal.js lo. */
-@supports (animation-timeline:view()){
+   (--nav-h). JS (reveal.js) gắn .rv-exit; ra ở mép dưới khi cuộn lên cũng do reveal.js lo. Safari: không chạy (xem trên). */
+@supports (animation-timeline:view()) and (not (font:-apple-system-body)){
   @media (prefers-reduced-motion:no-preference){
     .rv-exit{animation:rv-exit linear forwards;animation-timeline:view(block var(--nav-h) 0px);
       animation-range:exit calc(100% - 120px) exit 100%}
@@ -133,8 +150,8 @@
    Đang dùng .fx: hộp gợi ý, ảnh phóng to, huy hiệu giỏ, giá gốc và "Tiết kiệm", nút "Xem thêm", ghi chú phí ship,
    khối giỏ hàng và trạng thái giỏ trống. Thành phần có cách riêng: menu sản phẩm (mega.css), ngăn kéo (drawer.css),
    thông báo (toast.css), thanh mua dính và mô tả (product.css), dòng trong giỏ (cart.css). */
-:where(.fx){transition:opacity .28s var(--ease-out),transform .4s var(--ease-out)}
-:where(.fx.fx-out){opacity:0;transform:translateY(6px);transition-duration:.16s}
+:where(.fx){transition:opacity var(--t-fade) var(--ease-out),transform var(--t-move) var(--ease-out)}
+:where(.fx.fx-out){opacity:0;transform:translateY(6px);transition-duration:var(--t-out)}
 
 /* ── Người dùng bật "giảm chuyển động": tắt hết ── */
 @media (prefers-reduced-motion:reduce){
