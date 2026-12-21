@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" data-static data-base="/Eurogold">
+<html lang="vi" data-lang="vi" data-static data-base="/Eurogold">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,6 +8,11 @@
 
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ngwyren.github.io/Eurogold/">
+<link rel="alternate" hreflang="vi" href="https://ngwyren.github.io/Eurogold/">
+<link rel="alternate" hreflang="en" href="https://ngwyren.github.io/Eurogold/en/">
+<link rel="alternate" hreflang="zh-Hans" href="https://ngwyren.github.io/Eurogold/zh/">
+<link rel="alternate" hreflang="ko" href="https://ngwyren.github.io/Eurogold/ko/">
+<link rel="alternate" hreflang="ja" href="https://ngwyren.github.io/Eurogold/ja/">
 <meta property="og:site_name" content="Eurogold Việt Nam">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:type" content="website">
@@ -17,16 +22,19 @@
 <meta property="og:image" content="https://ngwyren.github.io/Eurogold/static/og-cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="preload" href="/Eurogold/static/fonts/be-vietnam-pro-v12-600-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/Eurogold/static/fonts/be-vietnam-pro-v12-600-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/Eurogold/static/fonts/inter-v21-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/Eurogold/static/fonts/inter-v21-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/Eurogold/static/css/site.css?v=e46a751fe5">
+<link rel="preload" href="/Eurogold/static/fonts/be-vietnam-pro-v12-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/Eurogold/static/fonts/be-vietnam-pro-v12-500-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/Eurogold/static/css/site.css?v=b9d30a17bc">
 <link rel="icon" href="/Eurogold/static/favicon.svg" type="image/svg+xml">
 
 
 
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@id": "https://ngwyren.github.io/Eurogold/#org", "@type": "Organization", "email": "hotro.eurogold@gmail.com", "legalName": "C\u00f4ng ty C\u1ed5 ph\u1ea7n \u0110\u1ea7u t\u01b0 Eurogold", "logo": "https://ngwyren.github.io/Eurogold/static/favicon.svg", "name": "Eurogold Vi\u1ec7t Nam", "sameAs": ["https://www.facebook.com/eurogold.official.fanpage/"], "telephone": "1900 0125", "url": "https://ngwyren.github.io/Eurogold/"}, {"@type": "WebSite", "inLanguage": "vi", "name": "Eurogold Vi\u1ec7t Nam", "potentialAction": {"@type": "SearchAction", "query-input": "required name=q", "target": "https://ngwyren.github.io/Eurogold/tim-kiem?q=%7Bq%7D"}, "url": "https://ngwyren.github.io/Eurogold/"}, {"@type": "HomeAndConstructionBusiness", "address": {"@type": "PostalAddress", "addressCountry": "VN", "addressRegion": "H\u00e0 N\u1ed9i", "streetAddress": "S\u1ed1 5 \u0110\u01b0\u1eddng \u0110\u00f4ng M\u1ef9, X\u00e3 Nam Ph\u00f9"}, "email": "hotro.eurogold@gmail.com", "name": "Eurogold \u00b7 Chi nh\u00e1nh H\u00e0 N\u1ed9i", "parentOrganization": {"@id": "https://ngwyren.github.io/Eurogold/#org"}, "telephone": "024 6260 3604", "url": "https://ngwyren.github.io/Eurogold/"}, {"@type": "HomeAndConstructionBusiness", "address": {"@type": "PostalAddress", "addressCountry": "VN", "addressRegion": "TP. H\u1ed3 Ch\u00ed Minh", "streetAddress": "S\u1ed1 50 D\u00e2n Ch\u1ee7, Ph\u01b0\u1eddng Hi\u1ec7p Ph\u00fa"}, "email": "hotro.eurogold@gmail.com", "name": "Eurogold \u00b7 Chi nh\u00e1nh TP. H\u1ed3 Ch\u00ed Minh", "parentOrganization": {"@id": "https://ngwyren.github.io/Eurogold/#org"}, "telephone": "028 6689 3636", "url": "https://ngwyren.github.io/Eurogold/"}]}</script>
+
+<link rel="modulepreload" href="/Eurogold/static/vendor/three/three.core.js">
+<link rel="modulepreload" href="/Eurogold/static/vendor/three/three.module.js">
+<link rel="modulepreload" href="/Eurogold/static/vendor/three/addons/RoomEnvironment.js">
+<link rel="modulepreload" href="/Eurogold/static/vendor/three/addons/RoundedBoxGeometry.js">
 
 </head>
 <body>
@@ -50,6 +58,13 @@
       <p class="sr" id="sgStatus" role="status" aria-live="polite"></p>
     </form>
     <div class="hdr-actions">
+      
+      <details class="lang" id="langMenu">
+        <summary class="icon-btn" aria-label="Ngôn ngữ" title="Ngôn ngữ"><span aria-hidden="true">VI</span></summary>
+        <div class="lang-menu">
+          <a href="/Eurogold/" lang="vi" hreflang="vi" aria-current="true">Tiếng Việt</a><a href="/Eurogold/en/" lang="en" hreflang="en">English</a><a href="/Eurogold/zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a><a href="/Eurogold/ko/" lang="ko" hreflang="ko">한국어</a><a href="/Eurogold/ja/" lang="ja" hreflang="ja">日本語</a>
+        </div>
+      </details>
       <a class="icon-btn" href="tel:19000125" aria-label="Gọi 1900 0125" title="Gọi 1900 0125">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6.6 3.5h3l1.6 4.2-2.1 1.4a11 11 0 0 0 5.8 5.8l1.4-2.1 4.2 1.6v3a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg>
       </a>
@@ -102,28 +117,28 @@
     
       
       <details><summary>Phụ kiện tủ bếp</summary><ul>
-        <li><a href="/Eurogold/danh-muc/phu-kien-tu-bep">Tất cả phụ kiện tủ bếp</a></li>
+        <li><a href="/Eurogold/danh-muc/phu-kien-tu-bep" data-all>Tất cả</a></li>
         <li><a href="/Eurogold/danh-muc/gia-de-bat-dia">Giá bát đĩa tủ trên</a></li><li><a href="/Eurogold/danh-muc/gia-dao-thot-gia-vi">Giá dao thớt, gia vị</a></li><li><a href="/Eurogold/danh-muc/gia-treo-ngoai-treo-ly">Giá treo ngoài, treo ly</a></li><li><a href="/Eurogold/danh-muc/gia-xoong-noi-bat-dia">Giá xoong nồi, bát đĩa</a></li><li><a href="/Eurogold/danh-muc/gia-goc">Giá góc</a></li><li><a href="/Eurogold/danh-muc/gia-dung-chai-lo-tay-rua">Giá đựng chai lọ tẩy rửa</a></li><li><a href="/Eurogold/danh-muc/ke-tu-kho">Tủ kho, kệ đồ</a></li><li><a href="/Eurogold/danh-muc/khay-chia-thia-nia">Khay chia thìa nĩa</a></li><li><a href="/Eurogold/danh-muc/ray-truot-ban-le">Ray trượt, bản lề</a></li><li><a href="/Eurogold/danh-muc/thung-gao">Thùng gạo</a></li><li><a href="/Eurogold/danh-muc/thung-rac">Thùng rác</a></li>
       </ul></details>
       
     
       
       <details><summary>Phụ kiện tủ áo</summary><ul>
-        <li><a href="/Eurogold/danh-muc/phu-kien-tu-ao">Tất cả phụ kiện tủ áo</a></li>
+        <li><a href="/Eurogold/danh-muc/phu-kien-tu-ao" data-all>Tất cả</a></li>
         <li><a href="/Eurogold/danh-muc/gia-mac-quan-ao">Giá mắc quần áo</a></li><li><a href="/Eurogold/danh-muc/ke-de-do-tu-ao">Kệ để đồ tủ áo</a></li><li><a href="/Eurogold/danh-muc/gia-vat-quan-au">Giá vắt quần âu</a></li><li><a href="/Eurogold/danh-muc/gia-de-do-trang-suc">Giá để đồ trang sức</a></li><li><a href="/Eurogold/danh-muc/cau-la-quan-ao">Cầu là quần áo</a></li><li><a href="/Eurogold/danh-muc/gio-de-do-quan-ao">Giỏ để đồ quần áo</a></li>
       </ul></details>
       
     
       
       <details><summary>Chậu, vòi bếp</summary><ul>
-        <li><a href="/Eurogold/danh-muc/chau-voi-bep">Tất cả chậu, vòi bếp</a></li>
+        <li><a href="/Eurogold/danh-muc/chau-voi-bep" data-all>Tất cả</a></li>
         <li><a href="/Eurogold/danh-muc/chau-rua-bat">Chậu rửa bát</a></li><li><a href="/Eurogold/danh-muc/voi-rua-bat">Vòi rửa bát</a></li>
       </ul></details>
       
     
       
       <details><summary>Bếp từ, hút mùi</summary><ul>
-        <li><a href="/Eurogold/danh-muc/bep-tu-hut-mui-bep">Tất cả bếp từ, hút mùi</a></li>
+        <li><a href="/Eurogold/danh-muc/bep-tu-hut-mui-bep" data-all>Tất cả</a></li>
         <li><a href="/Eurogold/danh-muc/bep-dien-tu">Bếp điện từ</a></li><li><a href="/Eurogold/danh-muc/may-hut-mui-bep">Máy hút mùi</a></li>
       </ul></details>
       
@@ -133,61 +148,143 @@
     <a class="plain" href="/Eurogold/tin-tuc">Tin tức</a>
     
     <a class="plain" href="/Eurogold/lien-he">Liên hệ</a>
+    <div class="drawer-langs" role="group" aria-label="Ngôn ngữ">
+      <a class="chip on" href="/Eurogold/" lang="vi" hreflang="vi" aria-current="true">Tiếng Việt</a><a class="chip" href="/Eurogold/en/" lang="en" hreflang="en">English</a><a class="chip" href="/Eurogold/zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a><a class="chip" href="/Eurogold/ko/" lang="ko" hreflang="ko">한국어</a><a class="chip" href="/Eurogold/ja/" lang="ja" hreflang="ja">日本語</a>
+    </div>
   </nav>
 </div>
 
 <main id="main" tabindex="-1">
   
   
-<section class="hero">
-  <div class="wrap hero-copy">
+
+<section class="hero dark" data-tone="dark">
+  <div class="wrap wide hero-top">
     <h1>
+      
+      
       <span class="ln"><span class="wd" style="--i:0">Gọn</span> <span class="wd" style="--i:1">gàng,</span></span>
-      <span class="ln"><span class="wd" style="--i:2">từ</span> <span class="wd" style="--i:3">bên</span> <span class="wd" style="--i:4">trong.</span></span>
+      <span class="ln"><span class="wd" style="--i:2">từ</span> <span class="wd" style="--i:3">bên</span> <span class="wd" style="--i:4">trong</span></span>
     </h1>
-    <p class="hero-hint">Chọn một khu vực trong gian bếp để xem phụ kiện</p>
   </div>
-  <div class="wrap stage">
-    <div class="stage-clip">
-      <svg class="scene" id="scene" viewBox="0 0 1240 540" role="group" aria-label="Gian bếp: chọn một món để xem danh mục"></svg>
+  <div class="k3" data-kitchen>
+    <canvas class="k3-canvas" aria-hidden="true"></canvas>
+    <a class="k3-tip" href="#" tabindex="-1" aria-hidden="true"><b></b><small></small></a>
+    <ol class="k3-zones" aria-label="Các món trong gian bếp">
+      
+      <li><a data-k="pantry" href="/Eurogold/danh-muc/ke-tu-kho">
+        <span class="im"><img src="/Eurogold/static/thumbs/comvn/2025/06/Tu-kho-EKM25-ngan-keo-doc-lap-Eurogold.jpg" alt="" loading="lazy" decoding="async"></span>
+        <b>Tủ đồ khô</b><small>12 sản phẩm</small>
+      </a></li>
+      
+      <li><a data-k="bowl" href="/Eurogold/danh-muc/gia-de-bat-dia">
+        <span class="im"><img src="/Eurogold/static/thumbs/comvn/2025/12/gia-bat-nang-ha-EVI980LW-Eurogold.jpg" alt="" loading="lazy" decoding="async"></span>
+        <b>Giá bát nâng hạ</b><small>11 sản phẩm</small>
+      </a></li>
+      
+      <li><a data-k="hood" href="/Eurogold/danh-muc/may-hut-mui-bep">
+        <span class="im"><img src="/Eurogold/static/thumbs/comvn/2026/10/may-hut-mui-euh03570wb-ehm3570b-eurogold-1.jpg" alt="" loading="lazy" decoding="async"></span>
+        <b>Máy hút mùi</b><small>29 sản phẩm</small>
+      </a></li>
+      
+      <li><a data-k="spice-up" href="/Eurogold/danh-muc/gia-dao-thot-gia-vi">
+        <span class="im"><img src="/Eurogold/static/thumbs/comvn/2026/12/gia-gia-vi-inox-nan-vuong-ray-giam-chan-eurogold.jpg" alt="" loading="lazy" decoding="async"></span>
+        <b>Giá gia vị nâng hạ</b><small>13 sản phẩm</small>
+      </a></li>
+      
+      <li><a data-k="pots" href="/Eurogold/danh-muc/gia-xoong-noi-bat-dia">
+        <span class="im"><img src="/Eurogold/static/thumbs/comvn/2020/07/Gia-xoong-noi-inox-mo-cao-cap-EPD62-Eurogold.jpg" alt="" loading="lazy" decoding="async"></span>
+        <b>Giá xoong nồi</b><small>10 sản phẩm</small>
+      </a></li>
+      
+      <li><a data-k="spice" href="/Eurogold/danh-muc/gia-dao-thot-gia-vi">
+        <span class="im"><img src="/Eurogold/static/thumbs/comvn/2026/12/gia-gia-vi-inox-nan-vuong-ray-giam-chan-eurogold.jpg" alt="" loading="lazy" decoding="async"></span>
+        <b>Giá gia vị, chai lọ</b><small>13 sản phẩm</small>
+      </a></li>
+      
+      <li><a data-k="hob" href="/Eurogold/danh-muc/bep-dien-tu">
+        <span class="im"><img src="/Eurogold/static/thumbs/comvn/2026/10/bep-dien-tu-euh1155pro-eurogold-1.jpg" alt="" loading="lazy" decoding="async"></span>
+        <b>Bếp từ</b><small>12 sản phẩm</small>
+      </a></li>
+      
+      <li><a data-k="dish" href="/Eurogold/danh-muc/may-rua-bat">
+        <span class="im"><img src="/Eurogold/static/thumbs/comvn/2024/08/May-rua-bat-EUW45TL6B-Eurogold.jpg" alt="" loading="lazy" decoding="async"></span>
+        <b>Máy rửa bát</b><small>9 sản phẩm</small>
+      </a></li>
+      
+      <li><a data-k="sink" href="/Eurogold/danh-muc/chau-voi-bep">
+        <span class="im"><img src="/Eurogold/static/thumbs/comvn/2026/10/voi-rua-bat-evf118dr-eurogold-4.jpg" alt="" loading="lazy" decoding="async"></span>
+        <b>Chậu và vòi rửa</b><small>48 sản phẩm</small>
+      </a></li>
+      
+      <li><a data-k="bottle" href="/Eurogold/danh-muc/gia-dung-chai-lo-tay-rua">
+        <span class="im"><img src="/Eurogold/static/thumbs/comvn/2026/12/gia-dung-chai-lo-tay-rua-EUSL400.jpg" alt="" loading="lazy" decoding="async"></span>
+        <b>Giá chai lọ tẩy rửa</b><small>3 sản phẩm</small>
+      </a></li>
+      
+      <li><a data-k="bin" href="/Eurogold/danh-muc/thung-rac">
+        <span class="im"><img src="/Eurogold/static/thumbs/comvn/2024/08/thung-rac-gan-canh-ray-giam-chan-EBR400-Eurogold.jpg" alt="" loading="lazy" decoding="async"></span>
+        <b>Thùng rác</b><small>7 sản phẩm</small>
+      </a></li>
+      
+    </ol>
+  </div>
+</section>
+
+
+<section class="sec intro" aria-label="Cam kết của Eurogold">
+  <div class="wrap wide intro-in">
+    <div class="intro-body">
+      <div class="promise">
+        <div class="rv"><span class="mark"><span class="sr">0₫</span><span aria-hidden="true"><i style="--k:0">0</i><i style="--k:1">₫</i></span></span><p>Phí giao, đơn từ 5.000.000₫</p></div>
+        <div class="rv"><span class="mark"><span class="sr">24/7</span><span aria-hidden="true"><i style="--k:0">2</i><i style="--k:1">4</i><i style="--k:2">/</i><i style="--k:3">7</i></span></span><p>Tư vấn, lắp đặt</p></div>
+        <div class="rv"><span class="mark"><span class="sr">100%</span><span aria-hidden="true"><i style="--k:0">1</i><i style="--k:1">0</i><i style="--k:2">0</i><i style="--k:3">%</i></span></span><p>Chính hãng</p></div>
+        <div class="rv"><span class="mark"><span class="sr">150%</span><span aria-hidden="true"><i style="--k:0">1</i><i style="--k:1">5</i><i style="--k:2">0</i><i style="--k:3">%</i></span></span><p>Hoàn tiền nếu hàng giả</p></div>
+      </div>
     </div>
   </div>
 </section>
 
 
-<section class="sec" id="danh-muc">
+<section class="sec flush-top" id="danh-muc">
   <div class="wrap wide">
     <div class="sec-head"><h2 class="h2 rv">Danh mục</h2></div>
     <div class="cats">
       
       <a class="cat-tile rv" href="/Eurogold/danh-muc/phu-kien-tu-bep">
         <span class="im"><img src="/Eurogold/static/thumbs/comvn/2025/12/gia-bat-nang-ha-EVI980LW-Eurogold.jpg" alt="" loading="lazy" decoding="async"></span>
-        <b>Phụ kiện tủ bếp</b><small>92 sản phẩm</small>
+        <span class="cat-label"><b>Phụ kiện tủ bếp</b><small>92 sản phẩm</small></span>
+        <span class="cat-go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span>
       </a>
       
       <a class="cat-tile rv" href="/Eurogold/danh-muc/phu-kien-tu-ao">
         <span class="im"><img src="/Eurogold/static/thumbs/comvn/2026/12/VAT-QUAN-AU-RAY-GIAM-CHAN-ELA65-LUMIERE.jpg" alt="" loading="lazy" decoding="async"></span>
-        <b>Phụ kiện tủ áo</b><small>30 sản phẩm</small>
+        <span class="cat-label"><b>Phụ kiện tủ áo</b><small>30 sản phẩm</small></span>
+        <span class="cat-go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span>
       </a>
       
       <a class="cat-tile rv" href="/Eurogold/danh-muc/chau-voi-bep">
         <span class="im"><img src="/Eurogold/static/thumbs/comvn/2026/10/voi-rua-bat-evf118dr-eurogold-4.jpg" alt="" loading="lazy" decoding="async"></span>
-        <b>Chậu, vòi bếp</b><small>48 sản phẩm</small>
+        <span class="cat-label"><b>Chậu, vòi bếp</b><small>48 sản phẩm</small></span>
+        <span class="cat-go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span>
       </a>
       
       <a class="cat-tile rv" href="/Eurogold/danh-muc/bep-tu-hut-mui-bep">
         <span class="im"><img src="/Eurogold/static/thumbs/comvn/2026/10/bep-dien-tu-euh1155pro-eurogold-1.jpg" alt="" loading="lazy" decoding="async"></span>
-        <b>Bếp từ, hút mùi</b><small>41 sản phẩm</small>
+        <span class="cat-label"><b>Bếp từ, hút mùi</b><small>41 sản phẩm</small></span>
+        <span class="cat-go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span>
       </a>
       
       <a class="cat-tile rv" href="/Eurogold/danh-muc/may-rua-bat">
         <span class="im"><img src="/Eurogold/static/thumbs/comvn/2024/08/May-rua-bat-EUW45TL6B-Eurogold.jpg" alt="" loading="lazy" decoding="async"></span>
-        <b>Máy rửa bát</b><small>9 sản phẩm</small>
+        <span class="cat-label"><b>Máy rửa bát</b><small>9 sản phẩm</small></span>
+        <span class="cat-go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span>
       </a>
       
     </div>
   </div>
 </section>
+
 
 
 <section class="sec flush-top">
@@ -208,7 +305,7 @@
     <span class="card-code"></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/tu-canh-kinh-tu-dong-thong-minh-eurogold" tabindex="-1" aria-hidden="true">
@@ -225,7 +322,7 @@
     <span class="card-code">ESM20</span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/gia-gia-vi-inox-nan-vuong-ray-giam-chan" tabindex="-1" aria-hidden="true">
@@ -242,7 +339,7 @@
     <span class="card-code"></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/gia-bat-co-dinh" tabindex="-1" aria-hidden="true">
@@ -259,7 +356,7 @@
     <span class="card-code"></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/gia-xoong-noi-inox-mo-nan-det-gan-canh-am-tu" tabindex="-1" aria-hidden="true">
@@ -276,7 +373,7 @@
     <span class="card-code"></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/gia-bat-dia-inox-nan-am-tu-gan-canh-ray-giam-chan" tabindex="-1" aria-hidden="true">
@@ -293,7 +390,7 @@
     <span class="card-code"></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/gia-dao-thot-chai-lo-hop" tabindex="-1" aria-hidden="true">
@@ -310,7 +407,7 @@
     <span class="card-code"></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/gia-xoong-noi-inox-nan-am-tu-gan-canh-ray-giam-chan" tabindex="-1" aria-hidden="true">
@@ -327,7 +424,7 @@
     <span class="card-code"></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/gia-dao-thot-nan-det-inox-mo-cao-cap-ray-giam-chan" tabindex="-1" aria-hidden="true">
@@ -344,7 +441,7 @@
     <span class="card-code"></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/gia-bat-co-dinh-dang-chu-v" tabindex="-1" aria-hidden="true">
@@ -361,7 +458,7 @@
     <span class="card-code"></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article></div>
   </div>
@@ -370,17 +467,25 @@
 
 
 
-<section class="wrap wide" aria-label="Cam kết của Eurogold">
-  <div class="promise">
-    <div class="rv"><span class="mark"><span class="sr">0₫</span><span aria-hidden="true"><i style="--k:0">0</i><i style="--k:1">₫</i></span></span><p>Phí giao hàng, đơn từ 5.000.000₫</p></div>
-    <div class="rv"><span class="mark"><span class="sr">24/7</span><span aria-hidden="true"><i style="--k:0">2</i><i style="--k:1">4</i><i style="--k:2">/</i><i style="--k:3">7</i></span></span><p>Tư vấn, lắp đặt tại nhà</p></div>
-    <div class="rv"><span class="mark"><span class="sr">100%</span><span aria-hidden="true"><i style="--k:0">1</i><i style="--k:1">0</i><i style="--k:2">0</i><i style="--k:3">%</i></span></span><p>Chính hãng, kiểm hàng khi nhận</p></div>
-    <div class="rv"><span class="mark"><span class="sr">150%</span><span aria-hidden="true"><i style="--k:0">1</i><i style="--k:1">5</i><i style="--k:2">0</i><i style="--k:3">%</i></span></span><p>Hoàn tiền nếu là hàng giả</p></div>
+<section class="sec flush-top">
+  <div class="wrap wide">
+    <a class="spot rv" href="/Eurogold/sp/gia-gia-vi-nang-ha-dien-nang-canh-eurogold">
+      <span class="spot-im"><img src="/Eurogold/static/thumbs/comvn/2026/10/gia-gia-vi-nang-ha-dien-nang-canh-eurogold-1.jpg" alt="" loading="lazy" decoding="async"></span>
+      <span class="spot-body">
+        <span class="spot-name">Giá gia vị nâng hạ điện nâng cánh</span>
+        
+        <span class="spot-pr">Liên hệ báo giá</span>
+        <span class="btn ink go">Xem sản phẩm<span class="ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></span>
+      </span>
+    </a>
   </div>
 </section>
 
 
-<section class="sec">
+
+
+
+<section class="sec flush-top">
   <div class="wrap wide">
     <div class="sec-head"><h2 class="h2 rv">Mới về</h2></div>
     <div class="grid rows"><article class="card rv">
@@ -398,7 +503,7 @@
     <span class="card-code"></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/gia-de-do-gap-ray-giam-chan-lumiere" tabindex="-1" aria-hidden="true">
@@ -415,12 +520,12 @@
     <span class="card-code"></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/gia-mac-quan-ao-nang-ha-dien-eurogold" tabindex="-1" aria-hidden="true">
     
-    <img src="/Eurogold/static/thumbs/comvn/2026/11/gia-mac-quan-ao-nang-ha-dien-eas1200geas1200peas1200gleas1200pl-eurogold.jpg" alt="" loading="lazy" decoding="async" width="520" height="520" style="scale:1.226;transform-origin:47.7% 100.0%">
+    <img src="/Eurogold/static/thumbs/comvn/2026/11/gia-mac-quan-ao-nang-ha-dien-eas1200geas1200peas1200gleas1200pl-eurogold.jpg" alt="" loading="lazy" decoding="async" width="520" height="520" style="scale:1.027;transform-origin:47.7% 100.0%">
   </a>
   
   
@@ -432,7 +537,7 @@
     <span class="card-code"></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/ban-le-kinh-cong-3-4-eurogold" tabindex="-1" aria-hidden="true">
@@ -449,7 +554,7 @@
     <span class="card-code"></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/ban-le-kinh-304-cong-1-2-eurogold" tabindex="-1" aria-hidden="true">
@@ -466,7 +571,7 @@
     <span class="card-code"></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/ban-le-kinh-304-thang-eurogold" tabindex="-1" aria-hidden="true">
@@ -483,7 +588,7 @@
     <span class="card-code"></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/chau-rua-bat-chong-xuoc-euc15850ga-eurogold" tabindex="-1" aria-hidden="true">
@@ -500,7 +605,7 @@
     <span class="card-code"><span class="fam-n">7 mẫu</span></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/may-hut-mui-chu-t-mat-kinh-den-bo-vien-inox-ehm3190-eurogold" tabindex="-1" aria-hidden="true">
@@ -517,7 +622,7 @@
     <span class="card-code">EHM3190 · <span class="fam-n">2 mẫu</span></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/hut-mui-keo-rut-ehm1170b-black-eurogold" tabindex="-1" aria-hidden="true">
@@ -534,7 +639,7 @@
     <span class="card-code"><span class="fam-n">6 mẫu</span></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article><article class="card rv">
   <a class="plate" href="/Eurogold/sp/voi-rua-bat-evf128br-eurogold" tabindex="-1" aria-hidden="true">
@@ -551,7 +656,7 @@
     <span class="card-code"><span class="fam-n">22 mẫu</span></span>
   </div>
   <div class="pr">
-    <b>Liên hệ</b>
+    <b class="ask">Liên hệ</b>
   </div>
 </article></div>
   </div>
@@ -559,9 +664,10 @@
 
 
 
+
 <section class="sec flush-top">
   <div class="wrap wide">
-    <div class="sec-head"><h2 class="h2 rv">Mẹo cho căn bếp</h2><a class="link" href="/Eurogold/tin-tuc">Tất cả</a></div>
+    <div class="sec-head"><h2 class="h2 rv">Mẹo cho căn bếp</h2><a class="bracket" href="/Eurogold/tin-tuc">Tất cả</a></div>
     <div class="posts">
       <a class="post-card rv" href="/Eurogold/tin-tuc/xu-huong-su-dung-tu-bep-bang-nhom-tam-thay-the-go">
         <span class="post-im"><img src="/Eurogold/static/thumbs/2024/06/Picture1.jpg" alt="" loading="lazy" decoding="async"></span>
@@ -579,42 +685,40 @@
 </section>
 
 
-<section class="visit sec">
-  <div class="visit-in">
-    <div class="wrap visit-body">
-      <div class="visit-head">
-        <p class="tag"><i></i>Chi nhánh</p>
-        <h2 class="h2">Liên hệ Eurogold</h2>
-        <a class="btn go" href="/Eurogold/lien-he">Liên hệ và catalogue<span class="ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
-      </div>
-      <dl class="visit-list">
-        
-        <div class="vrow">
-          <dt>Chi nhánh Hà Nội</dt>
-          <dd><b>Số 5 Đường Đông Mỹ, Xã Nam Phù</b>
-            <a class="vtel" href="tel:+842462603604">024 6260 3604</a>
-            <a class="vlink" href="https://www.google.com/maps/search/?api=1&amp;query=S%E1%BB%91%205%20%C4%90%C6%B0%E1%BB%9Dng%20%C4%90%C3%B4ng%20M%E1%BB%B9%2C%20X%C3%A3%20Nam%20Ph%C3%B9%2C%20H%C3%A0%20N%E1%BB%99i" target="_blank" rel="noopener">Chỉ đường<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></a></dd>
-        </div>
-        
-        <div class="vrow">
-          <dt>Chi nhánh TP. Hồ Chí Minh</dt>
-          <dd><b>Số 50 Dân Chủ, Phường Hiệp Phú</b>
-            <a class="vtel" href="tel:+842866893636">028 6689 3636</a>
-            <a class="vlink" href="https://www.google.com/maps/search/?api=1&amp;query=S%E1%BB%91%2050%20D%C3%A2n%20Ch%E1%BB%A7%2C%20Ph%C6%B0%E1%BB%9Dng%20Hi%E1%BB%87p%20Ph%C3%BA%2C%20TP.%20H%E1%BB%93%20Ch%C3%AD%20Minh" target="_blank" rel="noopener">Chỉ đường<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></a></dd>
-        </div>
-        
-        <div class="vrow">
-          <dt>Tổng đài</dt>
-          <dd><a class="vtel" href="tel:19000125">1900 0125</a><span class="muted">hotro.eurogold@gmail.com</span></dd>
-        </div>
-      </dl>
+
+<section class="visit dark sec" data-tone="dark">
+  <div class="wrap wide visit-body">
+    <div class="visit-head">
+      <h2 class="h2">Liên hệ Eurogold</h2>
+      <a class="btn go" href="/Eurogold/lien-he">Liên hệ và catalogue<span class="ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
     </div>
+    <dl class="visit-list">
+      
+      <div class="vrow">
+        <dt>Chi nhánh Hà Nội</dt>
+        <dd><b>Số 5 Đường Đông Mỹ, Xã Nam Phù</b>
+          <a class="vtel" href="tel:+842462603604">024 6260 3604</a>
+          <a class="vlink" href="https://www.google.com/maps/search/?api=1&amp;query=S%E1%BB%91%205%20%C4%90%C6%B0%E1%BB%9Dng%20%C4%90%C3%B4ng%20M%E1%BB%B9%2C%20X%C3%A3%20Nam%20Ph%C3%B9%2C%20H%C3%A0%20N%E1%BB%99i" target="_blank" rel="noopener">Chỉ đường<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></a></dd>
+      </div>
+      
+      <div class="vrow">
+        <dt>Chi nhánh TP. Hồ Chí Minh</dt>
+        <dd><b>Số 50 Dân Chủ, Phường Hiệp Phú</b>
+          <a class="vtel" href="tel:+842866893636">028 6689 3636</a>
+          <a class="vlink" href="https://www.google.com/maps/search/?api=1&amp;query=S%E1%BB%91%2050%20D%C3%A2n%20Ch%E1%BB%A7%2C%20Ph%C6%B0%E1%BB%9Dng%20Hi%E1%BB%87p%20Ph%C3%BA%2C%20TP.%20H%E1%BB%93%20Ch%C3%AD%20Minh" target="_blank" rel="noopener">Chỉ đường<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></a></dd>
+      </div>
+      
+      <div class="vrow">
+        <dt>Tổng đài</dt>
+        <dd><a class="vtel" href="tel:19000125">1900 0125</a><span class="muted">hotro.eurogold@gmail.com</span></dd>
+      </div>
+    </dl>
   </div>
 </section>
 
 </main>
 
-<footer class="ftr">
+<footer class="ftr dark" data-tone="dark">
   <div class="wrap">
     <div class="ftr-grid">
       <div>
@@ -640,14 +744,16 @@
         <li><a href="/Eurogold/trang/gioi-thieu">Về Eurogold</a></li>
       </ul></div>
     </div>
-    <div class="legal"><span>© 2026 Công ty Cổ phần Đầu tư Eurogold</span><span>Phụ kiện Eurogold chính hãng</span></div>
+    <div class="legal"><span>© 2026 Công ty Cổ phần Đầu tư Eurogold</span>
+      <span class="langs"><a href="/Eurogold/" lang="vi" hreflang="vi" aria-current="true">Tiếng Việt</a><a href="/Eurogold/en/" lang="en" hreflang="en">English</a><a href="/Eurogold/zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a><a href="/Eurogold/ko/" lang="ko" hreflang="ko">한국어</a><a href="/Eurogold/ja/" lang="ja" hreflang="ja">日本語</a></span>
+      <span>Phụ kiện Eurogold chính hãng</span></div>
   </div>
   <div class="ftr-mark" aria-hidden="true"><span class="mark"><i style="--k:0">E</i><i style="--k:1">U</i><i style="--k:2">R</i><i style="--k:3">O</i><i style="--k:4">G</i><i style="--k:5">O</i><i style="--k:6">L</i><i style="--k:7">D</i></span>
   </div>
 </footer>
 
 
-<script src="/Eurogold/static/js/site.js?v=4049d5f42e" defer></script>
-<script src="/Eurogold/static/js/scene.js?v=efde79e7c0" defer></script>
+<script src="/Eurogold/static/js/site.js?v=29be869e14" defer></script>
+<script type="module" src="/Eurogold/static/js/kitchen3d.js?v=0b67e273c2"></script>
 </body>
 </html>
