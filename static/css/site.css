@@ -1267,10 +1267,12 @@ main:has(> .visit:last-child) + .ftr{margin-top:0;border-top:1px solid var(--lin
    Ảnh sản phẩm bay từ thẻ sang ảnh lớn ở trang chi tiết (và ngược lại khi Quay lại). */
 @view-transition{navigation:auto}
 .hdr-in{view-transition-name:hdr}   /* đặt trên viên thuốc, không trên .hdr: phần tử có tên này chặn kính bên trong nhìn xuyên ra trang */
-.g-main figure:first-child img:not(.g-bg),.vt-photo{view-transition-name:pimg}   /* .vt-photo: ảnh thẻ được bấm (page-transition.js) */
+/* figure.cur: ảnh đang xem (gallery.js đổi theo). Trước đây luôn là ảnh đầu: xem ảnh 2 rồi Quay lại thì ảnh 1, đang nằm
+   khuất bên trái dải ảnh, bay từ ngoài khung vào thẻ (chủ shop báo 21/12) */
+.g-main figure.cur img:not(.g-bg),.vt-photo{view-transition-name:pimg}   /* .vt-photo: ảnh thẻ được bấm (page-transition.js) */
 /* Ở trang sản phẩm, khi một thẻ "Có thể bạn cần" mang tên pimg thì ảnh lớn của trang nhường tên (mỗi trang chỉ một phần tử
    được mang một tên): ảnh thẻ bay lên thành ảnh lớn của sản phẩm mới, đúng như khi bấm thẻ ở trang danh sách */
-.vt-card .g-main figure:first-child img:not(.g-bg){view-transition-name:none}
+.vt-card .g-main figure.cur img:not(.g-bg){view-transition-name:none}
 /* Viên thuốc đứng yên, hai ảnh chụp cũ và mới mờ chuyển cho nhau cùng nhịp với trang mới (cùng thời lượng, cùng độ trễ). Độ đậm của hai ảnh cộng lại luôn
    đủ 1, nên hai trang cùng tông thì không thấy gì đổi; từ trang sáng về trang chủ nền đen thì viên thuốc đổi tông dần
    theo trang. Trước đây cả hai ảnh hiện nguyên chồng lên nhau: viên thuốc đổi màu ngay từ khung hình đầu. */

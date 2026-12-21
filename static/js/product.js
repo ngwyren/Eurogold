@@ -14,6 +14,7 @@ EG.feature("gallery", function () {
   var current = 0, scrollTimer;
 
   function mark() {
+    figures.forEach(function (f, k) { f.classList.toggle("cur", k === current); });   // ảnh mang tên chuyển trang (motion.css)
     thumbs.forEach(function (t, k) {
       t.classList.toggle("on", k === current);
       t.setAttribute("aria-current", String(k === current));

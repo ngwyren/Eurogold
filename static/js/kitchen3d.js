@@ -1091,8 +1091,10 @@ function start(root) {
 
   /* ── Tủ áo 3D (21/12, xem WARD) ──
      Tủ áo mở (không cánh) kiểu dòng Lumiere của Eurogold: khung đen, lưng gỗ óc chó, phụ kiện khung nhôm xám đậm lót da
-     màu bò. Ba khoang rộng 1 m, cao 2.4 m, sâu 0.56 m. Trái: giá treo nâng hạ (trên), giá giày kéo (dưới). Giữa: thanh
-     treo áo dài, rồi ba ngăn kéo khay trang sức, vắt quần âu, giỏ đồ gấp. Phải: kệ đồ gấp, cầu là gấp âm tủ. */
+     màu bò. Cao 2.4 m, sâu 0.56 m. Bố cục theo ảnh sản phẩm thật (chủ shop 21/12: nguyên lý và chỗ đặt nhiều món bị sai):
+     Trái (1 m): giá treo nâng hạ trên cao, dưới là bộ khay trang sức nằm ngay trên giá vắt quần (như bộ "vắt quần kết hợp
+     trang sức"), đáy là giỏ đồ gấp. Giữa (1 m): thanh treo áo dài, cầu là gấp ngang âm tủ ở tầm hông, kệ dưới.
+     Phải: tháp giày xoay 360° cao từ sàn tới nóc (0.6 m), cạnh đó một cột kệ đồ gấp (0.4 m). */
   if (WARD) {
     kitchen.visible = false;
     zones.clear(); hits.length = 0; dimmers.length = 0;     // đèn tủ áo bật lần lượt từ trái sang như đèn bếp
@@ -1122,7 +1124,9 @@ function start(root) {
       ward.add(strip, glow, spot, spot.target);
       dimmers.push(k => { mat.color.lerpColors(LED_OFF, lit, k); glow.material.opacity = 0.5 * k; spot.intensity = 2.4 * k; });
     }
-    const shelf = (cx, y) => ward.add(at(rbox(0.975, 0.025, WD - 0.03, M.front, 0.003), cx, y, (WD - 0.03) / 2));
+    const shelf = (cx, y, w = 0.975) => ward.add(at(rbox(w, 0.025, WD - 0.03, M.front, 0.003), cx, y, (WD - 0.03) / 2));
+    const SPLIT = 1.1;                                  // vách chia khoang phải: tháp giày (0.5–1.1), cột kệ (1.1–1.5)
+    ward.add(at(rbox(0.02, WH - 0.17, WD - 0.03, M.front, 0.003), SPLIT, 0.1 + (WH - 0.17) / 2, (WD - 0.03) / 2));
     // Chồng đồ gấp: mỗi lớp lệch nhau một chút như gấp tay
     const stack = (x, y, z, cols, w = 0.32, d = 0.27) => cols.forEach((c, i) => {
       const b = at(rbox(w, 0.05, d, cloth(c), 0.018), x + ((i * 37) % 5 - 2) * 0.004, y + 0.025 + i * 0.05, z + ((i * 23) % 3 - 1) * 0.005);
@@ -1148,14 +1152,14 @@ function start(root) {
           sát nóc, áo treo trên kệ. Kéo tay kéo: tay đòn quay quanh trục ở hộp, thanh treo đi một vòng cung ra trước rồi hạ
           xuống ngang tầm tay (chủ shop 21/12: trước đây tay đòn gắn trên nóc, lúc đóng nằm ngang, chạy sai). */
     {
-      const cx = -1, P = new THREE.Vector3(0, 1.54, 0.2), L = 0.7, SWING = 2.0;      // trục quay, dài tay đòn, góc mở (rad)
+      const cx = -1, P = new THREE.Vector3(0, 1.54, 0.28), L = 0.7, SWING = 1.75;      // trục quay, dài tay đòn, góc mở (rad)
       const lift = new THREE.Group(), arms = [];
       lift.add(at(rbox(0.94, 0.022, 0.022, anth, 0.008), 0, 0, 0));
       const pull = at(rbox(0.016, 0.34, 0.016, anth, 0.006), 0, -0.18, 0.03);          // tay kéo giữa thanh
       pull.rotation.x = -0.12; lift.add(pull, at(rbox(0.05, 0.016, 0.03, anth, 0.006), 0, -0.36, 0.05));
       ['#f3f1ec', '#e7e1d3', '#cdd6e0', '#f6f6f3', '#d8c9b0', '#2e3b52'].forEach((c, i) => {
-        const sh = at(shirt(c), -0.36 + i * 0.145, 0, 0);
-        sh.rotation.y = 1.05;
+        const sh = at(shirt(c), -0.34 + i * 0.136, 0, 0);
+        sh.rotation.y = 1.0;                            // áo treo xuôi theo chiều sâu, hơi chéo cho thấy mặt áo; trọn trong khoang
         lift.add(sh);
       });
       ward.add(lift);
@@ -1175,44 +1179,50 @@ function start(root) {
         }
       };
       place(0);
-      shelf(cx, 1.42);
+      // Kệ dưới khoang treo ở 1.2 m: thấp hơn đường tay đòn quét qua (tay đòn dừng ở 1.42 m), thanh treo kéo ra trước tủ và dừng ngang ngực (1.42 m)
+      shelf(cx, 1.2);
       zone('hang', {
-        hit: [cx - 0.5, 1.44, cx + 0.5, WH - 0.04, FZ],
-        edges: [[lift, 0.96, 0.78, 0.45, 0, -0.38, 0]],
+        hit: [cx - 0.5, 1.24, cx + 0.5, WH - 0.04, FZ],
+        edges: [[lift, 0.96, 0.78, 0.3, 0, -0.38, 0]],
         frame: [1.75, 1.75], drop: 0.95,
         open: place,
       });
     }
-    /* 2. Giá giày kéo (khoang trái, dưới; danh mục "kệ để đồ tủ áo"): khung đứng xám đậm, năm tầng khay nghiêng lót da, mỗi
-          tầng ba đôi giày. Mở: cả khung chạy ra trước trên ray. */
+    /* 2. Giá để giày thông minh (khoang phải, danh mục "kệ để đồ tủ áo"): tháp xoay 360° cao từ sàn tới nóc. Trục giữa,
+          khay nghiêng lót da gắn hai phía trước sau so le nhau, mỗi khay hai đôi giày. Mở: cả tháp xoay nửa vòng, mặt sau
+          ra trước. */
     {
-      const cx = -1, rack = new THREE.Group();
-      rack.add(at(rbox(0.02, 1.22, 0.46, anth, 0.004), -0.4, 0.61, 0));                  // tấm đứng bên trái
-      rack.add(at(rbox(0.02, 1.22, 0.03, anth, 0.004), 0.4, 0.61, 0.215));                // trụ trước bên phải
-      const soleM = cloth('#1b1b1d'), shoeCols = ['#1c1c1f', '#a65b32', '#efece6', '#6b4a34', '#26262a', '#c9a27c', '#efece6', '#1c1c1f', '#8d3b2a', '#c9a27c', '#26262a', '#efece6', '#a65b32', '#1c1c1f', '#6b4a34'];
+      const cx = 0.8, tower = new THREE.Group();
+      tower.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, WH - 0.17, 16), anth), 0, (WH - 0.17) / 2, 0));
+      tower.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.03, 24), anth), 0, 0.015, 0), at(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 24), anth), 0, WH - 0.185, 0));
+      const soleM = cloth('#1b1b1d'), shoeCols = ['#1c1c1f', '#a65b32', '#efece6', '#6b4a34', '#26262a', '#c9a27c', '#8d3b2a', '#efece6'];
       const toeGeo = new THREE.SphereGeometry(1, 16, 10, 0, Math.PI * 2, 0, HALF), mouth = cloth('#141416');
-      [0.06, 0.3, 0.54, 0.78, 1.02].forEach((y, tier) => {
-        const t = at(new THREE.Group(), 0, y, 0);
-        t.rotation.x = 0.22;
-        t.add(at(rbox(0.8, 0.02, 0.44, anth, 0.004), 0, 0, 0), at(rbox(0.76, 0.006, 0.4, leather, 0.003), 0, 0.012, 0));
-        t.add(at(rbox(0.8, 0.035, 0.012, anth, 0.003), 0, 0.02, 0.215));                 // gờ chặn mũi giày
-        for (let i = 0; i < 3; i++) for (const d of [-0.05, 0.05]) {
-          const c = shoeCols[(tier * 3 + i) % shoeCols.length], x = -0.25 + i * 0.25 + d;
-          t.add(at(rbox(0.088, 0.016, 0.25, soleM, 0.007), x, 0.022, 0));
-          t.add(at(rbox(0.082, 0.07, 0.15, cloth(c), 0.03), x, 0.062, -0.045));                    // thân, gót
-          const toe = at(new THREE.Mesh(toeGeo, cloth(c)), x, 0.03, 0.035);
-          toe.scale.set(0.041, 0.045, 0.085); toe.castShadow = true;
-          t.add(toe, at(rbox(0.05, 0.004, 0.07, mouth, 0.002), x, 0.097, -0.06));                 // cổ giày
-        }
-        rack.add(t);
-      });
-      rack.position.set(cx, 0.1, 0.28);
-      ward.add(rack);
+      const shoe = (t, x, c) => {                                                   // mũi giày quay về +z (ra ngoài khay)
+        t.add(at(rbox(0.088, 0.016, 0.25, soleM, 0.007), x, 0.022, 0));
+        t.add(at(rbox(0.082, 0.07, 0.15, cloth(c), 0.03), x, 0.062, -0.045));
+        const toe = at(new THREE.Mesh(toeGeo, cloth(c)), x, 0.03, 0.035);
+        toe.scale.set(0.041, 0.045, 0.085); toe.castShadow = true;
+        t.add(toe, at(rbox(0.05, 0.004, 0.07, mouth, 0.002), x, 0.097, -0.06));
+      };
+      for (let i = 0; i < 8; i++) {
+        const side = i % 2 ? -1 : 1, arm = at(new THREE.Group(), 0, 0.2 + i * 0.25, 0);
+        arm.rotation.y = side > 0 ? 0 : Math.PI;                                    // khay phía sau quay lưng lại
+        const t = at(new THREE.Group(), 0, 0, 0.12);
+        t.rotation.x = 0.24;                                                         // mép ngoài thấp, giày không trượt nhờ gờ chặn
+        t.add(at(rbox(0.4, 0.016, 0.2, anth, 0.004), 0, 0, 0), at(rbox(0.37, 0.006, 0.18, leather, 0.003), 0, 0.01, 0));
+        t.add(at(rbox(0.4, 0.03, 0.01, anth, 0.003), 0, 0.016, 0.098));
+        for (const [x, k] of [[-0.1, 0], [0.1, 1]]) { const c = shoeCols[(i * 2 + k) % shoeCols.length]; shoe(t, x - 0.045, c); shoe(t, x + 0.045, c); }
+        t.scale.set(1, 1, 0.78);                                                     // giày dài 0.25 m nằm vừa khay sâu 0.2 m (nhìn từ trước không thấy)
+        arm.add(at(rbox(0.03, 0.02, 0.1, anth, 0.004), 0, -0.01, 0.05), t);
+        tower.add(arm);
+      }
+      tower.position.set(cx, 0.1, 0.29);
+      ward.add(tower);
       zone('shoe', {
-        hit: [cx - 0.5, 0.1, cx + 0.5, 1.4, FZ],
-        edges: [[rack, 0.82, 1.24, 0.46, 0, 0.61, 0]],
-        frame: [1.55, 1.45], tilt: 0.12,
-        open: t => { rack.position.z = 0.28 + 0.42 * ease(t); },
+        hit: [0.52, 0.1, SPLIT - 0.02, WH - 0.04, FZ],
+        edges: [[tower, 0.56, WH - 0.17, 0.5, 0, (WH - 0.17) / 2, 0]],
+        frame: [1.35, 2.45], tilt: 0.08, drop: 0.05,
+        open: t => { tower.rotation.y = Math.PI * ease(t); },
       });
     }
     // Khoang giữa phía trên: thanh treo áo dài, kệ nóc có đồ gấp
@@ -1226,7 +1236,7 @@ function start(root) {
       stack(-0.25, 2.09, 0.28, ['#e9e4d8', '#c7c0b2', '#9b8f7d', '#2b2d33']);
       stack(0.15, 2.09, 0.28, ['#2b2d33', '#5a6170', '#e9e4d8']);
     }
-    // Ngăn kéo khoang giữa: khung nhôm xám đậm, mặt trước là thanh mảnh, lòng lót da
+    // Ngăn kéo khoang trái: khung nhôm xám đậm, mặt trước là thanh mảnh, lòng lót da
     const tray = (w, d, h) => {
       const g = new THREE.Group();
       g.add(at(rbox(w, 0.012, d, anth, 0.003), 0, 0.006, 0), at(rbox(w - 0.02, 0.004, d - 0.02, leather, 0.002), 0, 0.014, 0));
@@ -1236,7 +1246,7 @@ function start(root) {
       }
       return g;
     };
-    /* 3. Khay trang sức (ngăn trên): khay chia mười lăm ô lót da, đồng hồ, nhẫn, vòng tay. */
+    /* 3. Khay trang sức (khoang trái, trên giá vắt quần): khay chia mười lăm ô lót da, đồng hồ, nhẫn, vòng tay. */
     {
       const g = tray(0.9, 0.46, 0.065), golds = [], steels = [];
       for (let i = 1; i < 5; i++) g.add(at(rbox(0.008, 0.05, 0.44, anth, 0.002), -0.45 + i * 0.18, 0.04, 0));
@@ -1250,16 +1260,16 @@ function start(root) {
         else { steels.push(part(ring, x, 0.02, z, { rx: HALF, s: 0.03 })); golds.push(part(new THREE.SphereGeometry(1, 10, 8), x, 0.025, z, { s: 0.008 })); }
       }
       g.add(merged(golds, gold), merged(steels, M.steel));
-      g.position.set(0, 0.8, 0.27);
+      g.position.set(-1, 0.98, 0.27);
       ward.add(g);
       zone('jewel', {
-        hit: [-0.5, 0.76, 0.5, 0.97, FZ],
+        hit: [-1.5, 0.95, -0.5, 1.18, FZ],
         edges: [[g, 0.9, 0.07, 0.46, 0, 0.035, 0]],
         frame: [1.2, 0.85], tilt: 0.6, drop: 0.05,
         open: t => { g.position.z = 0.27 + 0.4 * ease(t); },
       });
     }
-    /* 4. Giá vắt quần âu (ngăn giữa): khung kéo, tám thanh bọc da chạy dọc, mỗi thanh vắt một chiếc quần. */
+    /* 4. Giá vắt quần âu (ngay dưới khay trang sức) (ngăn giữa): khung kéo, tám thanh bọc da chạy dọc, mỗi thanh vắt một chiếc quần. */
     {
       const g = new THREE.Group();
       for (const s of [-1, 1]) g.add(at(rbox(0.02, 0.03, 0.46, anth, 0.004), s * 0.44, 0, 0));
@@ -1269,10 +1279,10 @@ function start(root) {
         g.add(at(rbox(0.016, 0.016, 0.44, leather, 0.007), x, 0.004, 0));
         g.add(at(rbox(0.012, 0.25, 0.3, cloth(c), 0.005), x - 0.012, -0.12, 0.02), at(rbox(0.012, 0.2, 0.3, cloth(c), 0.005), x + 0.012, -0.1, 0.02));
       });
-      g.position.set(0, 0.72, 0.27);
+      g.position.set(-1, 0.8, 0.27);
       ward.add(g);
       zone('trouser', {
-        hit: [-0.5, 0.42, 0.5, 0.76, FZ],
+        hit: [-1.5, 0.5, -0.5, 0.94, FZ],
         edges: [[g, 0.9, 0.03, 0.46]],
         frame: [1.2, 0.9], tilt: 0.45,
         open: t => { g.position.z = 0.27 + 0.42 * ease(t); },
@@ -1284,31 +1294,33 @@ function start(root) {
       g.add(at(rbox(0.86, 0.18, 0.006, leather, 0.002), 0, 0.1, 0.215), at(rbox(0.86, 0.18, 0.006, leather, 0.002), 0, 0.1, -0.215));
       const k = [['#f1efe9', '#f1efe9', '#d9d4c8'], ['#c7b9a3', '#8e8170', '#2c2e34']];
       k.forEach((cols, j) => cols.forEach((c, i) => g.add(at(rbox(0.34, 0.05, 0.32, cloth(c), 0.018), -0.2 + j * 0.4, 0.045 + i * 0.05, 0))));
-      g.position.set(0, 0.11, 0.27);
+      g.position.set(-1, 0.11, 0.27);
       ward.add(g);
       zone('basket', {
-        hit: [-0.5, 0.1, 0.5, 0.42, FZ],
+        hit: [-1.5, 0.1, -0.5, 0.48, FZ],
         edges: [[g, 0.9, 0.2, 0.46, 0, 0.1, 0]],
         frame: [1.25, 0.95], tilt: 0.5, drop: 0.08,
         open: t => { g.position.z = 0.27 + 0.42 * ease(t); },
       });
     }
-    // Khoang phải: kệ đồ gấp, hộp, túi
+    // Cột kệ đồ gấp bên phải (1.1–1.5), và kệ dưới khoang giữa: túi, hộp, đồ gấp
     {
-      [1.45, 1.8, 2.12].forEach(y => shelf(1, y));
-      shelf(1, 0.5);
-      stack(0.78, 1.46, 0.28, ['#e9e4d8', '#d1c7b5', '#f3f1ec', '#b4a58e']); stack(1.2, 1.46, 0.28, ['#2b2d33', '#4a5060', '#2b2d33']);
-      stack(0.8, 1.81, 0.28, ['#8e8170', '#c7b9a3', '#e9e4d8']); stack(1.18, 1.81, 0.28, ['#f1efe9', '#dcd5c7', '#f1efe9', '#dcd5c7']);
-      ward.add(at(rbox(0.3, 0.18, 0.28, cloth('#e7e2d8'), 0.01), 0.8, 2.14 + 0.09, 0.28), at(rbox(0.3, 0.18, 0.28, cloth('#1f2023'), 0.01), 1.2, 2.14 + 0.09, 0.28));
-      const bag = at(rbox(0.32, 0.22, 0.14, leather, 0.03), 0.85, 0.51 + 0.11, 0.3);
-      const bag2 = at(rbox(0.26, 0.2, 0.12, cloth('#1b1b1d'), 0.03), 1.2, 0.51 + 0.1, 0.3);
-      ward.add(bag, bag2, at(new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.008, 8, 24, Math.PI), anth), 0.85, 0.73, 0.3));
-      shelf(1, 0.98);
+      const kx = (SPLIT + 1.5) / 2, kw = 1.5 - SPLIT - 0.025;
+      [0.5, 0.98, 1.45, 1.8, 2.12].forEach(y => shelf(kx, y, kw));
+      stack(kx, 0.1, 0.28, ['#8e8170', '#c7b9a3', '#e9e4d8', '#2b2d33'], 0.3);
+      stack(kx, 0.51, 0.28, ['#2b2d33', '#4a5060', '#2b2d33'], 0.3);
+      stack(kx, 1.46, 0.28, ['#e9e4d8', '#d1c7b5', '#f3f1ec', '#b4a58e'], 0.3);
+      stack(kx, 1.81, 0.28, ['#f1efe9', '#dcd5c7', '#f1efe9', '#dcd5c7'], 0.3);
+      ward.add(at(rbox(0.3, 0.18, 0.28, cloth('#e7e2d8'), 0.01), kx, 2.14 + 0.09, 0.28));
+      ward.add(at(rbox(0.3, 0.22, 0.14, leather, 0.03), kx, 0.99 + 0.11, 0.3), at(new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.008, 8, 24, Math.PI), anth), kx, 1.21, 0.3));
+      shelf(0, 0.5);
+      ward.add(at(rbox(0.26, 0.2, 0.12, cloth('#1b1b1d'), 0.03), -0.2, 0.51 + 0.1, 0.3), at(rbox(0.3, 0.18, 0.28, cloth('#1f2023'), 0.01), 0.2, 0.51 + 0.09, 0.28));
+      stack(-0.22, 0.1, 0.28, ['#e9e4d8', '#c7c0b2', '#9b8f7d']); stack(0.2, 0.1, 0.28, ['#2b2d33', '#5a6170', '#e9e4d8']);
     }
-    /* 6. Cầu là gấp âm tủ (khoang phải, ngăn mỏng giữa): mở thì mặt cầu chạy ra rồi nửa trước lật mở thành tấm dài, trên
-          có bàn là. */
+    /* 6. Cầu là gấp ngang âm tủ (khoang giữa, tầm hông, ngay dưới kệ 0.98 m): mở thì mặt cầu chạy ra rồi nửa trước lật
+          mở thành tấm dài, trên có bàn là. */
     {
-      const cx = 1, y = 0.84;
+      const cx = 0, y = 0.84;
       const front = at(rbox(0.95, 0.036, 0.02, M.front, 0.004), cx, y + 0.008, WD - 0.01);
       front.add(at(rbox(0.3, 0.006, 0.012, M.steel, 0.003), 0, 0.002, 0.014));
       ward.add(front, at(rbox(0.975, 0.02, WD - 0.03, M.front, 0.003), cx, y - 0.01, (WD - 0.03) / 2));
