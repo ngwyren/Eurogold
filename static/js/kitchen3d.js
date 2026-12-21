@@ -25,7 +25,8 @@ import * as THREE from '../vendor/three/three.module.js';
 import { RoundedBoxGeometry } from '../vendor/three/addons/RoundedBoxGeometry.js';
 
 const root = document.querySelector('[data-kitchen]');
-if (root) start(root);
+// Dựng cảnh (vài trăm ms trên điện thoại) sau khi trang đã vẽ xong lần đầu: tiêu đề và đầu trang hiện ngay, không chờ
+if (root) requestAnimationFrame(() => setTimeout(() => start(root), 0));
 
 function start(root) {
   const canvas = root.querySelector('.k3-canvas');
@@ -40,7 +41,8 @@ function start(root) {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   } catch (e) {
-    return;                                   // không có WebGL: giữ lưới ô danh mục
+    root.classList.add('k3-off');             // không có WebGL: hiện lưới ô danh mục (kitchen.css)
+    return;
   }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1051,9 +1053,9 @@ function start(root) {
     }
     links.forEach(l => l.classList.toggle('on', l.dataset.k === active));
     const on = view.narrow && active && linkOf(active), list = on && on.closest('.k3-zones');
-    // Đưa nút đang chọn ra giữa hàng. Nút nở rộng dần (CSS) nên căn lại lần nữa khi nó nở xong.
+    // Đưa nút đang chọn ra giữa hàng, một lần (nút đổi cỡ ngay, không nở dần: kitchen.css)
     const center = () => { if (on.classList.contains('on')) list.scrollTo({ left: on.offsetLeft - (list.clientWidth - on.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); };
-    if (list) { center(); setTimeout(center, 430); }     // 430 ms: vừa qua --t-move của nút
+    if (list) center();
     canvas.style.cursor = active ? 'pointer' : '';
     root.classList.toggle('k3-has', !!active);
     needs = true;
@@ -1062,7 +1064,8 @@ function start(root) {
 
   /* ── Tự giới thiệu (21/12): sau màn mở đầu, gian bếp tự mở lần lượt từng món, mỗi món vài giây, đi một vòng rồi nghỉ.
      Rê chuột vào bếp thì nhường cho khách (rời chuột vài giây lại chạy tiếp); bấm, chạm, dùng phím hay cuộn trang là
-     dừng hẳn. Điện thoại: lúc tự giới thiệu máy quay đứng ở toàn cảnh, khách chạm một món mới tiến lại gần.
+     dừng hẳn. Điện thoại: máy quay tiến tới từng món như khi khách chạm (chủ shop muốn thấy gần, 21/12), mỗi món lâu hơn
+     một chút vì máy quay mất gần một giây để tới.
      Người bật "giảm chuyển động": không chạy. ── */
   const TOUR = ['pantry', 'bowl', 'hood', 'hob', 'pots', 'dish', 'sink', 'bottle', 'spice-up', 'spice', 'bin'].filter(k => zones.has(k) && linkOf(k));
   const tour = { on: false, i: 0, timer: 0, done: reduce || still || !TOUR.length, touched: false };
@@ -1073,7 +1076,7 @@ function start(root) {
     if (tour.i >= TOUR.length) { tour.done = true; tour.on = false; setActive(null); return; }
     tour.on = true;
     setActive(TOUR[tour.i++]);
-    tour.timer = setTimeout(tourStep, 3000);
+    tour.timer = setTimeout(tourStep, view.narrow ? 3800 : 3000);
   };
   const tourWait = ms => { if (!tour.done) { clearTimeout(tour.timer); tour.timer = setTimeout(tourStep, ms); } };
   const tourHold = () => { clearTimeout(tour.timer); tour.timer = 0; tour.on = false; };       // nhường cho khách, còn chạy tiếp được
@@ -1133,7 +1136,7 @@ function start(root) {
   root.addEventListener('focusout', e => { if (!root.contains(e.relatedTarget)) setActive(null); });
 
   /* ── Vòng vẽ: chỉ chạy khi có gì đổi; ngoài màn hình hay tab ẩn thì dừng ── */
-  let last = performance.now(), frame = 0, power = -1;
+  let last = performance.now(), frame = 0, power = -1, shownOnce = false;
   const approach = (cur, goal, k, dt) => cur + (goal - cur) * (1 - Math.exp(-k * dt));
   const tick = now => {
     frame = 0;
@@ -1159,7 +1162,7 @@ function start(root) {
     else view.scroll = view.scrollGoal;
     const sp = reduce || view.narrow ? 0 : view.scroll;       // điện thoại: không tiến theo cuộn, kẻo cắt mất hai đầu bếp
     // Điện thoại: tiến tới món đang mở; đổi món thì đích trượt sang món mới, đóng món thì lùi về toàn cảnh
-    const fGoal = view.narrow && active && !tour.on ? 1 : 0;
+    const fGoal = view.narrow && active ? 1 : 0;
     if (Math.abs(view.focus - fGoal) > 1e-3) { view.focus = reduce ? fGoal : approach(view.focus, fGoal, fGoal ? 4.5 : 7, dt); moving = true; }
     else view.focus = fGoal;
     if (view.focus > 0 && (focusAt.distanceToSquared(focusGoal) > 1e-6 || Math.abs(focusDist.cur - focusDist.goal) > 1e-3 || Math.abs(focusTilt.cur - focusTilt.goal) > 1e-3)) {
@@ -1205,6 +1208,9 @@ function start(root) {
 
     // Hết chuyển động: đổi sang độ nét cao và vẽ lại một lần. Không có gì đổi thì khỏi vẽ.
     if (setRatio(ratioFor(!moving)) || moving || needs) draw();
+    // Khung hình đầu nặng (gửi dữ liệu lên card đồ họa): cho bếp hiện dần từ hai khung hình sau đó, không thì vài khung
+    // đầu của hiệu ứng hiện dần bị khựng
+    if (!shownOnce) { shownOnce = true; requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('k3-in'))); }
     needs = moving;
     if (needs && visible) frame = requestAnimationFrame(tick);
   };
@@ -1230,7 +1236,7 @@ function start(root) {
   fit();
   /* Lần vẽ đầu phải biên dịch shader, trang đứng lại vài trăm ms (điện thoại lâu hơn). compileAsync cho trình duyệt
      biên dịch song song ở nền; xong mới vẽ khung hình đầu và cho bếp hiện dần. */
-  const go = () => { live = true; requestAnimationFrame(() => root.classList.add('k3-in')); kick(); tourWait(4200); };
+  const go = () => { live = true; kick(); tourWait(4200); };
   if (!view.narrow) mirror.warm();
   renderer.compileAsync(scene, camera).then(go, go);
 }
