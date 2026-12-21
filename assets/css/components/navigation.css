@@ -1,7 +1,7 @@
 /* ═════ Điều hướng trong trang: đường dẫn, tiêu đề trang, thanh công cụ danh sách, phân trang, trạng thái trống ═════ */
 .crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:13.5px;color:var(--muted);padding-top:22px}
 .crumbs a:hover{color:var(--fg)}
-.crumbs:has(+ .list-head){justify-content:center}   /* trang có tiêu đề căn giữa (danh mục, tin tức): đường dẫn cũng ở giữa */
+
 .crumbs span[aria-hidden]{opacity:.5}
 @media (pointer:coarse){.crumbs a{padding-block:10px;margin-block:-10px}}   /* vùng chạm cao hơn, bố cục không đổi */
 

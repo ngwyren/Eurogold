@@ -49,6 +49,9 @@ def rebase(text, base):
     """Thêm base vào mọi đường dẫn tuyệt đối trong thuộc tính HTML (="/...") và trong url(/...) của CSS."""
     skip = re.escape(base.lstrip("/"))
     text = re.sub(r'(=\s*["\'])/(?!/)(?!%s["\'/])' % skip, lambda m: m.group(1) + base + "/", text)
+    # srcset có nhiều đường dẫn, cách nhau bằng dấu phẩy: dòng trên chỉ thêm base cho cái đầu (21/12: ảnh 1600w trong
+    # danh mục bị lỗi trên điện thoại màn nét)
+    text = re.sub(r'srcset="([^"]*)"', lambda m: 'srcset="' + re.sub(r'(,\s*)/(?!/)(?!%s/)' % skip, lambda n: n.group(1) + base + "/", m.group(1)) + '"', text)
     return re.sub(r'url\((["\']?)/(?!/)', lambda m: "url(" + m.group(1) + base + "/", text)
 
 

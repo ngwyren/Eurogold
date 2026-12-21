@@ -38,7 +38,20 @@
   "dish": "食器洗い乾燥機",
   "sink": "シンク・水栓",
   "bottle": "洗剤ボトルラック",
-  "bin": "ダストボックス"
+  "bin": "ダストボックス",
+  "cutlery": "カトラリートレー",
+  "hinge": "ヒンジとスライドレール",
+  "glass": "グラスハンガー",
+  "rice": "ミラー米びつ",
+  "corner": "コーナーワゴン",
+  "all": "Eurogold キッチン",
+  "wardrobe": "Eurogold ワードローブ",
+  "hang": "昇降式ハンガーパイプ",
+  "shoe": "シューズラック",
+  "trouser": "スラックスハンガー",
+  "jewel": "ジュエリートレー",
+  "iron": "収納式アイロン台",
+  "basket": "たたみ衣類バスケット"
  },
  "products": {
   "gia-bat-nang-ha-dien-nang-canh-eurogold": "電動昇降式食器ラック リフトアップ扉",

@@ -27,16 +27,11 @@
 {% block main %}
 {% set buyable = p.price > 0 and p.in_stock and (not p.variations or p.variations|selectattr('in_stock')|selectattr('price')|list) %}
 <div class="wrap">
-  <nav class="crumbs" aria-label="{{ _("Đường dẫn") }}">
-    <a href="{{ url_for('shop.home') }}">{{ _("Trang chủ") }}</a>
-    {% for c in crumbs %}<span aria-hidden="true">/</span><a href="{{ url_for('shop.category', slug=c.slug) }}">{{ c.name }}</a>{% endfor %}
-  </nav>
-
   <div class="pdp">
     <div class="gallery" id="gallery">
       <div class="g-main">
         <div class="g-track" id="gTrack">
-          {% for im in p.images %}<figure{% if loose(im.src) %} class="loose"{% endif %}><button class="g-zoom" type="button" aria-label="{{ _("Phóng to ảnh %(n)s", n=loop.index) }}"><img src="{{ im.src }}"{% if fill(im.src) %} style="{{ fill(im.src) }}"{% endif %} alt="{{ im.alt or p.name }}" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async" width="800" height="800">{% if loose(im.src) %}<img class="g-bg" src="{{ thumb(im.src) }}" alt="" loading="lazy" decoding="async">{% endif %}</button></figure>{% endfor %}
+          {% for im in p.images %}<figure{% set fc = (["cur"] if loop.first else []) + (["loose"] if loose(im.src) else []) %}{% if fc %} class="{{ fc|join(" ") }}"{% endif %}><button class="g-zoom" type="button" aria-label="{{ _("Phóng to ảnh %(n)s", n=loop.index) }}"><img src="{{ im.src }}"{% if fill(im.src) %} style="{{ fill(im.src) }}"{% endif %} alt="{{ im.alt or p.name }}" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async" width="800" height="800">{% if loose(im.src) %}<img class="g-bg" src="{{ thumb(im.src) }}" alt="" loading="lazy" decoding="async">{% endif %}</button></figure>{% endfor %}
         </div>
         {% if p.images|length > 1 %}
         <button class="g-nav prev glass" type="button" data-step="-1" aria-label="{{ _("Ảnh trước") }}">‹</button>

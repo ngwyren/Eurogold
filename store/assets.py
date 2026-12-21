@@ -70,6 +70,7 @@ BUNDLES = {
         "js/features/glass.js",            # kính lỏng: mép kính bẻ cong ánh sáng
         "js/features/lang.js",             # nút đổi ngôn ngữ: đóng khi bấm ra ngoài
         "js/features/tone.js",             # đầu trang đổi sang kính tối khi nằm trên phần nền đen
+        "js/features/kitchen-wait.js",     # gian bếp 3D không dựng được: hiện lưới ô món
     ],
     # Chỉ trang sản phẩm (templates/shop/product.html), nạp sau site.js.
     "js/product.js": [

@@ -1,7 +1,10 @@
 /* ═════ Gian bếp 3D ở đầu trang chủ ═════
    Template: templates/shop/home.html (.k3). JS: assets/js/kitchen3d.js (Three.js trong static/vendor/three).
    Trạng thái trên .k3:  .k3-on  WebGL chạy được, cảnh đã dựng;  .k3-in  cảnh hiện dần;  .k3-has  đang mở một món.
-   Chưa có .k3-on (đang tải, hoặc máy không có WebGL): danh sách món hiện thành lưới ô ảnh, bấm được như thường. */
+   .k3-off  không dựng được 3D (máy không có WebGL, hoặc kitchen3d.js không tải được: site.js gắn sau khi trang tải xong).
+   Lần tải đầu (21/12): trước đây trang hiện lưới ô món vài giây rồi mới đổi sang khung vẽ, cả trang nhảy theo. Nay trình
+   duyệt có chạy JS thì giữ sẵn chỗ cho khung vẽ và hàng nút ngay từ lần vẽ đầu (khối "Đang tải" ở cuối file); chỉ khi
+   .k3-off lưới ô mới hiện. Trình duyệt tắt JS: hiện lưới ô như cũ. */
 .k3{position:relative;margin-top:clamp(-8px,-1vw,0px)}
 .k3-canvas{display:none;width:100%;height:clamp(440px,50vw,760px);touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 @media (max-width:809px){.k3-canvas{height:62vw}}                /* điện thoại: khung vừa đúng gian bếp, bếp hiện trọn chiều ngang */
@@ -45,14 +48,26 @@
   .k3-on .k3-zones li{flex:none}
   .k3-on .k3-zones a{display:grid;grid-template-columns:auto 0fr;grid-template-rows:auto;gap:0;align-items:center;padding:0 20px;border-radius:999px;
     background:none;box-shadow:inset 0 0 0 1px var(--line-dark);color:var(--ink-on-dark);
-    transition:var(--tap),color var(--t-hover),grid-template-columns var(--t-move) var(--ease-out)}
-  .k3-on .k3-zones a:active{transform:scale(.96)}
+    transition:background-color var(--t-hover) ease-out,box-shadow var(--t-hover) ease-out,color var(--t-hover) ease-out}
+  /* Chạm nút: nút đổi màu, nhãn số sản phẩm hiện ra ngay, hàng nút cuộn một lần đưa nút ra giữa. Không thu nhỏ khi
+     chạm, không nở rộng dần: nút này nở, nút kia co, cùng lúc hàng cuộn, nhìn như nảy (chủ shop báo 21/12). */
   .k3-on .k3-zones a.on{grid-template-columns:auto 1fr;background:var(--white);box-shadow:none;color:var(--night)}
   .k3-on .k3-zones .im{display:none}
   .k3-on .k3-zones b{font:500 14px/44px var(--display);letter-spacing:0}
-  .k3-on .k3-zones small{min-width:0;overflow:hidden;white-space:nowrap;font:400 13px/44px var(--body);color:inherit;opacity:0;transition:opacity var(--t-out)}
-  .k3-on .k3-zones a.on small{opacity:.62;transition:opacity var(--t-fade) var(--ease-out)}
+  .k3-on .k3-zones small{min-width:0;overflow:hidden;white-space:nowrap;font:400 13px/44px var(--body);color:inherit;opacity:0}
+  .k3-on .k3-zones a.on small{opacity:.62}
   .k3-on .k3-zones small::before{content:"·";margin:0 8px}
   .k3-on .k3-zones small::after{content:" ›"}
   .k3-on .k3-zones a:focus-visible{outline:2px solid var(--white);outline-offset:-2px}
+}
+
+/* ── Đang tải (đã có JS, chưa .k3-on, chưa .k3-off): giữ chỗ đúng bằng lúc bếp hiện, không hiện lưới ô ──
+   Khung vẽ trống (nền đen của trang), cao đúng như lúc có bếp; danh sách món ẩn khỏi mắt (máy tính) hoặc giữ chỗ bằng
+   hàng nút (điện thoại: 14 + 44 + 4 px). Bếp dựng xong thì hiện dần tại chỗ, không có gì bị đẩy xuống. */
+@media (scripting:enabled){
+  .k3:not(.k3-on,.k3-off) .k3-canvas{display:block;opacity:0}
+  .k3:not(.k3-on,.k3-off) .k3-zones{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
+  @media (max-width:809px){
+    .k3:not(.k3-on,.k3-off) .k3-zones{position:relative;width:auto;height:62px;clip:auto;visibility:hidden}
+  }
 }

@@ -11,6 +11,7 @@ EG.feature("gallery", function () {
   var current = 0, scrollTimer;
 
   function mark() {
+    figures.forEach(function (f, k) { f.classList.toggle("cur", k === current); });   // ảnh mang tên chuyển trang (motion.css)
     thumbs.forEach(function (t, k) {
       t.classList.toggle("on", k === current);
       t.setAttribute("aria-current", String(k === current));
@@ -27,7 +28,7 @@ EG.feature("gallery", function () {
   function go(i) {
     if (!figures.length) return;
     current = (i + figures.length) % figures.length;
-    track.scrollTo({ left: current * track.clientWidth, behavior: EG.behavior });
+    track.scrollTo({ left: figures[current].offsetLeft - figures[0].offsetLeft, behavior: EG.behavior });   // có khe giữa ảnh (product.css)
     mark();
   }
 
@@ -36,7 +37,8 @@ EG.feature("gallery", function () {
   track.addEventListener("scroll", function () {
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(function () {
-      var i = Math.round(track.scrollLeft / track.clientWidth);
+      var step = figures.length > 1 ? figures[1].offsetLeft - figures[0].offsetLeft : 1;
+      var i = Math.round(track.scrollLeft / step);
       if (i !== current) { current = i; mark(); }
     }, 80);
   }, { passive: true });

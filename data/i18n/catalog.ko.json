@@ -38,7 +38,20 @@
   "dish": "식기세척기",
   "sink": "싱크볼·수전",
   "bottle": "세제 보틀 랙",
-  "bin": "휴지통"
+  "bin": "휴지통",
+  "cutlery": "수저 정리함",
+  "hinge": "경첩과 레일",
+  "glass": "와인잔 걸이",
+  "rice": "거울 쌀통",
+  "corner": "코너 수납장",
+  "all": "Eurogold 주방",
+  "wardrobe": "Eurogold 옷장",
+  "hang": "승강식 옷걸이",
+  "shoe": "신발 정리대",
+  "trouser": "바지 걸이",
+  "jewel": "액세서리 트레이",
+  "iron": "붙박이 다리미판",
+  "basket": "개킨 옷 바스켓"
  },
  "products": {
   "gia-bat-nang-ha-dien-nang-canh-eurogold": "리프트업 도어 전동 풀다운 식기 건조대",

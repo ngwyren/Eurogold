@@ -25,10 +25,12 @@
    Ảnh sản phẩm bay từ thẻ sang ảnh lớn ở trang chi tiết (và ngược lại khi Quay lại). */
 @view-transition{navigation:auto}
 .hdr-in{view-transition-name:hdr}   /* đặt trên viên thuốc, không trên .hdr: phần tử có tên này chặn kính bên trong nhìn xuyên ra trang */
-.g-main figure:first-child img:not(.g-bg),.vt-photo{view-transition-name:pimg}   /* .vt-photo: ảnh thẻ được bấm (page-transition.js) */
+/* figure.cur: ảnh đang xem (gallery.js đổi theo). Trước đây luôn là ảnh đầu: xem ảnh 2 rồi Quay lại thì ảnh 1, đang nằm
+   khuất bên trái dải ảnh, bay từ ngoài khung vào thẻ (chủ shop báo 21/12) */
+.g-main figure.cur img:not(.g-bg),.vt-photo{view-transition-name:pimg}   /* .vt-photo: ảnh thẻ được bấm (page-transition.js) */
 /* Ở trang sản phẩm, khi một thẻ "Có thể bạn cần" mang tên pimg thì ảnh lớn của trang nhường tên (mỗi trang chỉ một phần tử
    được mang một tên): ảnh thẻ bay lên thành ảnh lớn của sản phẩm mới, đúng như khi bấm thẻ ở trang danh sách */
-.vt-card .g-main figure:first-child img:not(.g-bg){view-transition-name:none}
+.vt-card .g-main figure.cur img:not(.g-bg){view-transition-name:none}
 /* Viên thuốc đứng yên, hai ảnh chụp cũ và mới mờ chuyển cho nhau cùng nhịp với trang mới (cùng thời lượng, cùng độ trễ). Độ đậm của hai ảnh cộng lại luôn
    đủ 1, nên hai trang cùng tông thì không thấy gì đổi; từ trang sáng về trang chủ nền đen thì viên thuốc đổi tông dần
    theo trang. Trước đây cả hai ảnh hiện nguyên chồng lên nhau: viên thuốc đổi màu ngay từ khung hình đầu. */
@@ -60,10 +62,10 @@
    thanh tab (bấm logo về trang chủ, vào một sản phẩm) thì thanh tab là một phần của trang và lui cùng trang: nếu vẫn
    mang tên riêng, nó nằm lại gần nửa giây trên trang mới như một vệt mờ (lỗi 20/12). */
 .vt-tab .tabbar{view-transition-name:tabbar}
-::view-transition-group(tabbar){animation-duration:.45s;animation-timing-function:var(--spring)}
+::view-transition-group(tabbar){animation-duration:.35s;animation-timing-function:var(--ease-out)}
 @supports (view-transition-group:contain){
   .vt-tab .tabbar{view-transition-group:contain}
-  ::view-transition-group-children(tabbar){overflow:clip;border-radius:999px}
+  ::view-transition-group-children(tabbar){overflow:clip}
   .vt-tab .chip-pill{view-transition-name:chip-pill}
   .vt-tab .chip-pill ~ .chip{view-transition-class:chip}
   .vt-tab .chip-pill ~ a:nth-of-type(1){view-transition-name:chip-1}
@@ -85,12 +87,12 @@
 }
 /* Viên nền trượt như một khối đặc: khung bay tự bo tròn và cắt, hai ảnh chụp (cũ hẹp, mới rộng) phủ kín khung.
    Trước đây ảnh chụp giữ tỉ lệ nên khi khung đổi bề rộng, ảnh cũ phình thành một mảng xám treo dưới hàng tab. */
-::view-transition-group(chip-pill){animation-duration:.45s;animation-timing-function:var(--spring)}
-::view-transition-image-pair(chip-pill){border-radius:999px;overflow:clip;animation:pill-liquid .45s ease-out both}
+/* Trượt thẳng, chậm dần đều, không co giãn: chủ shop thấy kiểu "giọt nước" (dẹt rồi đầy lại) và đường cong lò xo
+   nhìn như nảy (21/12). */
+::view-transition-group(chip-pill){animation-duration:.35s;animation-timing-function:var(--ease-out)}
+::view-transition-image-pair(chip-pill){overflow:clip}
 ::view-transition-old(chip-pill),::view-transition-new(chip-pill){width:100%;height:100%;object-fit:cover}
-/* Như giọt nước: lúc bắt đầu trượt viên nền dẹt và dài ra một chút, tới nơi thì đầy lại */
-@keyframes pill-liquid{28%{scale:1.05 .84}}
-::view-transition-group(*.chip){animation-duration:.45s;animation-timing-function:var(--spring)}
+::view-transition-group(*.chip){animation-duration:.35s;animation-timing-function:var(--ease-out)}
 /* Ở lại cùng một chỗ (html.vt-tab, gắn bởi page-transition.js): đổi tab trong nhóm danh mục, sang trang 2, đổi cách sắp
    xếp, đổi mẫu cùng dòng ở trang sản phẩm. Nội dung mờ chuyển tại chỗ, không trượt lên xuống, vì phần đứng yên (hàng tab,
    ảnh lớn) mà phần còn lại nhảy 14px thì giật. Cùng nhịp với chuyển trang thường ở trên, chỉ bỏ phần trượt. */

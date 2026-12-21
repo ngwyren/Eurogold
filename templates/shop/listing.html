@@ -6,20 +6,43 @@
 {% block canonical_href %}{{ abs_url(request.path) }}{% if page > 1 %}?trang={{ page }}{% endif %}{% endblock %}
 {% block head %}
 {% if cat %}<script type="application/ld+json">{{ breadcrumb_ld([parent] if parent else [], title)|tojson }}</script>{% endif %}
+{% if ward %}
+<link rel="modulepreload" href="{{ asset('js/kitchen3d.js') }}">
+<link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/three.core.js') }}">
+<link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/three.module.js') }}">
+<link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/addons/RoundedBoxGeometry.js') }}">
+{% endif %}
 {% endblock %}
 {% block main %}
+{% if ward and page == 1 %}
+{# Phụ kiện tủ áo: mở đầu nền đen như trang chủ, tiêu đề trắng và tủ áo 3D tràn ngang (assets/js/kitchen3d.js, data-kitchen="tu-ao") #}
+<section class="hero dark" data-tone="dark">
+  <div class="wrap wide hero-top">
+    <h1 id="srTitle"><span class="ln">{% for w in title.split() %}<span class="wd" style="--i:{{ loop.index0 }}">{{ w }}</span>{{ " " if not loop.last }}{% endfor %}</span></h1>
+  </div>
+  <div class="k3 ward" data-kitchen="tu-ao">
+    <canvas class="k3-canvas" aria-hidden="true"></canvas>
+    <a class="k3-tip" href="#" tabindex="-1" aria-hidden="true"><b></b><small></small></a>
+    <ol class="k3-zones" aria-label="{{ _("Các món trong tủ áo") }}">
+      {% for z in ward %}
+      <li><a data-k="{{ z.key }}" href="{{ url_for('shop.category', slug=z.slug) }}">
+        <span class="im"><img src="{{ thumb(z.image) }}" alt="" loading="lazy" decoding="async"></span>
+        <b>{{ z.label }}</b><small>{{ _("%(n)s sản phẩm", n=z.count) }}</small>
+      </a></li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
 <div class="wrap">
-  <nav class="crumbs" aria-label="{{ _("Đường dẫn") }}">
-    <a href="{{ url_for('shop.home') }}">{{ _("Trang chủ") }}</a>
-    {% if parent %}<span aria-hidden="true">/</span><a href="{{ url_for('shop.category', slug=parent.slug) }}">{{ parent.name }}</a>{% endif %}
-    <span aria-hidden="true">/</span><span>{{ title }}</span>
-  </nav>
+  {% if not (ward and page == 1) %}
   <header class="list-head">
     <h1 id="srTitle">{{ title }}</h1>
   </header>
+  {% endif %}
 
   {% if siblings %}
-  <div class="scroller tabbar glass">
+  <div class="scroller tabbar">
   <button class="scroller-btn" type="button" data-dir="-1" tabindex="-1" aria-hidden="true">‹</button>
   <nav class="chips scroller-list" aria-label="{{ _("Danh mục con") }}">
     <span class="chip-pill" aria-hidden="true"></span>
@@ -32,7 +55,7 @@
   </div>
   {% endif %}
 
-  {% if scenes and page == 1 %}
+  {% if scenes and page == 1 and not ward %}
   {# Món này trong gian bếp 3D của trang chủ, chụp sẵn (static/kitchen, chụp lại khi sửa kitchen3d.js) #}
   <div class="scenes{% if scenes|length > 1 %} two{% endif %}">
     {% for s in scenes %}
@@ -80,3 +103,4 @@
   {% endif %}
 </div>
 {% endblock %}
+{% block scripts %}{% if ward and page == 1 %}<script type="module" src="{{ asset('js/kitchen3d.js') }}"></script>{% endif %}{% endblock %}

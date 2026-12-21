@@ -17,26 +17,59 @@ KITCHEN = [
     ("bowl", "Giá bát nâng hạ", "gia-de-bat-dia"),
     ("hood", "Máy hút mùi", "may-hut-mui-bep"),
     ("spice-up", "Giá gia vị nâng hạ", "gia-dao-thot-gia-vi"),
+    ("cutlery", "Khay chia thìa nĩa", "khay-chia-thia-nia"),
     ("pots", "Giá xoong nồi", "gia-xoong-noi-bat-dia"),
     ("spice", "Giá gia vị, chai lọ", "gia-dao-thot-gia-vi"),
     ("hob", "Bếp từ", "bep-dien-tu"),
     ("dish", "Máy rửa bát", "may-rua-bat"),
     ("sink", "Chậu và vòi rửa", "chau-voi-bep"),
     ("bottle", "Giá chai lọ tẩy rửa", "gia-dung-chai-lo-tay-rua"),
+    ("hinge", "Bản lề, ray trượt", "ray-truot-ban-le"),
+    ("glass", "Giá treo ly", "gia-treo-ngoai-treo-ly"),
     ("bin", "Thùng rác", "thung-rac"),
+    ("rice", "Thùng gạo", "thung-gao"),
+    ("corner", "Giá góc liên hoàn", "gia-goc"),
 ]
+
+# Tủ áo 3D ở đầu trang Phụ kiện tủ áo (cùng kitchen3d.js, data-kitchen="tu-ao"): mỗi món dẫn tới một danh mục tủ áo
+WARDROBE = [
+    ("hang", "Giá treo nâng hạ", "gia-mac-quan-ao"),
+    ("shoe", "Giá để giày", "ke-de-do-tu-ao"),
+    ("trouser", "Giá vắt quần âu", "gia-vat-quan-au"),
+    ("jewel", "Khay trang sức", "gia-de-do-trang-suc"),
+    ("basket", "Giỏ đồ gấp", "gio-de-do-quan-ao"),
+    ("iron", "Cầu là âm tủ", "cau-la-quan-ao"),
+]
+WARDROBE_PAGE = "phu-kien-tu-ao"
+
+# Danh mục không có món riêng trong bếp nhưng có món liên quan: ray trượt hiện ở ngăn khay thìa nĩa (ray bi hai bên),
+# chậu và vòi ở chậu rửa, nhóm bếp từ hút mùi ở hai món đó; nhóm phụ kiện tủ bếp lấy ảnh toàn cảnh ("all").
+SCENES_MORE = {
+    "ray-truot-ban-le": ["cutlery"],
+    "chau-voi-bep": [], "chau-rua-bat": ["sink"], "voi-rua-bat": ["sink"],
+    "bep-tu-hut-mui-bep": ["hob", "hood"],
+    "phu-kien-tu-bep": ["all"],
+    # Tủ áo 3D (kitchen3d.js, chỉ chạy khi chụp hình: ?render&scene=tu-ao&open=<món>), một hình cho mỗi danh mục tủ áo
+    "gia-mac-quan-ao": ["hang"], "ke-de-do-tu-ao": ["shoe"], "gia-vat-quan-au": ["trouser"],
+    "gia-de-do-trang-suc": ["jewel"], "cau-la-quan-ao": ["iron"], "gio-de-do-quan-ao": ["basket"],
+}
+LABELS = dict((k, label) for k, label, _ in KITCHEN) | {
+    "all": "Gian bếp Eurogold", "wardrobe": "Tủ áo Eurogold", "hang": "Giá treo nâng hạ", "shoe": "Giá để giày",
+    "trouser": "Giá vắt quần âu", "jewel": "Khay trang sức", "iron": "Cầu là âm tủ", "basket": "Giỏ đồ gấp",
+}
 
 
 def kitchen_scenes(slug):
     """Hình render món trong gian bếp 3D (static/kitchen/<khoá>.jpg, chụp từ kitchen3d.js) cho trang danh mục đó.
     Có danh mục ứng với hai món (giá gia vị: nâng hạ và kéo ra), nên trả về danh sách."""
-    return [{"key": key, "label": i18n.tname("kitchen", key, label)} for key, label, s in KITCHEN if s == slug]
+    keys = [key for key, _, s in KITCHEN if s == slug] + SCENES_MORE.get(slug, [])
+    return [{"key": key, "label": i18n.tname("kitchen", key, LABELS[key])} for key in keys]
 
 
-def kitchen_zones():
+def kitchen_zones(items=KITCHEN):
     cats = catalog.all_categories()
     zones = []
-    for key, label, slug in KITCHEN:
+    for key, label, slug in items:
         c = cats.get(slug)
         if not c:
             continue
@@ -104,7 +137,8 @@ def category(slug):
     group = next((s for s, kids in catalog.MENU if s == slug or slug in kids), None)
     siblings = next((g["children"] for g in catalog.menu() if g["slug"] == group), []) if group else []
     return _listing(catalog.display_name(c), {"cat_ids": catalog.category_ids(c)}, "noi-bat",
-                    cat=c, parent=parent, siblings=siblings, group_slug=group, scenes=kitchen_scenes(slug))
+                    cat=c, parent=parent, siblings=siblings, group_slug=group, scenes=kitchen_scenes(slug),
+                    ward=kitchen_zones(WARDROBE) if slug == WARDROBE_PAGE else None)
 
 
 @bp.route("/khuyen-mai")

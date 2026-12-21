@@ -38,7 +38,20 @@
   "dish": "Dishwasher",
   "sink": "Sink and faucet",
   "bottle": "Detergent bottle rack",
-  "bin": "Waste bin"
+  "bin": "Waste bin",
+  "cutlery": "Cutlery tray",
+  "hinge": "Hinges and runners",
+  "glass": "Stemware rack",
+  "rice": "Mirror rice bin",
+  "corner": "Magic corner unit",
+  "all": "Eurogold kitchen",
+  "wardrobe": "Eurogold wardrobe",
+  "hang": "Pull-down clothes rail",
+  "shoe": "Shoe rack",
+  "trouser": "Trouser rack",
+  "jewel": "Jewellery tray",
+  "iron": "Built-in ironing board",
+  "basket": "Folded clothes basket"
  },
  "products": {
   "gia-bat-nang-ha-dien-nang-canh-eurogold": "Electric lift dish rack with lift-up door",

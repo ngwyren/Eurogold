@@ -1,6 +1,6 @@
 /* ═════ Trang danh sách: danh mục, khuyến mãi, kết quả tìm kiếm ═════
    Template: templates/shop/listing.html. Thẻ sản phẩm: components/card.css. Thanh sắp xếp, phân trang: components/navigation.css. */
-.list-head{display:grid;gap:8px;padding-block:14px 22px}
+.list-head{display:grid;gap:8px;padding-block:36px 22px}   /* 36px: đường dẫn phía trên đã bỏ (21/12) */
 .chips{display:flex;gap:8px;padding-block:4px}
 .sr-cats{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 26px}   /* trang tìm kiếm: danh mục khớp chữ tìm */
 /* Tab danh mục: nền tối của tab đang chọn là phần tử riêng (.chip-pill) neo vào .chip.on bằng CSS anchor.
@@ -18,19 +18,32 @@
 /* Nút "Xem thêm" ở trang tìm kiếm của bản xem thử tĩnh (assets/js/features/search.js) */
 .sr-more{display:flex;justify-content:center;padding-block:40px 8px}
 
-/* ── Thanh tab danh mục (20/12, theo mẫu Floating Pill Nav trên Framer) ──
-   Mọi tab nằm chung một thanh kính lỏng bo tròn (.glass), viên nền tối trượt sau tab đang chọn. Thanh dính dưới đầu
-   trang khi cuộn danh sách: đổi nhóm hàng không cần cuộn ngược lên. Ít tab thì thanh co lại nằm giữa, nhiều tab thì
-   trải hết bề ngang và cuộn bên trong. */
-.tabbar{position:sticky;top:calc(var(--nav-h) + 8px);z-index:var(--z-sticky);width:fit-content;max-width:100%;margin-inline:auto;padding:5px;border-radius:999px}
-.tabbar.glass{--glass-a:.56}
-.tabbar .chips{gap:2px;padding:0;border-radius:999px}
-.tabbar .chip{height:40px;padding:0 18px;box-shadow:none}
-.tabbar .chip:not(.on){background:none}
-@media (hover:hover){.tabbar .chip:not(.on):hover{background:var(--hover)}}
+/* ── Thanh tab danh mục ──
+   21/12: chủ shop thấy thanh kính trắng nổi, viên nền đen và số đếm "chưa sang". Nay chỉ còn chữ trên nền trang: tab
+   thường màu chữ phụ, tab đang chọn màu chữ chính với một gạch mảnh bên dưới (.chip-pill, neo vào tab đang chọn và
+   trượt sang tab mới khi chuyển trang: motion.css), cả hàng đứng trên một đường kẻ tóc. Không dính khi cuộn (chữ trơn
+   đè lên lưới ảnh thì khó đọc), không số đếm. Ít tab thì hàng nằm giữa, nhiều tab thì cuộn ngang, mép mờ (scroller.css). */
+.tabbar{border-bottom:1px solid var(--line)}
+.tabbar .chips{gap:clamp(22px,3vw,36px);padding:0;justify-content:safe center}
+.tabbar .chip{height:50px;padding:0;border-radius:0;background:none;box-shadow:none;color:var(--muted);font-weight:450;letter-spacing:0;
+  transition:color var(--t-hover) ease-out}
+.tabbar .chip:active{transform:none}
+.tabbar .chip.on{background:none;color:var(--fg)}
+.tabbar .chip small{display:none}
+@media (hover:hover){.tabbar .chip:not(.on):hover{color:var(--fg);box-shadow:none}}
+@supports (anchor-name:--a) and (position-anchor:--a){
+  .tabbar .chip-pill{top:auto;bottom:anchor(bottom);height:1.5px;border-radius:0}
+}
+@supports not ((anchor-name:--a) and (position-anchor:--a)){
+  .tabbar .chip.on{box-shadow:inset 0 -1.5px 0 var(--fg)}
+}
 
 /* Hình món trong gian bếp 3D (trang danh mục ứng với một món của bếp ở trang chủ). Nền đêm như khung bếp, ảnh
    vừa khung không bị cắt. Hai món cùng danh mục (giá gia vị) thì đặt cạnh nhau. */
+/* Tủ áo 3D (trang Phụ kiện tủ áo): mở đầu nền đen như trang chủ (.hero, pages/home.css; .k3, pages/kitchen.css).
+   Tủ áo hẹp hơn gian bếp (3 m, cao 2.4 m) nên khung vẽ trên điện thoại cao hơn để tủ hiện trọn mà không quá nhỏ */
+@media (max-width:809px){.ward .k3-canvas{height:82vw}}
+.hero + .wrap .tabbar{margin-top:clamp(12px,2vw,24px)}
 .scenes{display:grid;gap:10px;max-width:760px;margin:18px auto 8px}
 .scenes.two{grid-template-columns:1fr 1fr}
 .scene{margin:0;aspect-ratio:1600/992;border-radius:var(--r);corner-shape:var(--smooth);overflow:clip;background:var(--night)}

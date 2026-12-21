@@ -99,9 +99,12 @@ class PagesTest(StoreTest):
         self.assertEqual(list(groups), [s for s, _ in catalog.MENU])           # đủ 5 nhóm, đúng thứ tự menu
         self.assertEqual(groups, {s: kids for s, kids in catalog.MENU})       # mục con nào cũng có hàng
         # Đường dẫn danh mục dùng tên gọn như menu, không phải tên gốc ("Giá dao thớt – Gia vị")
+        # (đường dẫn hiện trên trang đã bỏ 21/12, chỉ còn dữ liệu cấu trúc cho máy tìm kiếm)
         page = self.text(self.client.get("/sp/gia-gia-vi-hop-eurogold"))
-        crumbs = re.search(r'<nav class="crumbs".*?</nav>', page, re.S).group(0)
-        self.assertIn("Giá dao thớt, gia vị", crumbs)
+        self.assertNotIn('class="crumbs"', page)
+        import json
+        names = json.dumps([json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)], ensure_ascii=False)
+        self.assertIn('"name": "Giá dao thớt, gia vị"', names)
 
     def test_seed_marks_best_sellers(self):
         import json
@@ -170,9 +173,7 @@ class PagesTest(StoreTest):
 
     def test_category_crumbs_use_menu_names(self):
         page = self.text(self.client.get("/danh-muc/bep-dien-tu"))
-        crumbs = re.search(r'<nav class="crumbs".*?</nav>', page, re.S).group(0)
-        self.assertIn(">Bếp từ, hút mùi</a>", crumbs)
-        self.assertNotIn("&amp;", crumbs)                                   # tên gốc: "Bếp Từ &amp; Hút Mùi"
+        self.assertNotIn('class="crumbs"', page)                            # chủ shop bỏ đường dẫn trên trang (21/12)
         import json
         ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S).group(1))
         self.assertEqual(ld["itemListElement"][1]["name"], "Bếp từ, hút mùi")   # dữ liệu cấu trúc cũng dùng tên gọn

@@ -10,10 +10,11 @@
   "telephone": b.phone, "email": cfg.EMAIL, "url": abs_url("/"), "parentOrganization": {"@id": abs_url("/#org")},
   "address": {"@type": "PostalAddress", "streetAddress": b.address, "addressRegion": b.city, "addressCountry": "VN"}}) %}{% endfor %}
 <script type="application/ld+json">{{ {"@context": "https://schema.org", "@graph": graph}|tojson }}</script>
-{# Gian bếp 3D: nạp trước Three.js (cũng để bản xuất tĩnh chép kèm các file này) #}
+{# Gian bếp 3D: nạp trước Three.js và kitchen3d.js ngay từ đầu trang, cùng lúc (không chờ file này tải xong mới biết cần
+   file kia); cũng để bản xuất tĩnh chép kèm các file này. RoomEnvironment đã bỏ (21/12: ánh sáng studio tự dựng). #}
+<link rel="modulepreload" href="{{ asset('js/kitchen3d.js') }}">
 <link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/three.core.js') }}">
 <link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/three.module.js') }}">
-<link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/addons/RoomEnvironment.js') }}">
 <link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/addons/RoundedBoxGeometry.js') }}">
 {% endblock %}
 {% block main %}
