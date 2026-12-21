@@ -1317,38 +1317,54 @@ function start(root) {
       ward.add(at(rbox(0.26, 0.2, 0.12, cloth('#1b1b1d'), 0.03), -0.2, 0.51 + 0.1, 0.3), at(rbox(0.3, 0.18, 0.28, cloth('#1f2023'), 0.01), 0.2, 0.51 + 0.09, 0.28));
       stack(-0.22, 0.1, 0.28, ['#e9e4d8', '#c7c0b2', '#9b8f7d']); stack(0.2, 0.1, 0.28, ['#2b2d33', '#5a6170', '#e9e4d8']);
     }
-    /* 6. Cầu là gấp ngang âm tủ (khoang giữa, tầm hông, ngay dưới kệ 0.98 m): mở thì mặt cầu chạy ra rồi nửa trước lật
-          mở thành tấm dài, trên có bàn là. */
+    /* 6. Cầu là gấp ngang âm tủ (khoang giữa, tầm hông, ngay dưới kệ 0.98 m), theo ảnh sản phẩm: một ngăn kéo hẹp bằng
+          mặt cầu, mặt cầu gấp đôi nằm trên. Mở: kéo ngăn ra, rồi nửa trên lật qua bản lề ở đầu ngăn, mở thành tấm dài
+          chìa ra trước. Mặt cầu nằm cao hơn mặt ngăn kéo nên khi mở đè lên trên, không xuyên qua (chủ shop 21/12: bản
+          trước mặt ngăn rộng cả khoang, nằm ngang dưới mặt cầu như một thanh cắt ngang, bàn là bị lật úp giữa hai nửa). */
     {
-      const cx = 0, y = 0.84;
-      const front = at(rbox(0.95, 0.036, 0.02, M.front, 0.004), cx, y + 0.008, WD - 0.01);
-      front.add(at(rbox(0.3, 0.006, 0.012, M.steel, 0.003), 0, 0.002, 0.014));
-      ward.add(front, at(rbox(0.975, 0.02, WD - 0.03, M.front, 0.003), cx, y - 0.01, (WD - 0.03) / 2));
+      const cx = 0, y = 0.84, W = 0.42, D = 0.5, Y = 0.07;                         // Y: mặt dưới tấm cầu, cao hơn mặt ngăn
+      ward.add(at(rbox(0.975, 0.02, WD - 0.03, M.front, 0.003), cx, y - 0.01, (WD - 0.03) / 2));
       const fabric = cloth('#e9e3d6');
       const slide = new THREE.Group();
-      slide.add(at(rbox(0.36, 0.02, 0.5, fabric, 0.01), 0, 0.036, -0.25), at(rbox(0.32, 0.012, 0.48, anth, 0.004), 0, 0.02, -0.25));
-      const flap = at(new THREE.Group(), 0, 0.036, 0);                                      // nửa trước, bản lề ở đầu nửa sau
-      flap.add(at(rbox(0.36, 0.02, 0.5, fabric, 0.01), 0, 0, 0.25), at(rbox(0.32, 0.012, 0.46, anth, 0.004), 0, -0.016, 0.25));
-      const iron = at(new THREE.Group(), 0.04, 0.012, 0.25);
+      // Ngăn kéo: đáy, hai thành, mặt trước có tay nắm (đầu ngăn ở z = 0)
+      slide.add(at(rbox(W, 0.01, D, anth, 0.003), 0, 0.005, -D / 2));
+      for (const s of [-1, 1]) slide.add(at(rbox(0.012, 0.05, D, anth, 0.003), s * (W / 2 - 0.006), 0.025, -D / 2));
+      const face = at(rbox(W, 0.055, 0.018, M.front, 0.004), 0, 0.0275, -0.009);
+      face.add(at(rbox(0.16, 0.006, 0.012, M.steel, 0.003), 0, 0.008, 0.013));
+      slide.add(face);
+      // Nửa sau mặt cầu: nằm yên trên ngăn; nửa trước: bản lề ở đầu ngăn, gập úp lên nửa sau khi đóng
+      slide.add(at(rbox(W - 0.06, 0.012, D - 0.02, anth, 0.004), 0, Y - 0.006, -D / 2), at(rbox(W - 0.04, 0.02, D, fabric, 0.01), 0, Y + 0.01, -D / 2));
+      const flap = at(new THREE.Group(), 0, Y + 0.02, 0);
+      flap.add(at(rbox(W - 0.04, 0.02, D, fabric, 0.01), 0, -0.01, D / 2), at(rbox(W - 0.06, 0.012, D - 0.04, anth, 0.004), 0, -0.026, D / 2));
+      slide.add(flap);
+      const Z0 = WD - 0.01, OUT = 0.42;
+      slide.position.set(cx, y, Z0);
+      ward.add(slide);
+      // Bàn là đặt trên kệ cạnh ngăn, không nằm trên mặt cầu (mặt cầu gập lại thì không có chỗ)
+      const iron = at(new THREE.Group(), cx + 0.33, y, 0.3);
       iron.add(at(rbox(0.11, 0.02, 0.2, M.steel, 0.008), 0, 0.01, 0));
       const top = at(new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, HALF), cloth('#d9733a')), 0, 0.02, -0.01);
-      top.scale.set(0.055, 0.06, 0.1);
+      top.scale.set(0.055, 0.06, 0.1); top.castShadow = true;
       iron.add(top, at(rbox(0.03, 0.05, 0.1, cloth('#f3f1ec'), 0.012), 0, 0.08, -0.02));
-      flap.add(iron);
-      slide.add(flap);
-      slide.position.set(cx, y, 0.5);
-      ward.add(slide);
+      iron.rotation.y = -0.5;
+      ward.add(iron);
+      /* Hai nhịp (kéo ngăn, lật mặt cầu) phải chia theo thời gian thật. t của món tiến theo hàm mũ: mở thì 40% đầu xong
+         trong chưa tới 0.1 s, nên trước đây ngăn bật ra tức thì rồi mặt cầu lật chậm rì ở đoạn đuôi (chủ shop 21/12: mở
+         chưa mượt). u đổi t về thời gian đã trôi (0 tới 1, đều theo thời gian, mở và đóng mỗi chiều một công thức), rồi
+         mỗi nhịp chạy chậm-nhanh-chậm, nhịp sau gối lên cuối nhịp trước. */
+      const inOut = v => v < 0.5 ? 4 * v * v * v : 1 - Math.pow(2 - 2 * v, 3) / 2;
+      let prev = 0;
       const open = t => {
-        const a = ease(clamp01(t * 1.5)), b = ease(clamp01(t * 1.6 - 0.6));
-        front.position.z = WD - 0.01 + 0.5 * a;
-        slide.position.z = 0.5 + 0.5 * a;
-        flap.rotation.x = Math.PI * (1 - b);
-        flap.position.y = 0.036 + 0.026 * (1 - b);
+        const u = t >= prev ? clamp01(Math.log(1 - 0.999 * t) / Math.log(0.001)) : clamp01(1 + Math.log(Math.max(t, 0.001)) / Math.log(1000));
+        prev = t;
+        const a = inOut(clamp01(u / 0.5)), b = inOut(clamp01((u - 0.38) / 0.62));
+        slide.position.z = Z0 + OUT * a;
+        flap.rotation.x = -Math.PI * (1 - b);                                    // gập úp về phía sau, mở ra trước
       };
       open(0);
       zone('iron', {
-        hit: [cx - 0.5, 0.8, cx + 0.5, 1.0, FZ],
-        edges: [[front, 0.95, 0.036, 0.02]],
+        hit: [cx - 0.5, 0.82, cx + 0.5, 0.97, FZ],
+        edges: [[slide, W, 0.12, D, 0, 0.06, -D / 2]],                                  // bao cả mặt cầu gập, không cắt ngang
         frame: [1.9, 1.35], tilt: 0.5, drop: 0.1,
         open,
       });
