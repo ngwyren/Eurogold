@@ -1015,7 +1015,7 @@ function start(root) {
   }
 
   /* Giá nâng hạ trong tủ trên: hai tầng rổ nan có khay hứng, hai má trắng hai bên, thanh tay kéo phía trước.
-     Mở: giá ra trước cho khỏi đáy tủ rồi mới hạ xuống (như cơ cấu thật), không đi xuyên qua đáy tủ. */
+     Mở: giá treo trên tay đòn (lift() bên dưới), ra trước cho khỏi đáy tủ rồi mới hạ xuống, không xuyên đáy tủ. */
   const LIFT_Y = 1.478, LIFT_Z = 0.17;
   const liftRack = (w, d) => {
     const g = new THREE.Group();
@@ -1024,9 +1024,52 @@ function start(root) {
     g.add(at(rbox(w * 0.5, 0.012, 0.012, M.steel, 0.005), 0, 0.03, d / 2 + 0.022));
     return g;
   };
-  const liftTo = (rack, x, t, down) => {
-    const u = clamp01(t * 1.25 - 0.25);
-    rack.position.set(x, LIFT_Y - down * ease(clamp01(u * 1.7 - 0.7)), LIFT_Z + 0.31 * ease(clamp01(u * 1.7)));
+  /* Cơ cấu nâng hạ (22/12, chủ shop: "sao nó không có mấy cái khớp cơ khí"): mỗi bên hai cánh tay đòn song song
+     (hình bình hành) bắt vào vách tủ ở gần mép trước, đầu kia bắt vào má giá; một ty hơi (thân ống, cần đẩy) từ vách
+     tủ đỡ cánh tay trên. Giá luôn nằm ngang, đi theo cung tròn bán kính LIFT_R: lúc đầu hơi nhấc lên và ra trước (lưng
+     giá qua khỏi mép đáy tủ rồi mới xuống), sau đó hạ xuống trước mặt tủ, cánh tay gần nằm ngang.
+     Hình học (mặt cắt z, y): tâm cung O, góc tay đòn φ từ -A (giá trong tủ) tới φ1 (giá hạ đủ `down`).
+     R sin A = 0.15: ở φ = A giá ra trước 0.30 m (lưng giá vừa qua mép tủ) mà cao đúng như lúc đầu. */
+  const LIFT_R = 0.34, LIFT_A = Math.asin(0.15 / LIFT_R), LIFT_ATT = [0.45, 0.33];   // chỗ bắt tay đòn trên má giá (cao)
+  const lift = (rack, x, RW, wallX, down) => {
+    const cosA = Math.cos(LIFT_A), end = Math.acos(cosA - down / LIFT_R);
+    const oz = LIFT_Z + LIFT_R * Math.sin(LIFT_A), oy = LIFT_Y - LIFT_R * cosA;      // tâm cung của gốc giá
+    const armX = RW / 2 + 0.026, gasX = armX + 0.012, arms = [], gas = [];
+    const rivet = new THREE.CylinderGeometry(0.011, 0.011, 0.016, 16);
+    for (const s of [-1, 1]) {
+      kitchen.add(at(rbox(0.006, 0.2, 0.06, M.steelDark, 0.002), x + s * (wallX - 0.003), oy + 0.39, oz));        // bát bắt tay đòn trên vách tủ
+      for (const ay of LIFT_ATT) {
+        const arm = at(new THREE.Group(), x + s * armX, oy + ay, oz);
+        arm.add(at(rbox(0.008, LIFT_R + 0.03, 0.032, M.steel, 0.003), 0, LIFT_R / 2, 0));
+        for (const y of [0, LIFT_R]) { const r = at(new THREE.Mesh(rivet, M.steel), 0, y, 0); r.rotation.z = HALF; arm.add(r); }
+        kitchen.add(arm);
+        arms.push(arm);
+      }
+      // Ty hơi: gốc bắt vào vách tủ phía sau dưới, đầu cần đẩy bắt vào giữa cánh tay trên
+      const base = at(new THREE.Group(), x + s * gasX, oy + 0.35, 0.07);
+      kitchen.add(at(rbox(0.006, 0.04, 0.04, M.steelDark, 0.002), x + s * (wallX - 0.003), oy + 0.35, 0.07));
+      const body = at(new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.15, 14), M.front), 0, 0.075, 0);
+      const rodGeo = new THREE.CylinderGeometry(0.0035, 0.0035, 1, 10);
+      rodGeo.translate(0, 0.5, 0);
+      const rod = new THREE.Mesh(rodGeo, M.steel);
+      body.castShadow = rod.castShadow = true;
+      base.add(body, rod);
+      kitchen.add(base);
+      gas.push({ base, rod });
+    }
+    const tip = new THREE.Vector2();
+    return t => {
+      const u = clamp01(t * 1.25 - 0.25), phi = -LIFT_A + (LIFT_A + end) * ease(u);
+      const sz = Math.sin(phi), cy = Math.cos(phi);
+      rack.position.set(x, oy + LIFT_R * cy, oz + LIFT_R * sz);
+      arms.forEach(a => { a.rotation.x = phi; });
+      tip.set(oz + 0.6 * LIFT_R * sz, oy + LIFT_ATT[0] + 0.6 * LIFT_R * cy);                     // điểm đẩy trên cánh tay trên
+      gas.forEach(({ base, rod }) => {
+        const dz = tip.x - base.position.z, dy = tip.y - base.position.y;
+        base.rotation.x = Math.atan2(dz, dy);
+        rod.scale.y = Math.hypot(dz, dy);
+      });
+    };
   };
   {
     // Giá bát nâng hạ: cánh tủ lật lên quanh mép trên; tầng trên đĩa dựng xếp hàng, tầng dưới bát úp và cốc
@@ -1037,6 +1080,8 @@ function start(root) {
     hinge.add(f);
     kitchen.add(hinge);
     const RW = w - 0.14, rack = at(liftRack(RW, 0.26), x, LIFT_Y, LIFT_Z), k = kit();
+    const mech = lift(rack, x, RW, w / 2 - 0.018, 0.3);
+    mech(0);
     for (let i = 0; i < 13; i++) k.plate(-0.3 + i * 0.05, 0.33 + 0.076, 0, 0.068, { rx: HALF, ry: 1.1, order: 'YXZ' });
     [-0.3, -0.15, 0, 0.15].forEach(dx => k.bowl(dx, 0.03 + 0.058, 0.01, 0.07, { rx: Math.PI }));
     [0.27, 0.34].forEach(dx => k.cup(dx, 0.03 + 0.088, 0.02, { rx: Math.PI }));
@@ -1045,8 +1090,8 @@ function start(root) {
     zone('bowl', {
       hit: [x - w / 2, UP_Y, x + w / 2, UP_TOP, UP_Z + 0.02],
       edges: [[f, w, h, 0.02]],
-      dur: 2.2,
-      open: t => { hinge.rotation.x = -1.35 * ease(Math.min(1, t * 1.25)); liftTo(rack, x, t, 0.3); },
+      dur: 2.2, drop: 0.2,                                                         // giá hạ xuống: nhìn thấp hơn cho đủ hai tầng
+      open: t => { hinge.rotation.x = -1.35 * ease(Math.min(1, t * 1.25)); mech(t); },
     });
   }
   {
@@ -1088,6 +1133,8 @@ function start(root) {
     hinge.add(f);
     kitchen.add(hinge);
     const RW = w - 0.14, rack = at(liftRack(RW, 0.24), x, LIFT_Y, LIFT_Z), k = kit();
+    const mech = lift(rack, x, RW, 0.432, 0.2);                                       // vách trong: hông tủ trái và vách ngăn phải
+    mech(0);
     const spices = [C.red, C.mustard, C.pepper, C.sage, C.cream, C.olive, C.pasta, C.red, C.mustard];
     for (let i = 0; i < 9; i++) {
       k.jar(-0.3 + i * 0.075, 0.036, 0.05, 0.03, 0.11, spices[i], i % 3 ? C.white : C.black);
@@ -1101,7 +1148,7 @@ function start(root) {
       hit: [x - w / 2, UP_Y, x + w / 2, UP_TOP, UP_Z + 0.02],
       edges: [[f, w, h, 0.02]],
       dur: 2.2,
-      open: t => { hinge.rotation.y = -1.6 * ease(Math.min(1, t * 1.2)); liftTo(rack, x, t, 0.2); },
+      open: t => { hinge.rotation.y = -1.6 * ease(Math.min(1, t * 1.2)); mech(t); },
     });
   }
   {
