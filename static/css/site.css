@@ -883,10 +883,6 @@ main:has(> .visit:last-child) + .ftr{margin-top:0;border-top:1px solid var(--lin
    Tủ áo hẹp hơn gian bếp (3 m, cao 2.4 m) nên khung vẽ trên điện thoại cao hơn để tủ hiện trọn mà không quá nhỏ */
 @media (max-width:809px){.ward .k3-canvas{height:82vw}}
 .hero + .wrap .tabbar{margin-top:clamp(12px,2vw,24px)}
-.scenes{display:grid;gap:10px;max-width:760px;margin:18px auto 8px}
-.scenes.two{grid-template-columns:1fr 1fr}
-.scene{margin:0;aspect-ratio:1600/992;border-radius:var(--r);corner-shape:var(--smooth);overflow:clip;background:var(--night)}
-.scene img{display:block;width:100%;height:100%;object-fit:contain}
 
 /* ── assets/css/pages/product.css ── */
 /* ═════ Trang sản phẩm: thư viện ảnh, thông tin, chọn phân loại, mua, mô tả, thanh mua nhanh ═════
