@@ -1167,25 +1167,93 @@ function start(root) {
       ward.add(strip, glow, spot, spot.target);
       dimmers.push(k => { mat.color.lerpColors(LED_OFF, lit, k); glow.material.opacity = 0.5 * k; wash.material.opacity = 0.16 * k; spot.intensity = 2.4 * k; });
     }
-    const shelf = (cx, y, w = 0.975) => ward.add(at(rbox(w, 0.025, WD - 0.03, M.front, 0.003), cx, y, (WD - 0.03) / 2));
+    /* Bóng góc (22/12): chỗ hai mặt gỗ gặp nhau (mặt kệ với lưng tủ, kệ với vách) tối dần như ánh sáng thật khó lọt
+       vào góc; đồ đặt trên kệ có vệt bóng mềm sát chân. Không tính bóng thật cho mỗi góc (nặng trên điện thoại): một ảnh
+       dải tối mờ dần vẽ bằng canvas, dán lên các mặt ấy. */
+    const AOT = paint(8, 64, (g, w, h) => {
+      const v = g.createLinearGradient(0, 0, 0, h);
+      v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(0.35, 'rgba(0,0,0,0.45)'); v.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = v; g.fillRect(0, 0, w, h);
+    });
+    AOT.wrapS = AOT.wrapT = THREE.ClampToEdgeWrapping;
+    const BLOB = paint(64, 64, (g, w, h) => {
+      const r = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2);
+      r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(0.55, 'rgba(0,0,0,0.7)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = r; g.fillRect(0, 0, w, h);
+    });
+    const aoMat = op => new THREE.MeshBasicMaterial({ map: AOT, transparent: true, opacity: op, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    const AO_FLOOR = aoMat(0.6), AO_WALL = aoMat(0.5), AO_BLOB = new THREE.MeshBasicMaterial({ map: BLOB, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    const BACK = 0.0162;                                                   // mặt trước của lưng gỗ
+    // rz: hướng tối của dải (0: tối ở cạnh trên của tấm, π: tối ở cạnh dưới)
+    const aoPlane = (w, h, mat, x, y, z, rx = 0, rz = 0) => { const o = at(new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat), x, y, z); o.rotation.set(rx, 0, rz); o.renderOrder = 1; ward.add(o); return o; };
+    const aoShelf = (cx, top, w) => {
+      aoPlane(w, 0.2, AO_FLOOR, cx, top + 0.0008, BACK + 0.1, -HALF);                     // mặt kệ, tối sát lưng tủ
+      aoPlane(w, 0.14, AO_WALL, cx, top + 0.07, BACK + 0.0008, 0, Math.PI);                // lưng tủ ngay trên mặt kệ
+    };
+    const blob = (x, y, z, w, d) => { const o = aoPlane(w * 1.25, d * 1.3, AO_BLOB, x, y + 0.0008, z, -HALF); return o; };
+    const shelf = (cx, y, w = 0.975) => { ward.add(at(rbox(w, 0.025, WD - 0.03, M.front, 0.003), cx, y, (WD - 0.03) / 2)); aoShelf(cx, y + 0.0125, w); aoPlane(w, 0.06, AO_WALL, cx, y - 0.0125 - 0.03, BACK + 0.0008); };
     const SPLIT = 1.1;                                  // vách chia khoang phải: tháp giày (0.5–1.1), cột kệ (1.1–1.5)
+    for (const cx of [-1, 0, 1]) {
+      aoShelf(cx, 0.1, 0.975);
+      for (const s of [-1, 1]) aoPlane(WH - 0.12, 0.07, AO_WALL, cx + s * (0.4875 - 0.035), 0.1 + (WH - 0.12) / 2, BACK + 0.0008, 0, -s * HALF);   // góc lưng tủ với vách (tối về phía vách)
+    }
+    for (const s of [-1, 1]) aoPlane(WH - 0.17, 0.05, AO_WALL, SPLIT + s * 0.035, 0.1 + (WH - 0.17) / 2, BACK + 0.0008, 0, s * HALF);
     ward.add(at(rbox(0.02, WH - 0.17, WD - 0.03, M.front, 0.003), SPLIT, 0.1 + (WH - 0.17) / 2, (WD - 0.03) / 2));
     // Chồng đồ gấp: mỗi lớp lệch nhau một chút như gấp tay
-    const stack = (x, y, z, cols, w = 0.32, d = 0.27) => cols.forEach((c, i) => {
+    const stack = (x, y, z, cols, w = 0.32, d = 0.27) => (blob(x, y, z, w, d), cols).forEach((c, i) => {
       const b = at(rbox(w, 0.05, d, cloth(c), 0.018), x + ((i * 37) % 5 - 2) * 0.004, y + 0.025 + i * 0.05, z + ((i * 23) % 3 - 1) * 0.005);
       ward.add(b);
     });
-    // Áo sơ mi trên mắc: thân, hai tay, cổ, mắc gỗ có móc. Gốc toạ độ: chỗ móc gác lên thanh treo
+    /* Áo trên mắc (22/12, nâng cấp đồ họa): trước là tấm phẳng, giờ có dáng thật. Thân áo vẽ theo đường may: cổ, vai
+       xuôi, nách, vạt dưới cong; hai tay áo rời, buông dọc thân; cổ bẻ hai vạt nhọn, nẹp khuy và hàng khuy. Áo dài (long)
+       có ve áo rộng thay cho cổ sơ mi. Lưới thân và tay áo dựng một lần cho mỗi độ dài rồi dùng chung.
+       Gốc toạ độ: chỗ móc gác lên thanh treo; mắc gỗ cong theo vai áo. */
     const hangerMat = M.wood;
+    const T = -0.078, SH = -0.118, NECK = 0.062, SHW = 0.2;                       // cổ, vai, nửa rộng cổ, nửa rộng vai
+    const slab = (shape, d = 0.02) => new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: true, bevelThickness: 0.006,
+      bevelSize: 0.006, bevelSegments: 2, curveSegments: 6 }).translate(0, 0, -d / 2);
+    const shirtGeo = new Map(), shirtParts = L => {
+      if (!shirtGeo.has(L)) {
+        const hem = -0.07 - L, b = new THREE.Shape();
+        b.moveTo(-NECK, T); b.lineTo(-SHW, SH); b.quadraticCurveTo(-0.188, SH - 0.05, -0.178, SH - 0.13);
+        const tail = L > 0.7 ? 0.012 : 0.05;                                        // vạt sơ mi cong; áo dài vạt gần thẳng
+        b.lineTo(-0.18, hem + tail); b.quadraticCurveTo(0, hem - tail, 0.18, hem + tail);
+        b.lineTo(0.178, SH - 0.13); b.quadraticCurveTo(0.188, SH - 0.05, SHW, SH); b.lineTo(NECK, T);
+        b.quadraticCurveTo(0, T - 0.045, -NECK, T);
+        const Ls = L * (L > 0.7 ? 0.7 : 0.78), sl = new THREE.Shape();                         // tay áo: rộng ở vai, thon dần tới cổ tay
+        sl.moveTo(-0.034, 0); sl.quadraticCurveTo(0, 0.012, 0.03, -0.004); sl.lineTo(0.027, -Ls); sl.lineTo(-0.026, -Ls);
+        const col = new THREE.Shape();                                              // một vạt cổ, nhọn chĩa xuống
+        col.moveTo(0, 0.008); col.lineTo(0.058, 0.0); col.lineTo(0.012, -0.06); col.quadraticCurveTo(0.002, -0.03, 0, 0.008);
+        shirtGeo.set(L, { body: slab(b), sleeve: slab(sl, 0.016), collar: slab(col, 0.004), Ls });
+      }
+      return shirtGeo.get(L);
+    };
+    const btnGeo = new THREE.CylinderGeometry(0.0045, 0.0045, 0.003, 10).rotateX(HALF);
+    const btnMat = new THREE.MeshStandardMaterial({ color: '#e9e6df', roughness: 0.3 });
     const shirt = (c, long = 0) => {
-      const g = new THREE.Group(), m = cloth(c), L = 0.62 + long;
-      g.add(at(rbox(0.4, L, 0.028, m, 0.013), 0, -0.07 - L / 2, 0));
-      for (const s of [-1, 1]) { const sl = at(rbox(0.085, L * 0.78, 0.024, m, 0.011), s * 0.215, -0.1 - L * 0.39, 0); sl.rotation.z = s * 0.1; g.add(sl); }
-      g.add(at(rbox(0.13, 0.045, 0.034, m, 0.01), 0, -0.085, 0.004));
-      g.add(at(rbox(0.42, 0.014, 0.014, hangerMat, 0.006), 0, -0.07, 0));
+      const g = new THREE.Group(), m = cloth(c), L = 0.62 + long, P = shirtParts(L);
+      const mesh = (geo, mat = m) => { const o = new THREE.Mesh(geo, mat); o.castShadow = o.receiveShadow = true; return o; };
+      g.add(mesh(P.body));
+      for (const s of [-1, 1]) {
+        const sl = at(mesh(P.sleeve), s * (SHW - 0.018), SH - 0.004, 0.012);
+        sl.rotation.z = s * 0.07; g.add(sl);
+        const cl = at(mesh(P.collar), s * 0.004, T + 0.004, 0.02);
+        cl.scale.x = s * (long ? 1.5 : 1); cl.scale.y = long ? 2.4 : 1; g.add(cl);
+      }
+      if (!long) {
+        g.add(at(rbox(0.026, L - 0.07, 0.006, m, 0.002), 0, T - 0.04 - (L - 0.07) / 2, 0.017));   // nẹp khuy
+        for (let i = 0; i < 6; i++) g.add(at(new THREE.Mesh(btnGeo, btnMat), 0, T - 0.07 - i * (L - 0.12) / 5.5, 0.021));
+      } else {
+        for (let i = 0; i < 2; i++) g.add(at(new THREE.Mesh(btnGeo, btnMat), 0.015, T - 0.27 - i * 0.12, 0.02));
+      }
+      // Mắc gỗ: hai nửa xuôi theo vai, móc thép ở giữa
+      for (const s of [-1, 1]) {
+        const arm = at(rbox(0.205, 0.016, 0.014, hangerMat, 0.006), s * 0.1, (T + SH) / 2 + 0.006, 0);
+        arm.rotation.z = s * Math.atan2(SH - T, SHW - NECK) * 0.8; g.add(arm);
+      }
       const hook = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.003, 6, 16, Math.PI * 1.3), M.steel);
       hook.position.set(0, -0.02, 0); hook.rotation.z = -0.3;
-      g.add(hook, at(rodMesh(0.05), 0, -0.045, 0));
+      g.add(hook, at(rodMesh(0.045), 0, -0.048, 0));
       return g;
     };
     function rodMesh(len) { return new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, len, 6), M.steel); }
@@ -1320,7 +1388,11 @@ function start(root) {
       ['#2a2c31', '#4b5262', '#8b7f6c', '#1d2230', '#6e6a63', '#2a2c31', '#a59a86'].forEach((c, i) => {
         const x = -0.36 + i * 0.12;
         g.add(at(rbox(0.016, 0.016, 0.44, leather, 0.007), x, 0.004, 0));
-        g.add(at(rbox(0.012, 0.25, 0.3, cloth(c), 0.005), x - 0.012, -0.12, 0.02), at(rbox(0.012, 0.2, 0.3, cloth(c), 0.005), x + 0.012, -0.1, 0.02));
+        // Quần vắt qua thanh: vải ôm lấy thanh (nếp gập tròn), hai ống buông hai bên, hơi xoè ra như vải có độ dày
+        const m = cloth(c), fold = at(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.3, 12, 1, false, HALF, Math.PI), m), x, 0.004, 0.02);
+        fold.rotation.set(HALF, 0, 0); fold.castShadow = true; g.add(fold);
+        const a = at(rbox(0.01, 0.25, 0.3, m, 0.004), x - 0.012, -0.12, 0.02), b = at(rbox(0.01, 0.2, 0.3, m, 0.004), x + 0.012, -0.096, 0.02);
+        a.rotation.z = -0.07; b.rotation.z = 0.06; g.add(a, b);
       });
       g.position.set(-1, 0.8, 0.27);
       ward.add(g);
