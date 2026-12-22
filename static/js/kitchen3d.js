@@ -340,9 +340,15 @@ function start(root) {
   const BASE_Y = 0.1, BASE_TOP = 0.86, FRONT_Z = 0.6;
   // Thân tủ dưới gồm hai nửa, chừa hốc rộng 0.6 ở giữa (x từ 0 tới 0.6) cho khoang máy rửa bát
   // Riêng tủ dưới chậu (x 0.6 tới 1.4) là thùng rỗng, dựng ở phần món "bottle": mở cánh thấy được bên trong
-  [[-0.85, 1.7], [1.85, 0.9]].forEach(([x, w]) => kitchen.add(at(rbox(w, BASE_TOP - BASE_Y, 0.57, M.body, 0.002), x, (BASE_Y + BASE_TOP) / 2, 0.285)));
+  /* Tủ dưới rỗng (22/12, chủ shop: "bên trong phải có không gian trống"): mỗi khoang có món kéo ra là một thùng tủ
+     (lưng, hai hông, đáy, nóc), không còn là khối đặc. Trước đây khối đặc: mặt cánh mờ đi thì sau nó là một mặt phẳng
+     đặc, ngăn kéo như trồi ra từ trong vách. Riêng khoang lò nướng giữ khối đặc (lò lấp kín khoang). */
+  kitchen.add(at(rbox(0.6, BASE_TOP - BASE_Y, 0.57, M.body, 0.002), -0.3, (BASE_Y + BASE_TOP) / 2, 0.285));
+  for (const [x, w] of [[-1.3, 0.8], [-0.75, 0.3], [1.625, 0.45], [2.075, 0.45]]) kitchen.add(at(carcass(w, BASE_TOP - BASE_Y, 0.57), x, (BASE_Y + BASE_TOP) / 2, 0));
   kitchen.add(at(rbox(5.2, BASE_Y, 0.52, M.body, 0.002), 0.3, BASE_Y / 2, 0.26));        // chân tủ tới hết tủ giá góc (x 2.9)
-  kitchen.add(at(rbox(4.64, 0.04, 0.64, M.stone, 0.004), 0.6, BASE_TOP + 0.02, 0.32));
+  // Mặt đá từ hông tủ kho cao (x -1.7) tới hết tủ góc (x 2.92). Trước đây mép trái ở -1.72: lấn 2 cm vào tủ kho cao,
+  // nhìn từ bên phải thấy mặt đá cắm xuyên qua mép cánh tủ cao (chủ shop 22/12)
+  kitchen.add(at(rbox(4.62, 0.04, 0.64, M.stone, 0.004), 0.61, BASE_TOP + 0.02, 0.32));
   kitchen.add(at(rbox(4.0, 0.55, 0.012, M.splash, 0.002), 0.3, BASE_TOP + 0.04 + 0.275, 0.006));
 
   /* ── Quầng sáng: tấm mờ cộng sáng đặt trước đèn. Sáng nhất ở giữa, tắt dần ra mép, nên góc nhìn nào cũng đều ── */
@@ -377,7 +383,10 @@ function start(root) {
   for (const [x0, x1] of [[-1.68, -0.77], [0.17, 2.28]]) {
     const mat = M.led.clone(), lit = mat.color.clone(), spots = [];
     const strip = at(new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.006, 0.012), mat), (x0 + x1) / 2, UP_Y - 0.004, 0.3);
-    const glow = at(halo(x1 - x0 + 0.12, 0.34, '#ffd9a0', 0.5), (x0 + x1) / 2, UP_Y - 0.004, UP_Z + 0.03);
+    /* Quầng sáng đặt ngay trước dải led, lùi vào dưới đáy tủ (z 0.31), dài đúng bằng dải. Trước đây quầng đứng trước
+       mặt cánh tủ và dài hơn dải 12 cm: nửa trên phủ sáng lên chân cánh tủ, đầu trái hắt lên hông đen của tủ kho cao,
+       nhìn như đèn bị lỗi (chủ shop 22/12). Giờ nửa trên khuất sau cánh tủ, chỉ còn phần sáng toả xuống dưới. */
+    const glow = at(halo(x1 - x0, 0.34, '#ffd9a0', 0.5), (x0 + x1) / 2, UP_Y - 0.004, 0.31);
     kitchen.add(strip, glow);
     const n = Math.max(1, Math.round((x1 - x0) / 0.75));
     for (let i = 0; i < n; i++) {
@@ -583,7 +592,7 @@ function start(root) {
   // Tủ kho cao: cả mặt tủ kéo ra cùng khung năm tầng khay (kiểu tủ kho nhôm anode), mỗi tầng một loại đồ khô
   {
     const x = -2.0, w = 0.6, y0 = BASE_Y, y1 = UP_TOP, h = y1 - y0;
-    kitchen.add(at(rbox(w, h, 0.58, M.body, 0.002), x, (y0 + y1) / 2, 0.29));
+    kitchen.add(at(carcass(w, h, 0.58), x, (y0 + y1) / 2, 0));               // thùng rỗng: kéo ra thấy lòng tủ trống
     const move = at(new THREE.Group(), x, (y0 + y1) / 2, FRONT_Z - 0.01);
     const f = front(w, h, false);
     f.add(at(rbox(0.012, 0.5, 0.014, M.steel, 0.003), w / 2 - 0.05, 0.05, 0.016));
@@ -623,8 +632,10 @@ function start(root) {
     const by = -0.17, cz = -0.27, py = by + 0.006;
     move.add(f, at(basket(w - 0.1, 0.46, 0.13, { tray: C.tray }), 0, by, cz));
     move.add(kit()
-      .pot(-0.2, py, cz + 0.09, 0.105, 0.11).pot(0.035, py, cz + 0.1, 0.085, 0.13).pan(0.25, py, cz + 0.09, 0.1)
-      .pot(-0.08, py, cz - 0.13, 0.075, 0.09, false).pot(0.12, py, cz - 0.12, 0.08, 0.07).build());
+      // Mỗi nồi chiếm r + 0.03 mỗi bên (tính cả quai). Xếp cho quai không chạm nồi bên cạnh, không chạm nan rổ (lòng rổ
+      // ±0.35), cán chảo chĩa về sau không chạm quai nồi hàng sau (22/12: trước đây chảo chạm nan, quai chạm quai)
+      .pot(-0.21, py, cz + 0.1, 0.095, 0.11).pot(0.03, py, cz + 0.1, 0.08, 0.13).pan(0.24, py, cz + 0.1, 0.09)
+      .pot(-0.12, py, cz - 0.12, 0.07, 0.09, false).pot(0.1, py, cz - 0.12, 0.075, 0.07).build());
     kitchen.add(move);
     zone('pots', {
       hit: [x - w / 2, BASE_Y, x + w / 2, 0.5, FRONT_Z + 0.02],
@@ -1538,8 +1549,8 @@ function start(root) {
   };
 
   /* ── Máy quay: đặt vừa khung theo tỉ lệ khung hình, gian bếp luôn hiện trọn chiều ngang.
-     Điện thoại (view.narrow): bếp nhỏ nên khi mở một món, máy quay tiến lại gần món đó và nhìn hơi chéo từ phía
-     giữa bếp (view.focus từ 0 tới 1). Hàng nút tên món dưới bếp (.k3-zones) là chỗ chọn món, nút đang chọn kiêm
+     Khi mở một món, máy quay tiến lại gần món đó và nhìn hơi chéo từ phía giữa bếp (view.focus từ 0 tới 1): điện thoại
+     luôn vậy; máy tính khi tự giới thiệu hoặc khi chuột đứng yên trên món (22/12, xem hover()). Hàng nút tên món dưới bếp (.k3-zones) là chỗ chọn món, nút đang chọn kiêm
      luôn nhãn món (CSS ẩn .k3-tip), nên không có gì đè lên món. ── */
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
   const LOOK = WARD ? new THREE.Vector3(0, 1.22, 0.3) : new THREE.Vector3(0.3, 1.08, 0.3);
@@ -1588,7 +1599,7 @@ function start(root) {
   const ray = new THREE.Raycaster();
   ray.layers.set(1);
   const ndc = new THREE.Vector2();
-  let active = null, needs = true, visible = true, drag = null;
+  let active = null, needs = true, visible = true, drag = null, zoomed = false;   // zoomed: máy tính, chuột đứng yên trên món
   const linkOf = key => links.find(a => a.dataset.k === key);
   const pick = (cx, cy) => {
     const r = canvas.getBoundingClientRect();
@@ -1612,6 +1623,7 @@ function start(root) {
     if (key === active) return;
     if (active) zones.get(active).goal = 0;
     active = key && zones.has(key) ? key : null;
+    if (!active) zoomed = false;
     if (active) {
       zones.get(active).goal = 1;
       const a = linkOf(active);
@@ -1651,7 +1663,7 @@ function start(root) {
     if (tour.i >= TOUR.length) { tour.done = true; tour.on = false; setActive(null); return; }
     tour.on = true;
     setActive(TOUR[tour.i++]);
-    tour.timer = setTimeout(tourStep, view.narrow ? 3800 : 3000);
+    tour.timer = setTimeout(tourStep, 3800);          // máy quay mất gần một giây để tới món, rồi món mới mở
   };
   const tourWait = ms => { if (!tour.done) { clearTimeout(tour.timer); tour.timer = setTimeout(tourStep, ms); } };
   const tourHold = () => { clearTimeout(tour.timer); tour.timer = 0; tour.on = false; };       // nhường cho khách, còn chạy tiếp được
@@ -1666,6 +1678,24 @@ function start(root) {
   // đúng món đó vẫn chỉ là lần chạm đầu (tiến lại gần), chưa phải lần thứ hai (đi tới danh mục).
   root.addEventListener('pointerdown', () => { tour.touched = tour.on; tourStop(false); }, true);
 
+  /* Rê chuột trên máy tính (22/12, chủ shop): rê chuột vào món là món mở tại chỗ, bếp đứng yên, nên chuột đi qua các
+     món dễ dàng. Để chuột yên trên món chừng một giây (DWELL) thì máy quay mới tiến sát xem món mở. Đã tiến sát thì rê
+     qua đâu cũng giữ món đang xem (món khác trượt vào dưới chuột cũng không đổi), rời ra chỗ trống một lúc (AWAY) hoặc
+     ra khỏi khung bếp mới lùi về toàn cảnh. (Bản trước zoom ngay khi rê: máy quay chạy theo chuột, khó di chuột.) */
+  const DWELL = 1000, AWAY = 750;
+  const hover = Object.assign((key, x, y) => {
+    if (zoomed) {
+      if (key) { clearTimeout(hover.away); hover.away = 0; return; }
+      if (!hover.away) hover.away = setTimeout(() => { hover.away = 0; setActive(null); }, AWAY);
+      return;
+    }
+    setActive(key);
+    // Chuột nhích vài điểm ảnh (tay run) vẫn tính là đứng yên
+    if (key && hover.key === key && Math.hypot(x - hover.x, y - hover.y) < 6) return;
+    clearTimeout(hover.dwell);
+    Object.assign(hover, { key, x, y, dwell: key ? setTimeout(() => { if (active === key) { zoomed = true; needs = true; kick(); } }, DWELL) : 0 });
+  }, { key: null, x: 0, y: 0, dwell: 0, away: 0,
+       cancel: () => { clearTimeout(hover.dwell); clearTimeout(hover.away); hover.dwell = hover.away = 0; hover.key = null; } });
   canvas.addEventListener('pointermove', e => {
     if (e.pointerType === 'mouse' && !tour.done) tourHold();
     if (drag) {
@@ -1676,9 +1706,9 @@ function start(root) {
       return;
     }
     // Rê chuột chỉ chọn món, gian bếp đứng yên (chủ shop không muốn bếp nghiêng theo chuột)
-    if (e.pointerType === 'mouse') setActive(pick(e.clientX, e.clientY));
+    if (e.pointerType === 'mouse') hover(pick(e.clientX, e.clientY), e.clientX, e.clientY);
   });
-  canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) { setActive(null); tourWait(3500); } });
+  canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) { hover.cancel(); setActive(null); tourWait(3500); } });
   canvas.addEventListener('pointerdown', e => {
     drag = { x: e.clientX, yaw: view.goalYaw, moved: false, id: e.pointerId, was: active, toured: tour.touched };   // was: món đang mở lúc đặt tay
   });
@@ -1736,8 +1766,9 @@ function start(root) {
     if (Math.abs(view.scroll - view.scrollGoal) > 1e-4) { view.scroll = approach(view.scroll, view.scrollGoal, 7, dt); moving = true; }
     else view.scroll = view.scrollGoal;
     const sp = reduce || view.narrow ? 0 : view.scroll;       // điện thoại: không tiến theo cuộn, kẻo cắt mất hai đầu bếp
-    // Điện thoại: tiến tới món đang mở; đổi món thì đích trượt sang món mới, đóng món thì lùi về toàn cảnh
-    const fGoal = view.narrow && active ? 1 : 0;
+    // Tiến tới món đang mở; đổi món thì đích trượt sang món mới, đóng món thì lùi về toàn cảnh
+    // Điện thoại: luôn tiến tới món đang mở. Máy tính: khi tự giới thiệu, hoặc khi chuột đứng yên trên món (zoomed)
+    const fGoal = active && (view.narrow || zoomed || tour.on) ? 1 : 0;
     if (Math.abs(view.focus - fGoal) > 1e-3) { view.focus = reduce ? fGoal : approach(view.focus, fGoal, fGoal ? 4.5 : 7, dt); moving = true; }
     else view.focus = fGoal;
     if (view.focus > 0 && (focusAt.distanceToSquared(focusGoal) > 1e-6 || Math.abs(focusDist.cur - focusDist.goal) > 1e-3 || Math.abs(focusTilt.cur - focusTilt.goal) > 1e-3)) {
