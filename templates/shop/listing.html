@@ -25,9 +25,9 @@
     <a class="k3-tip" href="#" tabindex="-1" aria-hidden="true"><b></b><small></small></a>
     <ol class="k3-zones" aria-label="{{ _("Các món trong tủ áo") }}">
       {% for z in ward %}
-      <li><a data-k="{{ z.key }}" href="{{ url_for('shop.category', slug=z.slug) }}">
+      <li><a data-k="{{ z.key }}" href="{{ url_for('shop.category', slug=z.slug) }}" aria-label="{{ z.label }}, {{ _("%(n)s sản phẩm", n=z.count) }}">
         <span class="im"><img src="{{ thumb(z.image) }}" alt="" loading="lazy" decoding="async"></span>
-        <b>{{ z.label }}</b><small>{{ _("%(n)s sản phẩm", n=z.count) }}</small>
+        <b>{{ z.label }}</b><small>{{ z.count }}+</small>
       </a></li>
       {% endfor %}
     </ol>

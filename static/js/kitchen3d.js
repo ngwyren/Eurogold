@@ -48,8 +48,9 @@ function start(root) {
     return;
   }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  // Neutral (22/12, nâng cấp đồ họa): trắng ra trắng, màu sản phẩm đúng, đen sâu hơn ACES (ACES ngả xám, làm nhạt màu)
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;      // đèn đứng yên: chỉ tính lại bóng khi có món đang mở / đóng
   renderer.shadowMap.needsUpdate = true;
@@ -166,7 +167,7 @@ function start(root) {
   const frontRough = paint(256, 256, grain(118, 16), { color: false });
   const woodTex = paint(256, 512, wood);
   const M = {
-    front: new THREE.MeshPhysicalMaterial({ color: '#1c1d21', roughness: 1, roughnessMap: frontRough, metalness: 0.06, clearcoat: 0.4, clearcoatRoughness: 0.42 }),
+    front: new THREE.MeshPhysicalMaterial({ color: '#24262b', roughness: 1, roughnessMap: frontRough, metalness: 0.06, clearcoat: 0.4, clearcoatRoughness: 0.42 }),
     body: new THREE.MeshStandardMaterial({ color: '#0f1012', roughness: 0.8 }),
     inner: new THREE.MeshStandardMaterial({ color: '#2a2c31', roughness: 0.7 }),
     stone: new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: marbleTex, roughness: 0.24, clearcoat: 0.5, clearcoatRoughness: 0.18 }),
@@ -348,7 +349,29 @@ function start(root) {
   kitchen.add(at(rbox(5.2, BASE_Y, 0.52, M.body, 0.002), 0.3, BASE_Y / 2, 0.26));        // chân tủ tới hết tủ giá góc (x 2.9)
   // Mặt đá từ hông tủ kho cao (x -1.7) tới hết tủ góc (x 2.92). Trước đây mép trái ở -1.72: lấn 2 cm vào tủ kho cao,
   // nhìn từ bên phải thấy mặt đá cắm xuyên qua mép cánh tủ cao (chủ shop 22/12)
-  kitchen.add(at(rbox(4.62, 0.04, 0.64, M.stone, 0.004), 0.61, BASE_TOP + 0.02, 0.32));
+  // Mặt đá có lỗ khoét chậu (22/12, chủ shop: nước chảy sai, vì lòng chậu trước đây chỉ là tấm phẳng vẽ bóng nằm trên
+  // mặt đá, nước dừng lơ lửng). Hình phẳng nhìn từ trên, đùn dày 4 cm; vân đá trải theo mét nên khớp liền một tấm.
+  const rrect = (path, cx, cy, w, h, r) => {
+    const x0 = cx - w / 2, y0 = cy - h / 2, x1 = cx + w / 2, y1 = cy + h / 2;
+    path.moveTo(x0 + r, y0); path.lineTo(x1 - r, y0); path.quadraticCurveTo(x1, y0, x1, y0 + r);
+    path.lineTo(x1, y1 - r); path.quadraticCurveTo(x1, y1, x1 - r, y1); path.lineTo(x0 + r, y1);
+    path.quadraticCurveTo(x0, y1, x0, y1 - r); path.lineTo(x0, y0 + r); path.quadraticCurveTo(x0, y0, x0 + r, y0);
+    return path;
+  };
+  // Hình phẳng (x, -z) đùn lên theo y: xoay -90° quanh x, gốc đặt ở (cx, y, cz)
+  const plate = (shape, depth, mat, cx, y, cz) => {
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 6 }), mat);
+    m.rotation.x = -HALF;
+    m.castShadow = m.receiveShadow = true;
+    return at(m, cx, y, cz);
+  };
+  const SINK = { x: 1.0, z: 0.33, w: 0.58, d: 0.36, deep: 0.2 };       // lòng chậu
+  {
+    const top = rrect(new THREE.Shape(), 0, 0, 4.62, 0.64, 0.004);
+    top.holes.push(rrect(new THREE.Path(), SINK.x - 0.61, -(SINK.z - 0.32), SINK.w + 0.02, SINK.d + 0.02, 0.03));
+    marbleTex.repeat.set(1 / 4.62, 1 / 0.64); marbleTex.offset.set(0.5, 0.5);
+    kitchen.add(plate(top, 0.04, M.stone, 0.61, BASE_TOP, 0.32));
+  }
   kitchen.add(at(rbox(4.0, 0.55, 0.012, M.splash, 0.002), 0.3, BASE_TOP + 0.04 + 0.275, 0.006));
 
   /* ── Quầng sáng: tấm mờ cộng sáng đặt trước đèn. Sáng nhất ở giữa, tắt dần ra mép, nên góc nhìn nào cũng đều ── */
@@ -812,25 +835,26 @@ function start(root) {
     });
   }
   {
-    // Chậu rửa (mặt đá) + vòi. Lòng chậu là một tấm phẳng vẽ bóng đổ vào trong và lỗ xả, nhìn ra chậu trũng xuống.
-    const x = 1.0, w = 0.8, h = BASE_TOP - 0.02 - BASE_Y;
-    const basinTex = paint(256, 160, (g, tw, th) => {
-      g.fillStyle = '#8e939b'; g.fillRect(0, 0, tw, th);
-      const shade = (x0, y0, x1, y1) => {
-        const grd = g.createLinearGradient(x0, y0, x1, y1);
-        grd.addColorStop(0, 'rgba(8,9,11,0.78)'); grd.addColorStop(1, 'rgba(8,9,11,0)');
-        g.fillStyle = grd; g.fillRect(0, 0, tw, th);
-      };
-      shade(0, 0, 0, th * 0.42); shade(0, th, 0, th * 0.78); shade(0, 0, tw * 0.2, 0); shade(tw, 0, tw * 0.8, 0);
-      g.fillStyle = '#2a2c30'; g.beginPath(); g.arc(tw / 2, th * 0.56, 13, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = '#c3c7cd'; g.lineWidth = 3; g.beginPath(); g.arc(tw / 2, th * 0.56, 14, 0, Math.PI * 2); g.stroke();
-    });
-    basinTex.wrapS = basinTex.wrapT = THREE.ClampToEdgeWrapping;
-    kitchen.add(at(rbox(0.66, 0.004, 0.44, M.steel, 0.03), x, BASE_TOP + 0.041, 0.33));                       // vành chậu
-    const basin = at(new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.38), new THREE.MeshStandardMaterial({ map: basinTex, roughness: 0.4, metalness: 0.75 })), x, BASE_TOP + 0.0445, 0.33);
-    basin.rotation.x = -HALF;
-    basin.receiveShadow = true;
+    // Chậu rửa (mặt đá) + vòi. Chậu inox thật: vành mỏng trên mặt đá, lòng chậu sâu 20 cm (bốn vách bo góc và đáy có lỗ
+    // xả), lọt qua lỗ khoét mặt đá. Vách che bóng xuống đáy nên nhìn ra độ trũng.
+    const x = SINK.x, w = 0.8, h = BASE_TOP - 0.02 - BASE_Y;
+    const sinkMat = new THREE.MeshStandardMaterial({ color: '#b4b8bf', roughness: 0.34, metalness: 0.85, side: THREE.DoubleSide });
+    const rim = rrect(new THREE.Shape(), 0, 0, 0.66, 0.44, 0.04);
+    rim.holes.push(rrect(new THREE.Path(), 0, 0, SINK.w, SINK.d, 0.025));
+    const rimMesh = plate(rim, 0.004, M.steel, x, BASE_TOP + 0.04, SINK.z);
+    kitchen.add(rimMesh);                                                                                    // vành chậu
+    const wall = rrect(new THREE.Shape(), 0, 0, SINK.w + 0.008, SINK.d + 0.008, 0.029);
+    wall.holes.push(rrect(new THREE.Path(), 0, 0, SINK.w, SINK.d, 0.025));
+    kitchen.add(plate(wall, SINK.deep, sinkMat, x, BASE_TOP + 0.04 - SINK.deep, SINK.z));                 // bốn vách
+    const FLOOR_Y = BASE_TOP + 0.04 - SINK.deep;
+    const bottom = rrect(new THREE.Shape(), 0, 0, SINK.w, SINK.d, 0.025);
+    bottom.holes.push(new THREE.Path().absarc(0, 0.02, 0.035, 0, Math.PI * 2, true));
+    const basin = plate(bottom, 0.004, sinkMat, x, FLOOR_Y - 0.004, SINK.z);                              // đáy, lỗ xả lệch ra sau
     kitchen.add(basin);
+    const hole = at(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.004, 32), new THREE.MeshStandardMaterial({ color: '#1d1f23', roughness: 0.6 })), x, FLOOR_Y - 0.006, SINK.z - 0.02);
+    const grate = at(new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.004, 8, 40), M.steel), x, FLOOR_Y + 0.001, SINK.z - 0.02);
+    grate.rotation.x = HALF;
+    kitchen.add(hole, grate);
     const spout = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.26, 0), new THREE.Vector3(0, 0.36, 0.06),
       new THREE.Vector3(0, 0.34, 0.16), new THREE.Vector3(0, 0.27, 0.19),
@@ -842,26 +866,38 @@ function start(root) {
     const lever = at(new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.07, 10), M.steel), x + 0.045, BASE_TOP + 0.12, 0.1);   // cần gạt nước
     lever.rotation.z = -1.1;
     kitchen.add(lever);
-    const waterMat = new THREE.MeshPhysicalMaterial({ color: '#cfe4ff', roughness: 0.05, transparent: true, opacity: 0, transmission: 0.4 });
-    const water = at(new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.008, 0.26, 12), waterMat), x, BASE_TOP + 0.04 + 0.27 - 0.13, 0.29);
-    kitchen.add(water);
+    // Dòng nước: từ đầu vòi (y +0.30, z 0.29) rơi thẳng xuống đáy chậu, thon dần khi rơi; chạm đáy thì loang một vòng
+    // mỏng. Mọc dần từ trên xuống khi mở.
+    const SPOUT_Y = BASE_TOP + 0.04 + 0.27 - 0.012, FALL = SPOUT_Y - FLOOR_Y;
+    const waterMat = new THREE.MeshPhysicalMaterial({ color: '#dcebff', roughness: 0.04, transparent: true, opacity: 0, depthWrite: false });
+    const waterGeo = new THREE.CylinderGeometry(0.0075, 0.005, FALL, 14, 1, true);
+    waterGeo.translate(0, -FALL / 2, 0);                                                                    // gốc ở đầu vòi
+    const water = at(new THREE.Mesh(waterGeo, waterMat), x, SPOUT_Y, 0.29);
+    const splashMat = new THREE.MeshBasicMaterial({ color: '#e8f1ff', transparent: true, opacity: 0, depthWrite: false });
+    const splash = at(new THREE.Mesh(new THREE.RingGeometry(0.008, 0.03, 32), splashMat), x, FLOOR_Y + 0.002, 0.29);
+    splash.rotation.x = -HALF;
+    kitchen.add(water, splash);
     zone('sink', {
       hit: [x - w / 2, BASE_TOP, x + w / 2, BASE_TOP + 0.42, 0.45],
-      edges: [[basin, 0.6, 0.38, 0.002]],
+      edges: [[rimMesh, 0.66, 0.44, 0.004, 0, 0, 0.002]],                                  // viền sáng quanh vành, không quanh đáy (lộ qua mặt đá)
       frame: [1.3, 0.95], tilt: 0.5, drop: 0.12,
-      open: t => { waterMat.opacity = 0.75 * t; water.scale.y = Math.max(0.001, t); water.position.y = BASE_TOP + 0.31 - 0.13 * t; },
+      open: t => {
+        const fall = clamp01(t * 1.25);
+        waterMat.opacity = 0.7 * Math.min(1, t * 3); water.scale.y = Math.max(0.001, fall);
+        const hit = clamp01((t - 0.8) / 0.2);                                                    // nước chạm đáy thì loang ra
+        splashMat.opacity = 0.35 * hit; splash.scale.setScalar(0.4 + 0.6 * hit);
+      },
     });
 
     /* Tủ dưới chậu: thùng tủ rỗng (hai cánh mở ra thấy bên trong), có đáy chậu và ống xả như tủ chậu thật.
        Giá chai lọ tẩy rửa hai tầng (khay đáy đặc, vành inox) nằm bên trái ống xả, trượt ra khi mở.
        Bản cũ đặt giá trong một khối tủ đặc nên mở cánh chỉ thấy cái khay trống thò ra (chủ shop báo 21/12). */
     kitchen.add(at(carcass(w, BASE_TOP - BASE_Y, 0.57, { top: false }), x, (BASE_Y + BASE_TOP) / 2, 0));
-    kitchen.add(at(rbox(0.56, 0.18, 0.36, M.steelDark, 0.04), x, BASE_TOP - 0.09, 0.33));                     // đáy chậu
     const drain = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0.68, 0.33), new THREE.Vector3(0, 0.5, 0.33), new THREE.Vector3(0, 0.43, 0.3),
+      new THREE.Vector3(0, FLOOR_Y - 0.006, SINK.z - 0.02), new THREE.Vector3(0, 0.5, 0.31), new THREE.Vector3(0, 0.43, 0.29),
       new THREE.Vector3(0, 0.42, 0.2), new THREE.Vector3(0, 0.47, 0.12), new THREE.Vector3(0, 0.47, 0.02),
     ]);
-    const pipe = at(new THREE.Mesh(new THREE.TubeGeometry(drain, 32, 0.02, 12), M.pot), x + 0.08, 0, 0);
+    const pipe = at(new THREE.Mesh(new THREE.TubeGeometry(drain, 32, 0.02, 12), M.pot), x, 0, 0);       // ống xả nối thẳng lỗ xả
     pipe.castShadow = true;
     kitchen.add(pipe);
     const left = at(new THREE.Group(), x - w / 2, BASE_Y + h / 2, FRONT_Z);
@@ -1571,7 +1607,8 @@ function start(root) {
 
   /* ── Máy quay: đặt vừa khung theo tỉ lệ khung hình, gian bếp luôn hiện trọn chiều ngang.
      Điện thoại (view.narrow): bếp nhỏ nên khi mở một món, máy quay tiến lại gần món đó và nhìn hơi chéo từ phía
-     giữa bếp (view.focus từ 0 tới 1). Máy tính: máy quay đứng yên, cảnh gần nằm trong kính lúp (xem loupe). Hàng nút tên món dưới bếp (.k3-zones) là chỗ chọn món, nút đang chọn kiêm
+     giữa bếp (view.focus từ 0 tới 1). Máy tính: rê chuột thì máy quay đứng yên; bấm vào món (hoặc lúc bếp tự giới thiệu)
+     máy quay mới tiến tới món như điện thoại. Hàng nút tên món dưới bếp (.k3-zones) là chỗ chọn món, nút đang chọn kiêm
      luôn nhãn món (CSS ẩn .k3-tip), nên không có gì đè lên món. ── */
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
   const LOOK = WARD ? new THREE.Vector3(0, 1.22, 0.3) : new THREE.Vector3(0.3, 1.08, 0.3);
@@ -1598,111 +1635,9 @@ function start(root) {
     mirror.size(size.w * r, size.h * r);
     return true;
   };
-  /* ── Kính lúp (22/12, chủ shop): trên máy tính, rê chuột vào món thì bếp đứng yên hẳn, một khung nhỏ bo góc hiện cạnh
-     món, trong đó là cảnh cận món đang mở. Trước đó máy quay tiến tới món: món chạy khỏi con trỏ, chuột bị lệch.
-     Cách vẽ: máy quay thứ hai nhìn gần món (cùng cách tính khung nhìn như điện thoại tiến tới món), vẽ vào một ảnh
-     (render target), rồi dán ảnh đó lên khung vẽ chính bằng một tấm phẳng bo góc. Chỉ vẽ thêm khi kính lúp đang hiện.
-     Điện thoại không dùng: ở đó máy quay tiến tới món như cũ. ── */
-  const loupe = (() => {
-    const PAD = 36;
-    const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
-    const cam = new THREE.PerspectiveCamera(30, 4 / 3, 0.05, 40);
-    const ocam = new THREE.OrthographicCamera(0, 1, 1, 0, -1, 1);
-    const mat = new THREE.ShaderMaterial({
-      uniforms: { map: { value: rt.texture }, size: { value: new THREE.Vector2(1, 1) }, radius: { value: 20 }, alpha: { value: 0 }, pad: { value: PAD } },
-      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      // Tấm phẳng rộng hơn kính PAD px mỗi bên: phần ngoài là bóng đổ mềm, lệch xuống dưới, tách kính khỏi gian bếp
-      fragmentShader: `uniform sampler2D map; uniform vec2 size; uniform float radius, alpha, pad; varying vec2 vUv;
-        float box(vec2 p) { vec2 q = abs(p) - size * 0.5 + radius; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius; }
-        void main() {
-          vec2 p = (vUv - 0.5) * (size + 2.0 * pad);
-          float d = box(p);                                                        // khoảng cách tới mép bo góc (px)
-          float inside = clamp(0.5 - d, 0.0, 1.0);
-          float shade = 0.55 * (1.0 - smoothstep(-4.0, pad, box(p + vec2(0.0, 10.0))));
-          gl_FragColor = vec4(texture2D(map, clamp(p / size + 0.5, 0.0, 1.0)).rgb, 1.0);
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-          float rim = clamp(1.0 - abs(d + 0.75) / 0.75, 0.0, 1.0);                 // viền sáng mảnh 1px, như mép kính
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0), rim * 0.22) * inside;
-          gl_FragColor.a = max(inside, shade) * alpha;
-        }`,
-      transparent: true, depthTest: false, depthWrite: false });
-    const quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat), overlay = new THREE.Scene();
-    overlay.add(quad);
-    const at = new THREE.Vector3(), goal = new THREE.Vector3();
-    const st = { a: 0, x: 0, y: 0, w: 0, h: 0, dist: 1, yaw: 0, pitch: 0, gDist: 1, gYaw: 0, gPitch: 0, key: null };
-    const tmp = new THREE.Vector3();
-    // Khung nhìn gần của món trong kính lúp (cùng cách tính với aim() của điện thoại, theo tỉ lệ của kính)
-    const frameOf = z => {
-      const w = z.frame ? z.frame[0] : THREE.MathUtils.clamp(z.w * 2.3, 1.9, 3.4), h = z.frame ? z.frame[1] : THREE.MathUtils.clamp(z.h * 1.7, 1.3, 2.6);
-      st.gDist = Math.max(w / 2 / (TAN * cam.aspect), h / 2 / TAN) * 0.62;          // sát hơn khung điện thoại: kính nhỏ, cần thấy rõ
-      z.hit.getWorldPosition(goal);
-      goal.y -= z.drop;
-      st.gYaw = THREE.MathUtils.clamp((LOOK.x - goal.x) * 0.18, -0.34, 0.34);
-      st.gPitch = 0.1 + z.tilt;
-    };
-    // Chỗ đặt kính: bên phải món nếu đủ chỗ, không thì bên trái; ngang tầm món, không tràn khỏi khung vẽ.
-    // Chọn một lần khi đổi món, để kính không trượt theo khung hình.
-    const place = (z, r) => {
-      st.w = Math.round(THREE.MathUtils.clamp(r.width * 0.3, 260, 440)); st.h = Math.round(st.w * 0.75);
-      cam.aspect = st.w / st.h; cam.updateProjectionMatrix();
-      const b = outline(z, r), G = 20;
-      const right = b.x1 + G + st.w <= r.width - TIP_PAD, left = b.x0 - G - st.w >= TIP_PAD;
-      st.x = right && (!left || (b.x0 + b.x1) / 2 < r.width * 0.55) ? b.x1 + G : left ? b.x0 - G - st.w
-        : (b.x0 + b.x1) / 2 < r.width / 2 ? r.width - TIP_PAD - st.w : TIP_PAD;
-      st.y = clamp((b.y0 + b.y1) / 2 - st.h / 2, TIP_TOP + 40, r.height - TIP_PAD - st.h);
-    };
-    return {
-      st,
-      // Gọi khi đổi món (máy tính)
-      open(key) {
-        const z = zones.get(key), r = canvas.getBoundingClientRect();
-        place(z, r); frameOf(z);
-        if (st.a < 0.01 || !st.key) { at.copy(goal); st.dist = st.gDist; st.yaw = st.gYaw; st.pitch = st.gPitch; }
-        st.key = key;
-      },
-      contains: (x, y) => st.a > 0.3 && x >= st.x && x <= st.x + st.w && y >= st.y && y <= st.y + st.h,
-      // Mỗi khung hình: hiện / ẩn dần, máy quay trong kính trượt sang món mới. Trả về true nếu còn chuyển động.
-      step(on, dt) {
-        let moving = false;
-        const g = on ? 1 : 0;
-        if (Math.abs(st.a - g) > 1e-3) { st.a = reduce ? g : approach(st.a, g, on ? 9 : 16, dt); moving = true; } else st.a = g;
-        if (st.a > 0 && (at.distanceToSquared(goal) > 1e-6 || Math.abs(st.dist - st.gDist) > 1e-3 || Math.abs(st.yaw - st.gYaw) > 1e-3)) {
-          const k = reduce ? 1 : 1 - Math.exp(-7 * dt);
-          at.lerp(goal, k); st.dist += (st.gDist - st.dist) * k; st.yaw += (st.gYaw - st.yaw) * k; st.pitch += (st.gPitch - st.pitch) * k;
-          moving = true;
-        }
-        return moving;
-      },
-      draw(ratio) {
-        if (st.a < 0.005 || !st.key) return;
-        const W = size.w, H = size.h;
-        rt.setSize(Math.round(st.w * ratio), Math.round(st.h * ratio));
-        cam.position.set(at.x + Math.sin(st.yaw) * st.dist * Math.cos(st.pitch), at.y + Math.sin(st.pitch) * st.dist, at.z + Math.cos(st.yaw) * st.dist * Math.cos(st.pitch));
-        cam.lookAt(at);
-        mirror.floor.visible = false;              // sàn bóng tính theo máy quay chính: trong kính lúp thì tắt
-        renderer.setRenderTarget(rt);
-        renderer.render(scene, cam);
-        renderer.setRenderTarget(null);
-        mirror.floor.visible = !view.narrow;
-        // Hiện ra: phóng từ 96% lên đủ cỡ, trượt lên 6px
-        const sc = 0.96 + 0.04 * st.a;
-        ocam.right = W; ocam.top = H; ocam.updateProjectionMatrix();
-        quad.scale.set(st.w * sc + 2 * PAD, st.h * sc + 2 * PAD, 1);
-        quad.position.set(st.x + st.w / 2, H - (st.y + st.h / 2) - (1 - st.a) * 6, 0);
-        mat.uniforms.size.value.set(st.w * sc, st.h * sc);
-        mat.uniforms.alpha.value = st.a;
-        const ac = renderer.autoClear;
-        renderer.autoClear = false;
-        renderer.render(overlay, ocam);
-        renderer.autoClear = ac;
-      },
-    };
-  })();
   const draw = () => {
     mirror.render(camera, look, !view.narrow);
     renderer.render(scene, camera);
-    loupe.draw(size.r);
   };
 
   const fit = () => {
@@ -1722,7 +1657,7 @@ function start(root) {
   const ray = new THREE.Raycaster();
   ray.layers.set(1);
   const ndc = new THREE.Vector2();
-  let active = null, needs = true, visible = true, drag = null;
+  let active = null, needs = true, visible = true, drag = null, zoomed = false;   // zoomed: máy tính, khách đã bấm vào món, máy quay tiến tới món
   const linkOf = key => links.find(a => a.dataset.k === key);
   const pick = (cx, cy) => {
     const r = canvas.getBoundingClientRect();
@@ -1746,6 +1681,7 @@ function start(root) {
     if (key === active) return;
     if (active) zones.get(active).goal = 0;
     active = key && zones.has(key) ? key : null;
+    zoomed = false;                                     // đổi món thì máy quay lùi về, rê chuột lại thấy nút kính lúp
     if (active) {
       zones.get(active).goal = 1;
       const a = linkOf(active);
@@ -1758,7 +1694,6 @@ function start(root) {
       tipW = tip.offsetWidth; tipH = tip.offsetHeight;  // đo một lần khi đổi chữ, không đo mỗi khung hình
       cardState.side = sideFor(zones.get(active));
       aim(zones.get(active));
-      if (!view.narrow) loupe.open(active);
     }
     links.forEach(l => l.classList.toggle('on', l.dataset.k === active));
     const on = view.narrow && active && linkOf(active), list = on && on.closest('.k3-zones');
@@ -1801,10 +1736,15 @@ function start(root) {
   // đúng món đó vẫn chỉ là lần chạm đầu (tiến lại gần), chưa phải lần thứ hai (đi tới danh mục).
   root.addEventListener('pointerdown', () => { tour.touched = tour.on; tourStop(false); }, true);
 
-  // Rê chuột: chọn món dưới chuột ngay (bếp đứng yên, kính lúp hiện cạnh món). Chuột nằm trên kính lúp thì giữ món đang
-  // xem, để khách đưa chuột vào kính mà món không đóng lại.
-  const local = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  const hover = e => { if (!loupe.contains(...local(e))) setActive(pick(e.clientX, e.clientY)); };
+  /* Rê chuột (máy tính, chủ shop 22/12): chọn món dưới chuột ngay, món mở tại chỗ, bếp đứng yên. Bấm một lần vào món
+     thì máy quay tiến tới món ("zoom là đi máy quay vô"; không có nút kính lúp, chủ shop bỏ); lúc đó rê chuột
+     không đổi món nữa, vì cảnh đã dịch. Bấm lần nữa vào món đó thì đi tới danh mục; bấm chỗ khác, Esc hay đưa chuột ra
+     khỏi bếp thì máy quay lùi về. Chuột nằm trên nhãn thì giữ món đang xem. */
+  const zoomIn = () => { zoomed = true; needs = true; kick(); };
+  const ours = el => el && (el === canvas || tip.contains(el));
+  tip.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !ours(e.relatedTarget)) { setActive(null); tourWait(3500); } });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && zoomed) { zoomed = false; needs = true; kick(); } });
+  const hover = e => { if (!zoomed) setActive(pick(e.clientX, e.clientY)); };
   canvas.addEventListener('pointermove', e => {
     if (e.pointerType === 'mouse' && !tour.done) tourHold();
     if (drag) {
@@ -1817,7 +1757,7 @@ function start(root) {
     // Rê chuột chỉ chọn món, gian bếp đứng yên (chủ shop không muốn bếp nghiêng theo chuột)
     if (e.pointerType === 'mouse') hover(e);
   });
-  canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) { setActive(null); tourWait(3500); } });
+  canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag && !ours(e.relatedTarget)) { setActive(null); tourWait(3500); } });
   canvas.addEventListener('pointerdown', e => {
     drag = { x: e.clientX, yaw: view.goalYaw, moved: false, id: e.pointerId, was: active, toured: tour.touched };   // was: món đang mở lúc đặt tay
   });
@@ -1827,10 +1767,11 @@ function start(root) {
     drag = null;
     view.goalYaw = 0;                                         // thả tay là bếp tự quay về chính diện
     if (moved || e.type === 'pointercancel') return;
-    if (e.pointerType === 'mouse' && active && loupe.contains(...local(e))) { location.href = linkOf(active).href; return; }
     const key = pick(e.clientX, e.clientY);
     if (!key) { setActive(null); return; }
-    // Chuột: bấm là đi. Chạm: lần đầu mở món, chạm lại đúng món đó mới đi.
+    // Chuột (máy tính): bấm lần đầu máy quay tiến tới món, bấm lại món đó mới đi. Chạm: lần đầu mở món, chạm lại đúng
+    // món đó mới đi.
+    if (e.pointerType === 'mouse' && !view.narrow) { if (key === active && zoomed) location.href = linkOf(key).href; else { setActive(key); zoomIn(); } return; }
     if (e.pointerType === 'mouse' || (!toured && (key === active || key === was))) location.href = linkOf(key).href;
     else setActive(key);
   };
@@ -1878,8 +1819,7 @@ function start(root) {
     const sp = reduce || view.narrow ? 0 : view.scroll;       // điện thoại: không tiến theo cuộn, kẻo cắt mất hai đầu bếp
     // Tiến tới món đang mở; đổi món thì đích trượt sang món mới, đóng món thì lùi về toàn cảnh
     // Điện thoại: tiến tới món đang mở. Máy tính: máy quay đứng yên, món hiện gần trong kính lúp
-    const fGoal = view.narrow && active ? 1 : 0;
-    if (loupe.step(!view.narrow && !!active, dt)) moving = true;
+    const fGoal = active && (view.narrow || zoomed || tour.on) ? 1 : 0;      // máy tính: chỉ khi khách bấm, hay bếp tự giới thiệu
     if (Math.abs(view.focus - fGoal) > 1e-3) { view.focus = reduce ? fGoal : approach(view.focus, fGoal, fGoal ? 4.5 : 7, dt); moving = true; }
     else view.focus = fGoal;
     if (view.focus > 0 && (focusAt.distanceToSquared(focusGoal) > 1e-6 || Math.abs(focusDist.cur - focusDist.goal) > 1e-3 || Math.abs(focusTilt.cur - focusTilt.goal) > 1e-3)) {
@@ -1919,8 +1859,7 @@ function start(root) {
     if (shown) {
       // Nhãn đứng cạnh món, không tràn ra ngoài khung vẽ; trượt lên 8px khi hiện
       const r = canvas.getBoundingClientRect();
-      const L = loupe.st, inLoupe = !view.narrow && L.key === cardState.key;
-      const [x, y] = inLoupe ? [L.x + 12, L.y + 12] : spot(cardState.side, outline(zones.get(cardState.key), r), r);
+      const [x, y] = spot(cardState.side, outline(zones.get(cardState.key), r), r);
       const px = clamp(x, TIP_PAD, r.width - TIP_PAD - tipW);
       const py = clamp(y, TIP_TOP, r.height - TIP_PAD - tipH) + (1 - cardState.t) * 8;
       tip.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)`;
