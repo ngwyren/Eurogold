@@ -20,7 +20,8 @@
 
    Nâng đồ họa (21/12): (1) phòng chụp tự dựng làm môi trường phản chiếu (xem "Phòng chụp"), mặt tủ, kính, thép soi
    thấy các tấm đèn mềm; (2) sàn bóng soi hình gian bếp, tan dần vào nền đen (xem "Sàn bóng"); (3) lúc bếp đứng yên thì
-   vẽ lại một khung hình nét hơn, lúc đang chuyển động thì giữ độ nét thấp cho mượt (xem ratioFor). */
+   vẽ lại một khung hình nét hơn, lúc đang chuyển động thì giữ độ nét thấp cho mượt (xem ratioFor; 28/12: bỏ, chỉ còn
+   khi chụp ?render, vì đổi độ nét làm hình chớp). */
 import * as THREE from '../vendor/three/three.module.js';
 import { RoundedBoxGeometry } from '../vendor/three/addons/RoundedBoxGeometry.js';
 
@@ -604,29 +605,23 @@ function start(root) {
   })();
 
   /* ── Món bấm được ──
-     Mỗi món: phần chuyển động (move), viền sáng (edge), vùng bấm vô hình phủ rộng (hit, cũng là khung để đặt nhãn món
+     Mỗi món: phần chuyển động (move), vùng bấm vô hình phủ rộng (hit, cũng là khung để đặt nhãn món
      ra bên cạnh), hàm open(t) đặt trạng thái theo t từ 0 (đóng) tới 1 (mở). */
-  const EDGE = '#ffffff';
   const zones = new Map();
   const hits = [];
   const hitMat = new THREE.MeshBasicMaterial({ visible: false });
   // drop: điện thoại nhìn gần thì hạ tâm nhìn xuống chừng này mét; frame: [rộng, cao] của khung nhìn gần, thay cho cỡ tính từ vùng bấm;
   // tilt: nhìn gần thì máy quay cúi thêm chừng này radian (món nằm trên mặt đá: bếp từ, chậu rửa, phải nhìn từ trên xuống)
-  const zone = (key, { hit, open, edges = [], drop = 0, frame = null, tilt = 0, ghosted = false, dur = 1.3 }) => {
+  const zone = (key, { hit, open, drop = 0, frame = null, tilt = 0, yaw = null, dur = 1.3 }) => {
     const [x0, y0, x1, y1, z] = hit;
     const h = at(new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, y1 - y0), hitMat), (x0 + x1) / 2, (y0 + y1) / 2, z);
     h.userData.key = key;
     h.layers.set(1);                          // lớp riêng: máy quay không vẽ, chỉ tia chọn món thấy
     kitchen.add(h);
     hits.push(h);
-    const mat = new THREE.LineBasicMaterial({ color: EDGE, transparent: true, opacity: 0, depthTest: false });
-    edges.forEach(([parent, w, hh, d, x = 0, y = 0, zz = 0]) => {
-      const l = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.01, hh + 0.01, d + 0.01)), mat);
-      l.position.set(x, y, zz);
-      l.renderOrder = 10;
-      parent.add(l);
-    });
-    zones.set(key, { key, t: 0, goal: 0, hit: h, w: x1 - x0, h: y1 - y0, open, edgeMat: mat, drop, frame, tilt, ghosted, dur });
+    /* Không còn viền sáng quanh món (28/12): viền vẽ xuyên qua mặt đá, cánh tủ bên cạnh như bóng ma, mà bật depthTest
+       thì nó giành chỗ với cạnh khối bo tròn, nhấp nháy. Nhãn tên món đã đủ cho biết đang chọn món nào. */
+    zones.set(key, { key, t: 0, goal: 0, hit: h, w: x1 - x0, h: y1 - y0, open, drop, frame, tilt, yaw, dur });
   };
 
   // Mặt ngăn kéo / cánh tủ dưới: khối mỏng có tay nắm thép mảnh ở mép trên
@@ -641,23 +636,9 @@ function start(root) {
      món bật ra gần như tức thì rồi bò chậm ở cuối. */
   const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
   const clamp01 = v => Math.min(1, Math.max(0, v));
-  /* Món kéo thẳng ra phía người xem (tủ kho, xoong nồi, gia vị, thùng rác): mặt tủ đi trước nên che hết rổ và đồ phía
-     sau. Khi mở, mặt tủ mờ dần thành tấm kính khói (viền sáng vẫn giữ hình mặt tủ), nhìn xuyên qua thấy phụ kiện.
-     Mặt tủ loại này không đổ bóng: bóng của nó sẽ trùm lên chính rổ đồ vừa kéo ra. */
-  const ghost = f => {
-    const mats = [];
-    f.traverse(m => {
-      if (!m.isMesh) return;
-      m.material = m.material.clone();
-      m.material.transparent = true;
-      m.castShadow = false;
-      mats.push(m.material);
-    });
-    return t => {
-      const o = 1 - 0.88 * ease(clamp01(t * 1.6 - 0.3));
-      mats.forEach(m => { m.opacity = o; m.depthWrite = o > 0.98; });
-    };
-  };
+  /* Món kéo thẳng ra phía người xem (tủ kho, xoong nồi, gia vị, thùng rác): 28/12, chủ shop: animation không được chớp
+     tắt hay có bóng ma. Trước đây mặt tủ mờ dần thành kính khói để nhìn xuyên vào rổ; giờ mặt tủ giữ nguyên như đồ
+     thật, máy quay nhìn chéo từ bên cạnh (yaw) hoặc từ trên xuống (tilt) để thấy rổ đã kéo ra. */
 
   /* Các món trong bếp chỉ dựng khi trang có gian bếp. Trang tủ áo (WARD) trước đây dựng hết rồi giấu đi: mất khoảng
      một phần ba thời gian dựng cảnh (22/12, đo trên máy tính: 55 trên 150 ms; điện thoại chậm hơn nhiều lần). Thân
@@ -671,7 +652,6 @@ function start(root) {
     const f = front(w, h, false);
     f.add(at(rbox(0.012, 0.5, 0.014, M.steel, 0.003), w / 2 - 0.05, 0.05, 0.016));
     move.add(f);
-    const fade = ghost(f);
     const TW = 0.48, TD = 0.44, cz = -0.27, k = kit();
     /* Hai trụ khung ở mép trái của rổ, trước và sau, như tủ kho nan cánh rút thật (22/12, chủ shop: vật đâm xuyên). Trước
        đây hai trụ đứng giữa bề ngang rổ, trụ trước chắn ngay trước đồ trong rổ, nhìn chéo thì như cắm xuyên qua chai lọ. */
@@ -691,8 +671,8 @@ function start(root) {
     kitchen.add(move);
     zone('pantry', {
       hit: [x - w / 2 - 0.02, y0, x + w / 2, y1, FRONT_Z + 0.02],
-      edges: [[f, w, h, 0.02]],
-      ghosted: true, open: t => { move.position.z = FRONT_Z - 0.01 + 0.5 * ease(t); fade(t); },
+      yaw: 0.6, frame: [1.25, 2.1],                                                  // nhìn từ bên phải: hông rổ để trống
+      open: t => { move.position.z = FRONT_Z - 0.01 + 0.5 * ease(t); },
     });
   }
 
@@ -702,7 +682,7 @@ function start(root) {
     // Giá xoong nồi: ngăn kéo dưới (to) kéo ra cùng rổ inox nan có khay hứng nước, trong rổ là nồi, chảo
     const x = -1.3, w = 0.8;
     const move = at(new THREE.Group(), x, 0.3, FRONT_Z);
-    const f = front(w, 0.4), fade = ghost(f);
+    const f = front(w, 0.4);
     const by = -0.17, cz = -0.27, py = by + 0.006;
     move.add(f, at(basket(w - 0.1, 0.46, 0.13, { tray: C.tray }), 0, by, cz));
     move.add(kit()
@@ -713,8 +693,8 @@ function start(root) {
     kitchen.add(move);
     zone('pots', {
       hit: [x - w / 2, BASE_Y, x + w / 2, 0.5, FRONT_Z + 0.02],
-      edges: [[f, w, 0.4, 0.02]],
-      ghosted: true, open: t => { move.position.z = FRONT_Z + 0.42 * ease(t); fade(t); },
+      yaw: 0.5, tilt: 0.75, frame: [1.3, 0.95],                                     // nhìn chéo từ trên vào lòng rổ
+      open: t => { move.position.z = FRONT_Z + 0.42 * ease(t); },
     });
   }
   {
@@ -723,7 +703,7 @@ function start(root) {
        nĩa, thìa, thìa nhỏ, muôi, đũa. Ảnh mẫu: khay carbon của Eurogold. */
     const x = -1.3, w = 0.8, y0 = 0.5, y1 = BASE_TOP - 0.02, h = y1 - y0;
     const move = at(new THREE.Group(), x, (y0 + y1) / 2, FRONT_Z), mid = at(new THREE.Group(), x, (y0 + y1) / 2, FRONT_Z);
-    const f = front(w, h), fade = ghost(f);
+    const f = front(w, h);
     move.add(f);
     const DW = w - 0.09, DD = 0.46, cz = -0.25, by = -h / 2 + 0.035, k = kit(), steel = [], dark = [], inner = [], half = [];
     k.box(0, by - 0.012, cz, DW, 0.012, DD, C.anth)
@@ -769,16 +749,15 @@ function start(root) {
     kitchen.add(move, mid);
     zone('cutlery', {
       hit: [x - w / 2, y0, x + w / 2, BASE_TOP, FRONT_Z + 0.02],
-      edges: [[f, w, h, 0.02]],
-      frame: [1.3, 0.95], tilt: 0.55, drop: -0.05,
-      ghosted: true, open: t => { const e = ease(t); move.position.z = FRONT_Z + 0.4 * e; mid.position.z = FRONT_Z + 0.2 * e; fade(t); },
+      frame: [1.3, 0.95], tilt: 0.85, yaw: 0.3, drop: -0.05,
+      open: t => { const e = ease(t); move.position.z = FRONT_Z + 0.4 * e; mid.position.z = FRONT_Z + 0.2 * e; },
     });
   }
   {
     // Giá gia vị rút dọc khe hẹp: ba tầng rổ nan gắn vào cánh. Tầng dưới chai dầu, nước mắm; hai tầng trên lọ gia vị
     const x = -0.75, w = 0.3, h = BASE_TOP - 0.02 - BASE_Y;
     const move = at(new THREE.Group(), x, BASE_Y + h / 2, FRONT_Z);
-    const f = front(w, h), fade = ghost(f);
+    const f = front(w, h);
     move.add(f);
     const TW = 0.2, TD = 0.42, cz = -0.26, k = kit(), posts = [];
     for (const px of [-TW / 2, TW / 2]) for (const pz of [cz - TD / 2, cz + TD / 2]) posts.push(rodY(0.6, px, -0.34, pz, 0.005));
@@ -796,8 +775,8 @@ function start(root) {
     kitchen.add(move);
     zone('spice', {
       hit: [x - w / 2, BASE_Y, x + w / 2, BASE_TOP, FRONT_Z + 0.02],
-      edges: [[f, w, h, 0.02]],
-      ghosted: true, open: t => { move.position.z = FRONT_Z + 0.45 * ease(t); fade(t); },
+      yaw: 0.55, tilt: 0.15,                                                        // nhìn chéo vào hông giá
+      open: t => { move.position.z = FRONT_Z + 0.45 * ease(t); },
     });
   }
   {
@@ -894,7 +873,6 @@ function start(root) {
     });
     zone('hob', {
       hit: [x - w / 2, BASE_Y, x + w / 2, BASE_TOP + 0.1, FRONT_Z + 0.02],
-      edges: [[oven, w, 0.56, 0.02]],
       frame: [1.4, 1.15], tilt: 0.42, drop: -0.2,        // tâm nhìn nâng lên mặt bếp, cúi xuống thấy vòng nấu đỏ lên
       open: t => rings.forEach((m, i) => {
         const k = Math.max(0, Math.min(1, t * 1.4 - i * 0.12));
@@ -930,7 +908,6 @@ function start(root) {
     kitchen.add(lower, upper);
     zone('dish', {
       hit: [x - w / 2, BASE_Y, x + w / 2, BASE_TOP, FRONT_Z + 0.02],
-      edges: [[f, w, h, 0.02]],
       open: t => {
         const door = ease(Math.min(1, t * 1.25)), out = ease(Math.max(0, t * 1.3 - 0.3));
         hinge.rotation.x = 1.46 * door;
@@ -985,7 +962,6 @@ function start(root) {
     kitchen.add(water, splash);
     zone('sink', {
       hit: [x - w / 2, BASE_TOP, x + w / 2, BASE_TOP + 0.42, 0.45],
-      edges: [[rimMesh, 0.66, 0.44, 0.004, 0, 0, 0.002]],                                  // viền sáng quanh vành, không quanh đáy (lộ qua mặt đá)
       frame: [1.3, 0.95], tilt: 0.5, drop: 0.12,
       open: t => {
         const fall = clamp01(t * 1.25);
@@ -1025,7 +1001,6 @@ function start(root) {
     kitchen.add(rack);
     zone('bottle', {
       hit: [x - w / 2, BASE_Y, x + w / 2, BASE_TOP, FRONT_Z + 0.02],
-      edges: [[fl, w / 2, h, 0.02], [fr, w / 2, h, 0.02]],
       open: t => {
         left.rotation.y = -1.7 * ease(Math.min(1, t * 1.3)); right.rotation.y = 1.7 * ease(Math.min(1, t * 1.3));
         rack.position.z = 0.3 + 0.36 * ease(clamp01(t * 1.4 - 0.4));
@@ -1036,17 +1011,18 @@ function start(root) {
     // Thùng rác âm tủ gắn cánh: mặt tủ kéo ra cùng khung treo hai thùng thuôn đáy (một xám than, một xám nhạt)
     const x = 1.625, w = 0.45, h = BASE_TOP - 0.02 - BASE_Y;
     const move = at(new THREE.Group(), x, BASE_Y + h / 2, FRONT_Z);
-    const f = front(w, h), fade = ghost(f);
+    const f = front(w, h);
     move.add(f);
     const cz = -0.25, k = kit();
-    k.box(0, 0.085, cz, 0.39, 0.018, 0.42, C.anth)                                    // khay khung treo
+    k.box(-0.19, 0.085, cz, 0.014, 0.018, 0.42, C.anth).box(0.19, 0.085, cz, 0.014, 0.018, 0.42, C.anth)   // khung treo: khung hở
+      .box(0, 0.085, cz - 0.205, 0.39, 0.018, 0.012, C.anth).box(0, 0.085, cz, 0.012, 0.018, 0.42, C.anth)     // (28/12), thấy nắp thùng
       .bin(-0.095, -0.29, cz, 0.168, 0.41, 0.36, '#5c5c5c').bin(0.095, -0.29, cz, 0.168, 0.41, 0.36, '#d5d6d8');
     move.add(k.build(), merged([rodZ(0.46, -0.2, 0.08, cz, 0.006), rodZ(0.46, 0.2, 0.08, cz, 0.006)], M.steel));   // hai ray
     kitchen.add(move);
     zone('bin', {
       hit: [x - w / 2, BASE_Y, x + w / 2, BASE_TOP, FRONT_Z + 0.02],
-      edges: [[f, w, h, 0.02]],
-      ghosted: true, open: t => { move.position.z = FRONT_Z + 0.42 * ease(t); fade(t); },
+      yaw: -0.55, tilt: 0.45, frame: [1.4, 1.05],                                   // nhìn chéo từ trên vào miệng thùng
+      open: t => { move.position.z = FRONT_Z + 0.42 * ease(t); },
     });
   }
   {
@@ -1089,7 +1065,6 @@ function start(root) {
     kitchen.add(move);
     zone('rice', {
       hit: [x - w / 2, BASE_Y, x + w / 2, BASE_TOP, FRONT_Z + 0.02],
-      edges: [[f, w, h, 0.02]],
       open: t => { move.position.z = FRONT_Z + 0.44 * ease(clamp01(t * 1.3)); cup.position.z = 0.1 * ease(clamp01(t * 2.2 - 1.2)); },
     });
   }
@@ -1118,7 +1093,6 @@ function start(root) {
     kitchen.add(rack);
     zone('corner', {
       hit: [x - w / 2, BASE_Y, x + w / 2, BASE_TOP, FRONT_Z + 0.02],
-      edges: [[f, w, h, 0.02]],
       open: t => { door.rotation.y = 1.62 * ease(Math.min(1, t * 1.4)); rack.position.z = 0.3 + 0.44 * ease(clamp01(t * 1.4 - 0.4)); },
     });
   }
@@ -1198,7 +1172,6 @@ function start(root) {
     kitchen.add(rack);
     zone('bowl', {
       hit: [x - w / 2, UP_Y, x + w / 2, UP_TOP, UP_Z + 0.02],
-      edges: [[f, w, h, 0.02]],
       dur: 2.2, drop: 0.2,                                                         // giá hạ xuống: nhìn thấp hơn cho đủ hai tầng
       open: t => { hinge.rotation.x = -1.35 * ease(Math.min(1, t * 1.25)); mech(t); },
     });
@@ -1252,7 +1225,6 @@ function start(root) {
     const off = new THREE.Color('#3a3a3a'), on = new THREE.Color(6, 5.4, 4.4), keyOff = new THREE.Color('#505050'), keyOn = new THREE.Color('#ffffff');
     zone('hood', {
       hit: [x - 0.32, 1.45, x + 0.32, 2.6, 0.5],
-      edges: [[hood, 0.6, 0.4, 0.42]],
       dur: 1.8,
       drop: 0.42,                                   // để thấy cả mặt bếp được đèn máy hút mùi rọi sáng
       frame: [1.7, 1.3],                            // vùng bấm cao tới nóc ống hút (1.15 m) nên cỡ tự tính gần như không phóng: đặt khung riêng
@@ -1287,7 +1259,6 @@ function start(root) {
     kitchen.add(rack);
     zone('spice-up', {
       hit: [x - w / 2, UP_Y, x + w / 2, UP_TOP, UP_Z + 0.02],
-      edges: [[f, w, h, 0.02]],
       dur: 2.2,
       open: t => { hinge.rotation.y = -1.6 * ease(Math.min(1, t * 1.2)); mech(t); },
     });
@@ -1330,7 +1301,6 @@ function start(root) {
     kitchen.add(k.build());
     zone('hinge', {
       hit: [x - w / 2, UP_Y, x + w / 2, UP_TOP, UP_Z + 0.02],
-      edges: [[f, w, h, 0.02]],
       frame: [1.15, 0.85],
       open: t => { door.rotation.y = 1.68 * ease(t); },
     });
@@ -1359,7 +1329,6 @@ function start(root) {
     kitchen.add(rack);
     zone('glass', {
       hit: [x0 - 0.04, 1.18, x1 + 0.04, UP_Y, UP_Z + 0.02],
-      edges: [[rack, x1 - x0, 0.24, 0.29, (x0 + x1) / 2, gy - 0.12, 0.18]],
       frame: [1.3, 0.9], drop: 0.05,
       open: t => { rack.position.z = 0.06 * ease(t); },
     });
@@ -1562,7 +1531,6 @@ function start(root) {
       shelf(cx, 1.2);
       zone('hang', {
         hit: [cx - 0.5, 1.24, cx + 0.5, WH - 0.04, FZ],
-        edges: [[lift, 0.96, 0.78, 0.3, 0, -0.38, 0]],
         frame: [1.75, 1.75], drop: 0.95, dur: 1.9,
         open: place,
       });
@@ -1599,7 +1567,6 @@ function start(root) {
       ward.add(tower);
       zone('shoe', {
         hit: [0.52, 0.1, SPLIT - 0.02, WH - 0.04, FZ],
-        edges: [[tower, 0.56, WH - 0.17, 0.5, 0, (WH - 0.17) / 2, 0]],
         frame: [1.35, 2.45], tilt: 0.08, drop: 0.05,
         dur: 2.0, open: t => { tower.rotation.y = Math.PI * ease(t); },
       });
@@ -1643,7 +1610,6 @@ function start(root) {
       ward.add(g);
       zone('jewel', {
         hit: [-1.5, 0.95, -0.5, 1.18, FZ],
-        edges: [[g, 0.9, 0.07, 0.46, 0, 0.035, 0]],
         frame: [1.2, 0.85], tilt: 0.6, drop: 0.05,
         open: t => { g.position.z = 0.27 + 0.4 * ease(t); },
       });
@@ -1666,7 +1632,6 @@ function start(root) {
       ward.add(g);
       zone('trouser', {
         hit: [-1.5, 0.5, -0.5, 0.94, FZ],
-        edges: [[g, 0.9, 0.03, 0.46]],
         frame: [1.2, 0.9], tilt: 0.45,
         open: t => { g.position.z = 0.27 + 0.42 * ease(t); },
       });
@@ -1681,7 +1646,6 @@ function start(root) {
       ward.add(g);
       zone('basket', {
         hit: [-1.5, 0.1, -0.5, 0.48, FZ],
-        edges: [[g, 0.9, 0.2, 0.46, 0, 0.1, 0]],
         frame: [1.25, 0.95], tilt: 0.5, drop: 0.08,
         open: t => { g.position.z = 0.27 + 0.42 * ease(t); },
       });
@@ -1762,7 +1726,6 @@ function start(root) {
       open(0);
       zone('iron', {
         hit: [cx - 0.5, 0.82, cx + 0.5, 0.97, FZ],
-        edges: [[slide, W, 0.12, D, 0, 0.06, -D / 2]],                                  // bao cả mặt cầu gập, không cắt ngang
         frame: [1.9, 1.35], tilt: 0.5, drop: 0.1, dur: 1.8,
         open,
       });
@@ -1838,11 +1801,14 @@ function start(root) {
   const TAN = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   /* Độ nét. Đang chuyển động: tối đa 1.5 lần (2 lần trên màn Retina: có khung hình tới 27 ms khi rê chuột).
      Đứng yên: vẽ lại đúng một khung hình nét hơn, tối đa 2 lần trên máy tính (màn thường cũng vẽ gấp đôi rồi thu lại,
-     nan rổ và tay nắm mảnh hết răng cưa), 3 lần trên điện thoại (khung vẽ nhỏ), có trần số điểm ảnh. */
+     nan rổ và tay nắm mảnh hết răng cưa), 3 lần trên điện thoại (khung vẽ nhỏ), có trần số điểm ảnh.
+     28/12 (chủ shop: không được chớp tắt): đổi độ nét giữa đứng yên và chuyển động làm cả khung hình nảy nét / mờ mỗi
+     lần món mở xong hay bắt đầu đóng, và khung vẽ, ảnh gương sàn phải cấp lại. Giờ trang thật giữ một độ nét cố định:
+     1.5 lần (máy tính màn thường cũng vẽ 1.5 rồi thu lại cho nan rổ mảnh đỡ răng cưa). Nét hơn chỉ dùng khi chụp ?render. */
   const size = { w: 0, h: 0, r: 0 };
-  const ratioFor = still => {
-    const moving = Math.min(devicePixelRatio, 1.5);
-    if (!still) return moving;
+  const ratioFor = sharp => {
+    const moving = coarse ? Math.min(devicePixelRatio, 1.5) : 1.5;
+    if (!sharp) return moving;
     const budget = Math.sqrt((coarse ? 2e6 : 6e6) / (size.w * size.h));
     return Math.max(moving, Math.min(Math.max(devicePixelRatio, 2), coarse ? 3 : 2, budget));
   };
@@ -1892,7 +1858,7 @@ function start(root) {
     focusDist.goal = Math.max(w / 2 / (TAN * camera.aspect), h / 2 / TAN);
     z.hit.getWorldPosition(focusGoal);
     focusGoal.y -= z.drop;
-    focusYaw.goal = THREE.MathUtils.clamp((LOOK.x - focusGoal.x) * 0.18, -0.34, 0.34);
+    focusYaw.goal = z.yaw ?? THREE.MathUtils.clamp((LOOK.x - focusGoal.x) * 0.18, -0.34, 0.34);
     focusTilt.goal = z.tilt;
     if (view.focus < 0.01) { focusAt.copy(focusGoal); focusDist.cur = focusDist.goal; focusYaw.cur = focusYaw.goal; focusTilt.cur = focusTilt.goal; }
   };
@@ -2064,10 +2030,6 @@ function start(root) {
         renderer.shadowMap.needsUpdate = true;
       } else z.t = z.goal;
       z.open(z.t);
-      /* Viền sáng của mặt tủ hoá kính (ghosted) tắt dần cùng mặt tủ: mở hẳn thì chỉ còn món bên trong. Trước đây viền
-         ở lại trên tấm kính; trên điện thoại máy quay nhìn chéo nên viền thành một thanh trắng chạy dọc sau rổ (chủ
-         shop 22/12, tủ đồ khô). */
-      z.edgeMat.opacity = still ? 0 : 0.9 * z.t * (z.ghosted ? 1 - ease(clamp01(z.t * 1.6 - 0.3)) : 1);
     }
 
     // Nhãn món: nổi lên ở chỗ món đang mở, mờ đi khi không còn món nào
@@ -2087,7 +2049,7 @@ function start(root) {
     tip.style.visibility = shown ? 'visible' : 'hidden';
 
     // Hết chuyển động: đổi sang độ nét cao và vẽ lại một lần. Không có gì đổi thì khỏi vẽ.
-    if (setRatio(ratioFor(!moving)) || moving || needs) draw();
+    if (setRatio(ratioFor(still && !moving)) || moving || needs) draw();
     // Khung hình đầu nặng (gửi dữ liệu lên card đồ họa): cho bếp hiện dần từ hai khung hình sau đó, không thì vài khung
     // đầu của hiệu ứng hiện dần bị khựng
     if (!shownOnce) { shownOnce = true; requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('k3-in'))); }
