@@ -278,6 +278,10 @@ function start(root) {
       box(x, y, z, w, h, d, c, ry = 0) { matte.push(part(G.box, x, y, z, { s: [w, h, d], c, ry })); return k; },
       bin(x, y, z, w, h, d, c) {
         matte.push(part(G.bin, x, y, z, { s: [w, h, d], c }), part(G.box, x, y + h - 0.006, z, { s: [w * 0.9, 0.004, d * 0.9], c: '#0d0d0e' }));
+        // Nắp liền mép (thùng có nắp như hàng thật), hai quai xách lõm hai bên hông, hốc tay cầm phía trước
+        matte.push(part(G.box, x, y + h - 0.007, z, { s: [w * 1.04, 0.014, d * 1.04], c }));
+        for (const sd of [-1, 1]) matte.push(part(G.box, x + sd * w * 0.52, y + h - 0.03, z, { s: [0.004, 0.016, d * 0.3], c: '#1a1a1a' }));
+        matte.push(part(G.box, x, y + h - 0.032, z + d * 0.52, { s: [w * 0.42, 0.016, 0.004], c: '#1a1a1a' }));
         return k;
       },
       plate(x, y, z, r, rot = {}) { china.push(part(G.plate, x, y, z, { s: r / 0.1, ...rot })); return k; },
@@ -1014,7 +1018,7 @@ function start(root) {
     move.add(f);
     const cz = -0.25, k = kit();
     k.box(0, 0.085, cz, 0.39, 0.018, 0.42, C.anth)                                    // khay khung treo
-      .bin(-0.095, -0.29, cz, 0.168, 0.41, 0.36, '#5a5d64').bin(0.095, -0.29, cz, 0.168, 0.41, 0.36, '#d5d6d8');
+      .bin(-0.095, -0.29, cz, 0.168, 0.41, 0.36, '#5c5c5c').bin(0.095, -0.29, cz, 0.168, 0.41, 0.36, '#d5d6d8');
     move.add(k.build(), merged([rodZ(0.46, -0.2, 0.08, cz, 0.006), rodZ(0.46, 0.2, 0.08, cz, 0.006)], M.steel));   // hai ray
     kitchen.add(move);
     zone('bin', {
@@ -1181,9 +1185,35 @@ function start(root) {
     // Máy hút mùi: mặt kính nghiêng, nẹp thép dưới mép kính, tấm lọc dưới đáy, ống khói ngắn; mở thì đèn dưới máy bật
     const x = -0.3;
     const hood = at(new THREE.Group(), x, 1.72, 0.25);
-    const glass = rbox(0.6, 0.34, 0.03, M.glass, 0.006);
-    glass.rotation.x = -0.42;
-    hood.add(at(glass, 0, 0, 0.06), at(rbox(0.6, 0.06, 0.42, M.front, 0.004), 0, -0.17, 0),
+    // Mặt kính treo trên bản lề ở mép trên: mở thì kính nâng ra trước, lộ khe hút có tấm lọc nan thép phía sau
+    const lid = at(new THREE.Group(), 0, 0.155, -0.009);
+    lid.rotation.x = -0.42;
+    const glass = at(rbox(0.6, 0.34, 0.03, M.glass, 0.006), 0, -0.17, 0);
+    lid.add(glass);
+    // Dải cảm ứng in trên mép dưới kính: nút nguồn, trừ, ba vạch tốc độ quạt, cộng, đèn. Tắt máy thì xám mờ, chạy thì sáng trắng
+    const keys = paint(512, 52, (g, w, h) => {
+      g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 3; g.lineCap = 'round';
+      const y = h / 2;
+      g.beginPath(); g.arc(40, y, 11, -Math.PI * 0.3, Math.PI * 1.3); g.stroke();                 // nguồn
+      g.beginPath(); g.moveTo(40, y - 15); g.lineTo(40, y - 3); g.stroke();
+      g.beginPath(); g.moveTo(150, y); g.lineTo(170, y); g.stroke();                               // trừ
+      [0, 1, 2].forEach(i => g.fillRect(222 + i * 26, y + 10 - (i + 1) * 7, 12, (i + 1) * 7));        // ba vạch tốc độ
+      g.beginPath(); g.moveTo(342, y); g.lineTo(362, y); g.moveTo(352, y - 10); g.lineTo(352, y + 10); g.stroke();   // cộng
+      g.beginPath(); g.arc(470, y - 3, 9, Math.PI * 0.8, Math.PI * 2.2); g.stroke();                  // đèn
+      g.beginPath(); g.moveTo(465, y + 9); g.lineTo(475, y + 9); g.stroke();
+    });
+    const keyMat = new THREE.MeshBasicMaterial({ map: keys, color: '#505050', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+    lid.add(at(new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.04), keyMat), 0, -0.3, 0.0156));
+    // Khe hút sau kính: tấm lọc đen, nan thép ngang
+    const grill = paint(256, 160, (g, w, h) => {
+      g.fillStyle = '#0b0b0b'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#5a5a5a';
+      for (let y = 12; y < h - 8; y += 10) g.fillRect(14, y, w - 28, 4);
+    });
+    const filter = at(rbox(0.56, 0.3, 0.01, new THREE.MeshStandardMaterial({ map: grill, roughness: 0.45, metalness: 0.6 }), 0.003), 0, -0.012, 0.032);
+    filter.rotation.x = -0.42;
+    hood.add(lid, filter, at(rbox(0.6, 0.06, 0.42, M.front, 0.004), 0, -0.17, 0),
       at(rbox(0.6, 0.01, 0.008, M.steel, 0.003), 0, -0.146, 0.212), at(rbox(0.5, 0.004, 0.3, M.steelDark, 0.002), 0, -0.202, 0.02));
     kitchen.add(hood);
     kitchen.add(at(rbox(0.26, UP_TOP - 1.86, 0.26, M.front, 0.004), x, (UP_TOP + 1.86) / 2, 0.15));   // ống khói cao bằng nóc tủ trên (không còn trần)
@@ -1197,13 +1227,19 @@ function start(root) {
       b.rotation.x = Math.PI / 2;
       kitchen.add(b);
     });
-    const off = new THREE.Color('#3a3a3a'), on = new THREE.Color(6, 5.4, 4.4);
+    const off = new THREE.Color('#3a3a3a'), on = new THREE.Color(6, 5.4, 4.4), keyOff = new THREE.Color('#505050'), keyOn = new THREE.Color('#ffffff');
     zone('hood', {
       hit: [x - 0.32, 1.45, x + 0.32, 2.6, 0.5],
       edges: [[hood, 0.6, 0.4, 0.42]],
+      dur: 1.8,
       drop: 0.42,                                   // để thấy cả mặt bếp được đèn máy hút mùi rọi sáng
       frame: [1.7, 1.3],                            // vùng bấm cao tới nóc ống hút (1.15 m) nên cỡ tự tính gần như không phóng: đặt khung riêng
-      open: t => { lamp.intensity = 6 * t; bulbMat.color.lerpColors(off, on, t); },
+      open: t => {
+        const u = ease(clamp01(t * 1.3));
+        lid.rotation.x = -0.42 - 0.5 * u;                                         // kính nâng ra, khe hút lộ dần
+        lamp.intensity = 6 * clamp01(t * 1.6); bulbMat.color.lerpColors(off, on, clamp01(t * 1.6));
+        keyMat.color.lerpColors(keyOff, keyOn, clamp01(t * 2));
+      },
     });
   }
   {
