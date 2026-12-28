@@ -242,6 +242,16 @@ function start(root) {
   };
   const lathe = (pts, seg = 20) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
   const flat = g => { const f = g.toNonIndexed(); f.computeVertexNormals(); return f; };
+  /* Tấm mỏng theo đường viền nhìn từ trên: [x, z] (hoặc một Shape), dày theo y từ 0, vát mép cho bắt sáng.
+     sym() lấy nửa phải (x ≥ 0, đi từ đầu này tới đầu kia) và lật ra nửa trái. */
+  const sheet = (shape, thick, bevel = 0, curve = 20) => {
+    if (Array.isArray(shape)) shape = new THREE.Shape(shape.map(([x, z]) => new THREE.Vector2(x, z)));
+    const g = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: curve });
+    g.rotateX(HALF);
+    g.computeBoundingBox();
+    return g.translate(0, -g.boundingBox.min.y, 0);
+  };
+  const sym = r => r.concat(r.slice(1, r[r.length - 1][0] === 0 ? -1 : undefined).reverse().map(([a, b]) => [-a, b]));
   // Hình mẫu, đáy nằm ở y = 0. Kích thước gốc ghi ở từng dòng; part() co giãn về cỡ cần dùng.
   const G = {
     box: new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0),                                                    // 1 × 1 × 1
@@ -724,20 +734,32 @@ function start(root) {
     k.box(0, ty, cz, TW, 0.006, TD, CARB);
     for (const s of [-1, 1]) k.box(s * TW / 2, ty, cz, 0.008, 0.055, TD, CARB).box(0, ty, cz + s * TD / 2, TW, 0.055, 0.008, CARB);
     for (let i = 1; i < n; i++) k.box(-TW / 2 + i * cw, ty, cz, 0.006, 0.05, TD, CARB);
-    const cx = i => -TW / 2 + (i + 0.5) * cw, ly = ty + 0.007, SPH = new THREE.SphereGeometry(1, 14, 8);
+    const cx = i => -TW / 2 + (i + 0.5) * cw, ly = ty + 0.007;
     k.box(cx(4), ty, cz - 0.12, cw, 0.05, 0.006, CARB).box(cx(6), ty, cz + 0.11, cw, 0.05, 0.006, CARB);   // hai vách ngang
     k.box(cx(0), ly, cz + 0.06, 0.026, 0.012, 0.22, C.kraft).box(cx(0), ly, cz - 0.11, 0.062, 0.006, 0.1, C.black);   // xẻng
+    /* Dao nĩa thìa (28/12): viền thật nhìn từ trên thay cho hộp dẹt. Cán thon về cổ, nĩa bốn răng, thìa lòng bầu dục,
+       dao lưỡi thẳng sống vát mũi, cán đen. Đầu hướng vào trong ngăn (z âm), dài 0.2. */
+    const handle = [[0, 0.1], [0.007, 0.099], [0.0105, 0.093], [0.011, 0.076]];
+    const FORK = sheet(sym([...handle, [0.0062, 0.004], [0.0044, -0.018], [0.006, -0.034], [0.0105, -0.048], [0.011, -0.058],
+      [0.011, -0.098], [0.0093, -0.1], [0.0075, -0.098], [0.0075, -0.065], [0.0048, -0.065], [0.0048, -0.098], [0.0031, -0.1], [0.0013, -0.098], [0.0013, -0.065]]), 0.0022, 0.0007);
+    const bowl = [];
+    for (let i = 0; i <= 12; i++) { const a = 0.24 + (Math.PI - 0.24) * i / 12; bowl.push([0.0175 * Math.sin(a), -0.062 + 0.038 * Math.cos(a)]); }
+    bowl[12][0] = 0;
+    const SPOON = sheet(sym([...handle, [0.0058, 0.002], [0.0036, -0.02], ...bowl]), 0.0022, 0.0007);
+    const BLADE = sheet([[-0.0085, 0], [0.0085, 0], [0.0085, -0.13], [0.0062, -0.158], [0.0015, -0.176], [-0.0035, -0.181], [-0.0085, -0.171]], 0.0016, 0.0006);
+    const GRIP = sheet(sym([[0, 0.1], [0.0068, 0.099], [0.0092, 0.092], [0.0092, 0.004], [0.0075, 0], [0, 0]]), 0.007, 0.003);
     for (const d of [-0.02, 0.02]) {                                                                                   // dao
-      k.box(cx(1) + d, ly, cz + 0.1, 0.017, 0.014, 0.1, C.black);
-      steel.push(part(G.box, cx(1) + d, ly + 0.004, cz - 0.04, { s: [0.019, 0.003, 0.18] }));
+      dark.push(part(GRIP, cx(1) + d, ly, cz + 0.05, { c: C.black }));
+      steel.push(part(BLADE, cx(1) + d, ly + 0.003, cz + 0.05), part(G.box, cx(1) + d, ly + 0.001, cz + 0.05, { s: [0.019, 0.01, 0.008] }));
     }
     for (const d of [-0.026, 0, 0.026]) {
-      steel.push(part(G.box, cx(2) + d, ly + 0.004, cz + 0.04, { s: [0.009, 0.004, 0.15] }), part(G.box, cx(2) + d, ly + 0.003, cz - 0.075, { s: [0.022, 0.003, 0.07] }));
-      steel.push(part(G.box, cx(3) + d, ly + 0.004, cz + 0.04, { s: [0.009, 0.004, 0.15] }), part(SPH, cx(3) + d, ly + 0.007, cz - 0.07, { s: [0.019, 0.006, 0.03] }));
-      steel.push(part(G.box, cx(4) + d, ly + 0.004, cz + 0.05, { s: [0.007, 0.003, 0.1] }), part(SPH, cx(4) + d, ly + 0.006, cz - 0.025, { s: [0.014, 0.005, 0.022] }));
+      steel.push(part(FORK, cx(2) + d, ly + 0.001, cz + 0.005));
+      steel.push(part(SPOON, cx(3) + d, ly + 0.001, cz + 0.005));
+      steel.push(part(SPOON, cx(4) + d, ly + 0.001, cz + 0.03, { s: [0.72, 1, 0.72] }));
     }
-    steel.push(part(G.box, cx(5), ly + 0.006, cz + 0.05, { s: [0.012, 0.005, 0.22] }));                               // muôi
-    dark.push(part(SPH, cx(5), ly + 0.02, cz - 0.11, { s: [0.04, 0.02, 0.04], c: C.black }));
+    steel.push(part(sheet(sym([[0, 0.12], [0.006, 0.119], [0.0085, 0.112], [0.0085, 0.09], [0.0045, -0.1], [0, -0.1]]), 0.0025, 0.0008),
+      cx(5), ly + 0.013, cz + 0.04, { rx: 0.11 }));                                                                 // muôi: cán thép gác lên miệng,
+    dark.push(part(G.bowl, cx(5), ly, cz - 0.1, { s: 0.5, c: C.black }));                                             // lòng muôi nhựa đen
     [-0.024, -0.008, 0.008, 0.024].forEach(d => k.box(cx(6) + d, ly, cz - 0.03, 0.006, 0.006, 0.24, C.kraft));       // đũa
     move.add(k.build(), merged(steel, M.steel), merged(dark, M.matte), merged(inner, M.steel));
     mid.add(merged(half, M.steelDark));
@@ -1275,18 +1297,30 @@ function start(root) {
     const f = at(front(w, h, false), -w / 2, 0, 0);
     door.add(f);
     kitchen.add(door);
-    const black = new THREE.MeshStandardMaterial({ color: '#1e1f23', roughness: 0.3, metalness: 0.75 });
-    const disc = new THREE.CylinderGeometry(1, 1, 1, 24), fixed = [], moving = [];
+    /* 28/12: bản lề ra dáng hàng thật thay cho mấy khối hộp. Đế chữ thập bắt hai vít vào hông tủ; tay đòn tròn cạnh,
+       trên lưng hai vít chỉnh; khớp trục đứng ở mép tủ; cốc tròn có vành, hai tai bắt vít vào lưng cánh, lòng cốc tối.
+       Thân sơn đen mờ (bớt kim loại để không ánh nâu dưới đèn ấm), vít mạ niken. */
+    const black = new THREE.MeshStandardMaterial({ color: '#17171a', roughness: 0.38, metalness: 0.55 });
+    const disc = new THREE.CylinderGeometry(1, 1, 1, 28), fixed = [], moving = [], screws = [], hollow = [], doorScrews = [];
+    const screw = (list, x, y, z, ax) => list.push(part(disc, x, y, z, { [ax]: HALF, s: [0.0052, 0.002, 0.0052] }));
+    const AX = PX - 0.032, PZ = UP_Z - 0.09;                                                   // trục tay đòn, tâm đế
     for (const hy of [h / 2 - 0.1, -h / 2 + 0.1]) {
       const yy = cy + hy;
-      fixed.push(part(G.box, PX - 0.018, yy - 0.025 * S, UP_Z - 0.09, { s: [0.006, 0.05 * S, 0.045 * S] }));       // đế
-      fixed.push(part(G.box, PX - 0.024, yy - 0.007 * S, UP_Z - 0.06, { s: [0.016 * S, 0.014 * S, 0.1] }));         // tay đòn
-      fixed.push(part(G.box, PX - 0.024, yy - 0.009 * S, UP_Z - 0.003, { s: [0.016 * S, 0.018 * S, 0.026] }));      // khớp
-      moving.push(part(disc, -0.05, hy, -0.0115, { rx: HALF, s: [0.022 * S, 0.003, 0.022 * S] }));                // đĩa cốc
-      moving.push(part(G.box, -0.028, hy - 0.007 * S, -0.02, { s: [0.044, 0.014 * S, 0.012] }));                   // tay nối
+      fixed.push(part(G.box, PX - 0.018, yy - 0.0375, PZ, { s: [0.006, 0.075, 0.024] }),       // đế: thanh đứng
+        part(G.box, PX - 0.018, yy - 0.015, PZ, { s: [0.006, 0.03, 0.068] }));                  //      thanh ngang
+      for (const d of [-0.028, 0.028]) screw(screws, PX - 0.022, yy + d, PZ, 'rz');
+      fixed.push(part(disc, AX, yy, UP_Z - 0.062, { rx: HALF, s: [0.011, 0.104, 0.0105] }));     // tay đòn tròn cạnh
+      for (const dz of [-0.085, -0.048]) screw(screws, AX - 0.0112, yy, UP_Z + dz, 'rz');
+      fixed.push(part(disc, AX, yy, UP_Z - 0.008, { s: [0.009, 0.032, 0.009] }));                // khớp trục đứng
+      for (const d of [-0.0165, 0.0165]) screws.push(part(disc, AX, yy + d, UP_Z - 0.008, { s: [0.0055, 0.002, 0.0055] }));
+      moving.push(part(disc, -0.05, hy, -0.0115, { rx: HALF, s: [0.033, 0.003, 0.033] }),       // vành cốc
+        part(G.box, -0.05, hy - 0.008, -0.0115, { s: [0.084, 0.016, 0.003] }),                  // hai tai bắt vít
+        part(disc, -0.026, hy, -0.02, { rz: HALF, s: [0.008, 0.046, 0.007] }));                 // tay nối cốc với khớp
+      hollow.push(part(disc, -0.05, hy, -0.0132, { rx: HALF, s: [0.025, 0.0006, 0.025], c: '#070708' }));
+      for (const d of [-0.035, 0.035]) screw(doorScrews, -0.05 + d, hy - 0.0005, -0.0135, 'rx');
     }
-    kitchen.add(merged(fixed, black));
-    door.add(merged(moving, black));
+    kitchen.add(merged(fixed, black), merged(screws, M.steel));
+    door.add(merged(moving, black), merged(hollow, M.matte), merged(doorScrews, M.steel));
     kitchen.add(at(rbox(w - 0.03, 0.016, 0.3, M.body, 0.002), x, cy - 0.04, 0.17));
     const k = kit();
     k.cup(x - 0.1, cy - 0.032, 0.17).cup(x - 0.02, cy - 0.032, 0.2).cup(x + 0.08, cy - 0.032, 0.16).bowl(x - 0.06, UP_Y + 0.02, 0.17, 0.07).bowl(x - 0.06, UP_Y + 0.038, 0.17, 0.07);
@@ -1670,7 +1704,24 @@ function start(root) {
     {
       const cx = 0, y = 0.84, W = 0.42, D = 0.5, Y = 0.07;                         // Y: mặt dưới tấm cầu, cao hơn mặt ngăn
       ward.add(at(rbox(0.975, 0.02, WD - 0.03, M.front, 0.003), cx, y - 0.01, (WD - 0.03) / 2));
-      const fabric = cloth('#e9e3d6');
+      /* 28/12: mặt cầu là tấm đệm thật: vải bọc chần trám (chỉ mảnh chéo hai chiều, phồng nhẹ), mép bo tròn, nửa trước
+         thon mũi như mặt cầu là. Nối hai nửa bằng hai bản lề thép. Bàn là: đế thép hình mũi, thân nhựa bóng, quai cầm. */
+      const quilt = paint(128, 128, (g, w, h) => {
+        g.fillStyle = '#ece6d9'; g.fillRect(0, 0, w, h);
+        g.strokeStyle = 'rgba(110,96,78,0.3)'; g.lineWidth = 2;
+        for (const o of [-w, 0, w]) { g.beginPath(); g.moveTo(o, 0); g.lineTo(o + w, h); g.moveTo(o + w, 0); g.lineTo(o, h); g.stroke(); }
+      }, { repeat: [24, 24] });
+      const cover = new THREE.MeshPhysicalMaterial({ map: quilt, roughness: 0.9, bumpMap: quilt, bumpScale: 1.2,
+        sheen: 1, sheenRoughness: 0.6, sheenColor: '#ffffff' });
+      const mesh = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; return m; };
+      const nose = (w, d, n, z0 = 0, r = 0.012) => {
+        const p = new THREE.Shape();
+        p.moveTo(-w / 2 + r, z0); p.lineTo(w / 2 - r, z0); p.quadraticCurveTo(w / 2, z0, w / 2, z0 + r); p.lineTo(w / 2, z0 + d - n);
+        p.bezierCurveTo(w / 2, z0 + d - n * 0.3, w * 0.2, z0 + d, 0, z0 + d);
+        p.bezierCurveTo(-w * 0.2, z0 + d, -w / 2, z0 + d - n * 0.3, -w / 2, z0 + d - n);
+        p.lineTo(-w / 2, z0 + r); p.quadraticCurveTo(-w / 2, z0, -w / 2 + r, z0);
+        return p;
+      };
       const slide = new THREE.Group();
       // Ngăn kéo: đáy, hai thành, mặt trước có tay nắm (đầu ngăn ở z = 0)
       slide.add(at(rbox(W, 0.01, D, anth, 0.003), 0, 0.005, -D / 2));
@@ -1679,19 +1730,24 @@ function start(root) {
       face.add(at(rbox(0.16, 0.006, 0.012, M.steel, 0.003), 0, 0.008, 0.013));
       slide.add(face);
       // Nửa sau mặt cầu: nằm yên trên ngăn; nửa trước: bản lề ở đầu ngăn, gập úp lên nửa sau khi đóng
-      slide.add(at(rbox(W - 0.06, 0.012, D - 0.02, anth, 0.004), 0, Y - 0.006, -D / 2), at(rbox(W - 0.04, 0.02, D, fabric, 0.01), 0, Y + 0.01, -D / 2));
+      slide.add(at(rbox(W - 0.06, 0.012, D - 0.02, anth, 0.004), 0, Y - 0.006, -D / 2),
+        at(mesh(sheet(rrect(new THREE.Shape(), 0, -D / 2, W - 0.048, D - 0.008, 0.02), 0.012, 0.004, 12), cover), 0, Y, 0));
       const flap = at(new THREE.Group(), 0, Y + 0.02, 0);
-      flap.add(at(rbox(W - 0.04, 0.02, D, fabric, 0.01), 0, -0.01, D / 2), at(rbox(W - 0.06, 0.012, D - 0.04, anth, 0.004), 0, -0.026, D / 2));
+      flap.add(at(mesh(sheet(nose(W - 0.048, D - 0.008, 0.16, 0.004), 0.012, 0.004, 16), cover), 0, -0.02, 0),
+        at(mesh(sheet(nose(W - 0.07, D - 0.04, 0.14, 0.02), 0.012, 0, 16), anth), 0, -0.032, 0));
       slide.add(flap);
+      for (const s of [-1, 1]) slide.add(at(mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.04, 14).rotateZ(HALF), M.steel), s * (W / 2 - 0.06), Y + 0.02, 0));
       const Z0 = WD - 0.01, OUT = 0.42;
       slide.position.set(cx, y, Z0);
       ward.add(slide);
       // Bàn là đặt trên kệ cạnh ngăn, không nằm trên mặt cầu (mặt cầu gập lại thì không có chỗ)
       const iron = at(new THREE.Group(), cx + 0.33, y, 0.3);
-      iron.add(at(rbox(0.11, 0.02, 0.2, M.steel, 0.008), 0, 0.01, 0));
-      const top = at(new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, HALF), cloth('#d9733a')), 0, 0.02, -0.01);
-      top.scale.set(0.055, 0.06, 0.1); top.castShadow = true;
-      iron.add(top, at(rbox(0.03, 0.05, 0.1, cloth('#f3f1ec'), 0.012), 0, 0.08, -0.02));
+      const foot = [[0, 0.1], [0.012, 0.095], [0.035, 0.06], [0.052, 0], [0.056, -0.06], [0.055, -0.09], [0.048, -0.1], [0, -0.1]];
+      const shell = new THREE.MeshPhysicalMaterial({ color: '#d9733a', roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.18 });
+      const grip = new THREE.MeshPhysicalMaterial({ color: '#f1efea', roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.3 });
+      iron.add(mesh(sheet(sym(foot), 0.006, 0.002), M.steel),
+        at(mesh(sheet(sym(foot.map(([a, b]) => [a * 0.7, b * 0.8 - 0.006])), 0.026, 0.014, 16), shell), 0, 0.008, 0),
+        at(mesh(new THREE.TorusGeometry(0.052, 0.009, 10, 28, Math.PI).rotateY(HALF), grip), 0, 0.058, -0.012));
       iron.rotation.y = -0.5;
       ward.add(iron);
       // Hai nhịp: kéo ngăn ra, rồi lật mặt cầu; nhịp sau gối lên cuối nhịp trước
