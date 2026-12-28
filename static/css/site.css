@@ -463,7 +463,9 @@ html.drawer-open{overflow:hidden}                                  /* khoá cu�
 .card .nm{font-size:14.5px;line-height:1.4;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em;text-wrap:pretty}
 .card .meta{display:grid;gap:3px}
 .card .card-code{min-height:1lh;font-size:12.5px;color:var(--muted);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* dòng mã luôn giữ chỗ (kể cả khi trống) và tên luôn cao 2 dòng: giá của mọi thẻ trong một hàng nằm thẳng nhau */
+/* dòng mã luôn giữ chỗ (kể cả khi trống) và tên luôn cao 2 dòng: giá của mọi thẻ trong một hàng nằm thẳng nhau.
+   Lưới không thẻ nào có mã thì bỏ dòng giữ chỗ, giá nằm sát tên (28/12) */
+.grid:not(:has(.card-code:not(:empty))) .card-code{display:none}
 .card .fam-n{color:var(--accent);letter-spacing:0}
 .card .pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-variant-numeric:tabular-nums}
 .card .pr b{font:600 16.5px var(--display);letter-spacing:-.01em;font-variant-numeric:tabular-nums}   /* font: đặt lại số, nên khai lại sau */
@@ -948,6 +950,8 @@ main:has(> .visit:last-child) + .ftr{margin-top:0;border-top:1px solid var(--lin
 .info h1{font-size:clamp(1.6rem,3vw,2.3rem);line-height:1.18}
 .pdp-title{display:grid;gap:10px}
 .sku{font-size:13.5px;color:var(--muted);letter-spacing:.02em}
+.crumb{justify-self:start;padding:8px 0;margin:-8px 0;font-size:13.5px;color:var(--muted);transition:color var(--t-hover)}   /* đường về danh mục chứa món */
+.crumb:hover{color:var(--fg)}
 .pricebox{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
 .pricebox .now{font:600 clamp(1.8rem,3.4vw,2.4rem)/1 var(--display);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
 .pricebox s{color:var(--muted);font-size:16px;font-variant-numeric:tabular-nums}
