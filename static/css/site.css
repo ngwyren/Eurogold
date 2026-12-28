@@ -87,8 +87,8 @@
   --nav-h:60px;                    /* chiều cao vùng đầu trang (để trừ khi cuộn tới neo, khối dính) */
 
   /* ── Góc bo: nhỏ · thẻ · khối lớn, cong liên tục kiểu iOS (chủ shop chọn "bo góc kiểu số 2" ngày 10/12 và chọn lại 20/12
-     sau khi thử góc vuông). Có góc squircle thì bán kính lớn hơn để nhìn tròn tương đương. Nút, chip, thanh tab: viên thuốc. ── */
-  --r-sm:10px; --r:18px; --r-lg:30px;
+     sau khi thử góc vuông; 22/12 thu thẻ và ảnh về 10px). Có góc squircle thì bán kính lớn hơn để nhìn tròn tương đương. Nút, chip, thanh tab: viên thuốc. ── */
+  --r-sm:10px; --r:10px; --r-lg:30px;
   --smooth:superellipse(1.6);
 
   /* ── Lớp chồng (z-index), từ thấp lên cao ── */
@@ -123,7 +123,7 @@
   /* ── Bóng mềm nhiều lớp cho thẻ nổi (kiểu Framer) ── */
   --lift:0 1px 2px rgba(11,11,12,.04),0 8px 24px -12px rgba(11,11,12,.18),0 24px 48px -24px rgba(11,11,12,.16);
 }
-@supports (corner-shape:squircle){:root{--r-sm:13px;--r:24px;--r-lg:40px}}
+@supports (corner-shape:squircle){:root{--r-sm:13px;--r:13px;--r-lg:40px}}
 
 /* ── Trung, Nhật, Hàn: font hệ thống của từng hệ chữ đứng ngay sau font Latin, để chữ Hán ra đúng kiểu của ngôn ngữ đó ── */
 :root:lang(zh){--cjk:"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC"}
@@ -413,7 +413,7 @@ html.drawer-open{overflow:hidden}                                  /* khoá cu�
 .toast.err .ok{color:var(--sale)}
 
 /* Ảnh bay vào giỏ: JS đặt vị trí, kích thước và điểm đến (assets/js/features/cart.js) */
-.fly{position:fixed;z-index:var(--z-top);object-fit:contain;border-radius:20px;corner-shape:var(--smooth);background:var(--plate);pointer-events:none;
+.fly{position:fixed;z-index:var(--z-top);object-fit:contain;border-radius:var(--r);corner-shape:var(--smooth);background:var(--plate);pointer-events:none;
   transition:transform .75s cubic-bezier(.5,0,.2,1),opacity .75s ease-in}
 
 .flash{background:var(--accent-soft);color:var(--accent-press);border-radius:var(--r);corner-shape:var(--smooth);padding:12px 16px;margin-top:16px;font-size:15px}

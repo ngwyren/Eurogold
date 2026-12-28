@@ -86,24 +86,39 @@ function start(root) {
       g.fillStyle = grd; g.fillRect(x - r, y - r, r * 2, r * 2);
     }
   };
-  // Đá trắng vân xám: nền ngà, vài đường vân mềm (mờ) và vài vân mảnh sắc
+  /* Đá trắng vân xám (22/12, nâng cấp: trước là các đường cong mảnh vẽ bằng nét bút, nhìn như dây điện bắt chéo).
+     Kiểu Calacatta tính từng điểm ảnh từ nhiễu fractal (fbm): nền ngà có mảng mây xám rất nhạt; vân chính chạy chéo,
+     uốn theo nhiễu, dày mỏng không đều và chỉ hiện từng vùng; vân phụ mảnh, nhạt, chạy hướng khác. Hạt giống cố định
+     nên lần nào cũng ra cùng một tấm. Mỗi điểm ảnh 1 m đá ~ 450-550 px, kích thước vân tính theo điểm ảnh. */
   const marble = (g, w, h) => {
-    g.fillStyle = '#f2f1ed'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 40; i++) {
-      const x = rnd() * w, y = rnd() * h, r = 40 + rnd() * 160, grd = g.createRadialGradient(x, y, 0, x, y, r);
-      grd.addColorStop(0, `rgba(205,204,200,${0.12 + rnd() * 0.12})`); grd.addColorStop(1, 'rgba(205,204,200,0)');
-      g.fillStyle = grd; g.fillRect(x - r, y - r, r * 2, r * 2);
-    }
-    const vein = (alpha, width, blur) => {
-      g.save(); g.filter = `blur(${blur}px)`;
-      g.strokeStyle = `rgba(118,118,124,${alpha})`; g.lineWidth = width; g.lineCap = 'round';
-      let x = -50, y = rnd() * h, a = (rnd() - 0.5) * 0.9;
-      g.beginPath(); g.moveTo(x, y);
-      while (x < w + 50) { a += (rnd() - 0.5) * 0.35; a = Math.max(-0.8, Math.min(0.8, a)); x += 14; y += Math.sin(a) * 14; g.lineTo(x, y); }
-      g.stroke(); g.restore();
+    const P = new Uint8Array(512);
+    for (let i = 0; i < 256; i++) P[i] = i;
+    for (let i = 255; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [P[i], P[j]] = [P[j], P[i]]; }
+    for (let i = 0; i < 256; i++) P[i + 256] = P[i];
+    const noise = (x, y) => {
+      const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, X = xi & 255, Y = yi & 255;
+      const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+      const a = P[P[X] + Y], b = P[P[X + 1] + Y], c = P[P[X] + Y + 1], d = P[P[X + 1] + Y + 1];
+      return ((a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v) / 255;
     };
-    for (let i = 0; i < 7; i++) vein(0.16 + rnd() * 0.12, 4 + rnd() * 8, 6);
-    for (let i = 0; i < 9; i++) vein(0.28 + rnd() * 0.25, 0.8 + rnd() * 1.2, 0.4);
+    const fbm = (x, y) => { let s = 0, a = 0.5; for (let o = 0; o < 4; o++) { s += a * noise(x, y); x *= 2.03; y *= 2.03; a *= 0.5; } return s / 0.9375; };
+    const k = w / 2048;                                     // điện thoại vẽ ảnh nhỏ hơn: giữ cỡ vân theo mét
+    const img = g.createImageData(w, h), D = img.data;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const px = x / k, py = y / k;
+      const cloud = fbm(px / 150 + 11, py / 150);
+      const n = fbm(px / 320, py / 320);
+      const r1 = 1 - Math.abs(Math.sin((px * 0.82 + py * 0.57) / 120 + n * 2.4));           // vân chính: chéo, lượn nhẹ
+      const m1 = Math.min(1, Math.max(0, (fbm(px / 420 + 5, py / 420 + 3) - 0.38) * 3.5));   // đậm nhạt theo vùng
+      const r2 = 1 - Math.abs(Math.sin((px * 0.55 - py * 0.83) / 60 + fbm(px / 160 + 3, py / 160 + 9) * 1.8));   // vân phụ
+      const m2 = Math.min(1, Math.max(0, (fbm(px / 300 + 17, py / 300) - 0.5) * 4));
+      const core = Math.pow(r1, 70 - 40 * n), halo = Math.pow(r1, 6);                      // lõi mảnh, dày mỏng theo n
+      const a = Math.min(0.8, (core * 0.7 + halo * 0.1) * m1 + Math.pow(r2, 120) * 0.3 * m2);
+      const base = 247 - cloud * 16;
+      const i = (y * w + x) * 4;
+      D[i] = base + (122 - base) * a; D[i + 1] = base - 1 + (121 - base) * a; D[i + 2] = base - 4 + (122 - base) * a; D[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
   };
   // Gỗ: thớ dọc lượn nhẹ trên nền nâu ấm
   const wood = (g, w, h) => {
@@ -129,7 +144,7 @@ function start(root) {
      · ấm, vòi, nồi (mặt cong) soi cả phòng: hai dải đứng hai bên và một tấm trên trần cho vệt sáng dọc thân. ── */
   const studio = () => {
     const room = new THREE.Scene();
-    room.add(new THREE.Mesh(new THREE.BoxGeometry(40, 40, 40), new THREE.MeshBasicMaterial({ color: '#17181b', side: THREE.BackSide })));
+    room.add(new THREE.Mesh(new THREE.BoxGeometry(40, 40, 40), new THREE.MeshBasicMaterial({ color: '#181818', side: THREE.BackSide })));
     const soft = paint(128, 128, (g, w, h) => {              // tấm đèn: sáng ở giữa, tan dần ra mép
       const img = g.createImageData(w, h);
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -162,14 +177,15 @@ function start(root) {
   scene.environmentIntensity = 0.8;
 
   /* ── Vật liệu: tủ đen mờ, mặt đá trắng vân xám, thép xước, kính đen ── */
-  const marbleTex = paint(2048, 340, marble);
-  const splashTex = paint(2048, 300, marble);
+  const MW = coarse ? 1024 : 1536;                     // vân tính từng điểm ảnh: máy tính ~0.1 s, điện thoại ảnh nhỏ hơn
+  const marbleTex = paint(MW, MW * 340 / 2048 | 0, marble);
+  const splashTex = paint(MW, MW * 300 / 2048 | 0, marble);
   const frontRough = paint(256, 256, grain(118, 16), { color: false });
   const woodTex = paint(256, 512, wood);
   const M = {
-    front: new THREE.MeshPhysicalMaterial({ color: '#24262b', roughness: 1, roughnessMap: frontRough, metalness: 0.06, clearcoat: 0.4, clearcoatRoughness: 0.42 }),
-    body: new THREE.MeshStandardMaterial({ color: '#0f1012', roughness: 0.8 }),
-    inner: new THREE.MeshStandardMaterial({ color: '#2a2c31', roughness: 0.7 }),
+    front: new THREE.MeshPhysicalMaterial({ color: '#262626', roughness: 1, roughnessMap: frontRough, metalness: 0.06, clearcoat: 0.4, clearcoatRoughness: 0.42 }),
+    body: new THREE.MeshStandardMaterial({ color: '#101010', roughness: 0.8 }),
+    inner: new THREE.MeshStandardMaterial({ color: '#2c2c2c', roughness: 0.7 }),
     stone: new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: marbleTex, roughness: 0.24, clearcoat: 0.5, clearcoatRoughness: 0.18 }),
     splash: new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: splashTex, roughness: 0.3, clearcoat: 0.3, clearcoatRoughness: 0.25 }),
     wood: new THREE.MeshStandardMaterial({ color: '#ffffff', map: woodTex, roughness: 0.6 }),
@@ -766,7 +782,7 @@ function start(root) {
     oven.add(rbox(w - 0.006, 0.56, 0.02, M.glass, 0.004));
     oven.add(at(rbox(0.44, 0.012, 0.03, M.steel, 0.004), 0, 0.2, 0.025));
     // Ô kính nhìn vào lòng lò (nhạt hơn mặt kính một chút) và đồng hồ nhỏ trên dải điều khiển
-    oven.add(at(rbox(0.46, 0.3, 0.004, new THREE.MeshPhysicalMaterial({ color: '#17181c', roughness: 0.12, metalness: 0.3, clearcoat: 1 }), 0.002), 0, -0.05, 0.0105));
+    oven.add(at(rbox(0.46, 0.3, 0.004, new THREE.MeshPhysicalMaterial({ color: '#181818', roughness: 0.12, metalness: 0.3, clearcoat: 1 }), 0.002), 0, -0.05, 0.0105));
     oven.add(at(new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.014), new THREE.MeshBasicMaterial({ color: '#c9ced6' })), 0, 0.247, 0.0105));
     kitchen.add(oven);
     // Kính bếp nằm ngang, nhìn gần thì soi trọn dải đèn ấm sau tường và ngả màu be: cho soi yếu đi, kính giữ màu đen
@@ -841,7 +857,7 @@ function start(root) {
     const sinkMat = new THREE.MeshStandardMaterial({ color: '#b4b8bf', roughness: 0.34, metalness: 0.85, side: THREE.DoubleSide });
     const rim = rrect(new THREE.Shape(), 0, 0, 0.66, 0.44, 0.04);
     rim.holes.push(rrect(new THREE.Path(), 0, 0, SINK.w, SINK.d, 0.025));
-    const rimMesh = plate(rim, 0.004, M.steel, x, BASE_TOP + 0.04, SINK.z);
+    const rimMesh = plate(rim, 0.004, sinkMat, x, BASE_TOP + 0.04, SINK.z);                              // inox xước như lòng chậu (thép bóng soi phòng tối thành màu đồng)
     kitchen.add(rimMesh);                                                                                    // vành chậu
     const wall = rrect(new THREE.Shape(), 0, 0, SINK.w + 0.008, SINK.d + 0.008, 0.029);
     wall.holes.push(rrect(new THREE.Path(), 0, 0, SINK.w, SINK.d, 0.025));
@@ -949,7 +965,7 @@ function start(root) {
        rồi khay hứng gạo bật ra. Mặt gương chính là sản phẩm nên không mờ thành kính khói như các ngăn kéo khác. */
     const x = 2.075, w = 0.45, h = BASE_TOP - 0.02 - BASE_Y;
     const move = at(new THREE.Group(), x, BASE_Y + h / 2, FRONT_Z);
-    const mirrorMat = new THREE.MeshPhysicalMaterial({ color: '#4a4d54', roughness: 0.05, metalness: 0.75, clearcoat: 1, clearcoatRoughness: 0.03 });
+    const mirrorMat = new THREE.MeshPhysicalMaterial({ color: '#4b4b4b', roughness: 0.05, metalness: 0.75, clearcoat: 1, clearcoatRoughness: 0.03 });
     const f = new THREE.Group();
     f.add(rbox(w - 0.006, h - 0.006, 0.02, mirrorMat, 0.004));
     f.add(at(rbox(0.15, 0.045, 0.008, M.body, 0.006), 0, h / 2 - 0.09, 0.008));        // hốc tay nắm
@@ -969,7 +985,7 @@ function start(root) {
     move.add(k.build());
     const rice = at(new THREE.Mesh(new THREE.PlaneGeometry(bw - 0.02, bd - 0.02), riceMat), 0, yb + bh - 0.05, cz);
     rice.rotation.x = -HALF;
-    const lid = at(new THREE.Mesh(new THREE.PlaneGeometry(bw, bd), new THREE.MeshPhysicalMaterial({ color: '#16181c', roughness: 0.08, clearcoat: 1, transparent: true, opacity: 0.45, depthWrite: false })), 0, yb + bh + 0.002, cz);
+    const lid = at(new THREE.Mesh(new THREE.PlaneGeometry(bw, bd), new THREE.MeshPhysicalMaterial({ color: '#171717', roughness: 0.08, clearcoat: 1, transparent: true, opacity: 0.45, depthWrite: false })), 0, yb + bh + 0.002, cz);
     lid.rotation.x = -HALF;
     move.add(rice, lid);
     // Cửa hứng gạo: hộc nhỏ bật ra phía trước, trong có một vun gạo
