@@ -779,17 +779,81 @@ function start(root) {
     oven.add(rbox(w - 0.006, 0.56, 0.02, M.glass, 0.004));
     oven.add(at(rbox(0.44, 0.012, 0.03, M.steel, 0.004), 0, 0.2, 0.025));
     // Ô kính nhìn vào lòng lò (nhạt hơn mặt kính một chút) và đồng hồ nhỏ trên dải điều khiển
-    oven.add(at(rbox(0.46, 0.3, 0.004, new THREE.MeshPhysicalMaterial({ color: '#181818', roughness: 0.12, metalness: 0.3, clearcoat: 1 }), 0.002), 0, -0.05, 0.0105));
-    oven.add(at(new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.014), new THREE.MeshBasicMaterial({ color: '#c9ced6' })), 0, 0.247, 0.0105));
+    // Ô kính: nhìn qua thấy lòng lò mờ tối (vách sau, hai tầng vỉ, đèn khoang trên nóc), kính bóng vẫn soi phòng
+    const cavity = paint(512, 336, (g, w, h) => {
+      g.fillStyle = '#0d0d0d'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#161616'; g.fillRect(w * 0.09, h * 0.1, w * 0.82, h * 0.82);          // vách sau, lùi vào trong
+      g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = 2;
+      [[0, 0, w * 0.09, h * 0.1], [w, 0, w * 0.91, h * 0.1], [0, h, w * 0.09, h * 0.92], [w, h, w * 0.91, h * 0.92]]
+        .forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); });   // mép bốn góc khoang
+      [0.42, 0.68].forEach(k => {                                                           // hai tầng vỉ nướng
+        g.strokeStyle = 'rgba(200,200,200,0.32)'; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(w * 0.07, h * k); g.lineTo(w * 0.93, h * k); g.stroke();
+        g.strokeStyle = 'rgba(200,200,200,0.14)'; g.lineWidth = 2;
+        for (let i = 0; i <= 22; i++) { const x = w * (0.1 + 0.8 * i / 22); g.beginPath(); g.moveTo(x, h * k); g.lineTo(x, h * (k - 0.05)); g.stroke(); }
+      });
+      const lamp = g.createRadialGradient(w * 0.82, h * 0.16, 0, w * 0.82, h * 0.16, w * 0.16);  // đèn khoang
+      lamp.addColorStop(0, 'rgba(255,214,160,0.16)'); lamp.addColorStop(1, 'rgba(255,214,160,0)');
+      g.fillStyle = lamp; g.fillRect(0, 0, w, h);
+    });
+    oven.add(at(rbox(0.46, 0.3, 0.004, new THREE.MeshPhysicalMaterial({ map: cavity, roughness: 0.1, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.04 }), 0.002), 0, -0.05, 0.0105));
+    // Dải điều khiển: đồng hồ số sáng trắng ở giữa, hai núm vặn thép âm mặt hai bên
+    const clock = paint(256, 64, (g, w, h) => {
+      g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#e8eaec'; g.font = `500 ${h * 0.62}px ui-monospace, Menlo, monospace`;
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('12:00', w / 2, h * 0.54);
+    });
+    oven.add(at(new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.0175), new THREE.MeshBasicMaterial({ map: clock, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })), 0, 0.247, 0.0105));
+    [-0.19, 0.19].forEach(dx => {
+      const knob = at(new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.018, 0.014, 40), M.steel), dx, 0.247, 0.016);
+      knob.rotation.x = HALF;
+      const mark = at(rbox(0.003, 0.011, 0.002, M.front, 0.001), 0, 0.007, 0.006);         // vạch chỉ trên mặt núm
+      mark.rotation.x = -HALF; knob.add(mark);
+      oven.add(knob);
+    });
     kitchen.add(oven);
     // Kính bếp nằm ngang, nhìn gần thì soi trọn dải đèn ấm sau tường và ngả màu be: cho soi yếu đi, kính giữ màu đen
     const hobGlass = M.glass.clone(); hobGlass.envMapIntensity = 0.22; hobGlass.clearcoat = 0; hobGlass.specularIntensity = 0.25;
     const hob = at(rbox(0.56, 0.008, 0.5, hobGlass, 0.003), x, BASE_TOP + 0.044, 0.32);
     kitchen.add(hob);
+    // Mặt kính in như bếp từ thật: viền vùng nấu mảnh, dấu chữ thập ở tâm, dải cảm ứng (thanh trượt, nút nguồn) phía trước
+    const ZONES = [[-0.14, 0.09, 0.09], [0.13, 0.09, 0.07], [-0.14, -0.12, 0.07], [0.13, -0.12, 0.09]];
+    const print = paint(1024, 914, (g, w, h) => {
+      const X = dx => (dx / 0.56 + 0.5) * w, Y = dz => (0.5 + dz / 0.5) * h, R = r => r / 0.56 * w;
+      g.clearRect(0, 0, w, h);
+      g.strokeStyle = 'rgba(235,235,235,0.5)'; g.lineWidth = 3;
+      ZONES.forEach(([dx, dz, r]) => {
+        g.beginPath(); g.arc(X(dx), Y(dz), R(r) * 1.04, 0, Math.PI * 2); g.stroke();
+        [0, 1, 2, 3].forEach(q => { const a = q * Math.PI / 2, r0 = R(r) * 1.1, r1 = R(r) * 1.2;  // bốn vạch canh nồi
+          g.beginPath(); g.moveTo(X(dx) + Math.cos(a) * r0, Y(dz) + Math.sin(a) * r0); g.lineTo(X(dx) + Math.cos(a) * r1, Y(dz) + Math.sin(a) * r1); g.stroke(); });
+      });
+      const y = h * 0.935;                                                                  // dải cảm ứng sát mép trước
+      g.strokeStyle = 'rgba(235,235,235,0.55)'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(w * 0.3, y); g.lineTo(w * 0.7, y); g.stroke();
+      g.fillStyle = 'rgba(235,235,235,0.55)';
+      for (let i = 0; i <= 9; i++) { g.beginPath(); g.arc(w * (0.3 + 0.4 * i / 9), y, i % 3 ? 3 : 5, 0, Math.PI * 2); g.fill(); }
+      g.lineWidth = 4;                                                                      // nút nguồn bên phải
+      g.beginPath(); g.arc(w * 0.88, y, 16, -Math.PI * 0.32, Math.PI * 1.32); g.stroke();
+      g.beginPath(); g.moveTo(w * 0.88, y - 22); g.lineTo(w * 0.88, y - 4); g.stroke();
+      [0.12, 0.18].forEach(k => { g.beginPath(); g.moveTo(w * k - 10, y); g.lineTo(w * k + 10, y); g.stroke(); });   // nút trừ, cộng
+      g.beginPath(); g.moveTo(w * 0.18, y - 10); g.lineTo(w * 0.18, y + 10); g.stroke();
+    }, { color: true });
+    const decal = at(new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.5), new THREE.MeshBasicMaterial({ map: print, transparent: true, depthWrite: false, opacity: 0.8 })), x, BASE_TOP + 0.0484, 0.32);
+    decal.rotation.x = -HALF;
+    kitchen.add(decal);
     const rings = [], heat = [];
-    [[-0.14, 0.09, 0.09], [0.13, 0.09, 0.07], [-0.14, -0.12, 0.07], [0.13, -0.12, 0.09]].forEach(([dx, dz, r]) => {
-      const m = new THREE.MeshStandardMaterial({ color: '#202020', emissive: '#ff4d12', emissiveIntensity: 0, roughness: 0.4 });
-      const ring = new THREE.Mesh(new THREE.RingGeometry(r * 0.55, r, 48), m);
+    // Mâm nhiệt dưới kính: nhiều vòng dây mảnh đồng tâm đỏ dần lên, giữa các vòng vẫn thấy kính đen (không thành đĩa liền)
+    const coil = paint(256, 256, (g, w) => {
+      g.clearRect(0, 0, w, w);
+      for (let i = 0; i < 6; i++) {
+        const rr = w / 2 * (0.3 + 0.13 * i);
+        g.strokeStyle = `rgba(255,255,255,${0.55 + 0.08 * i})`; g.lineWidth = w * 0.022;
+        g.beginPath(); g.arc(w / 2, w / 2, rr, 0, Math.PI * 2); g.stroke();
+      }
+    });
+    ZONES.forEach(([dx, dz, r]) => {
+      const m = new THREE.MeshBasicMaterial({ color: '#ff4410', map: coil, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+      const ring = new THREE.Mesh(new THREE.CircleGeometry(r, 64), m);
       ring.rotation.x = -Math.PI / 2;
       ring.position.set(x + dx, BASE_TOP + 0.0495, 0.32 + dz);
       kitchen.add(ring);
@@ -805,8 +869,8 @@ function start(root) {
       frame: [1.4, 1.15], tilt: 0.42, drop: -0.2,        // tâm nhìn nâng lên mặt bếp, cúi xuống thấy vòng nấu đỏ lên
       open: t => rings.forEach((m, i) => {
         const k = Math.max(0, Math.min(1, t * 1.4 - i * 0.12));
-        m.emissiveIntensity = 3 * k;
-        heat[i].opacity = 0.6 * k;
+        m.opacity = 0.9 * k;                                // vòng dây đỏ cam dưới kính
+        heat[i].opacity = 0.45 * k;
       }),
     });
   }
@@ -1246,7 +1310,7 @@ function start(root) {
        vải thật dưới đèn. Vân vẽ bằng canvas như các vật liệu khác, không tải ảnh. */
     const walnutTex = paint(512, 1024, wood);
     const walnut = new THREE.MeshStandardMaterial({ color: '#6a4732', map: walnutTex, bumpMap: walnutTex, bumpScale: 0.6, roughness: 0.55 });
-    const anth = new THREE.MeshPhysicalMaterial({ color: '#3b3d43', roughness: 0.4, metalness: 0.7, anisotropy: 0.4 });
+    const anth = new THREE.MeshPhysicalMaterial({ color: '#3c3c3c', roughness: 0.4, metalness: 0.7, anisotropy: 0.4 });
     const weave = paint(64, 64, (g, w, h) => {                       // sợi dệt: ô vuông đan chéo, rất mảnh
       g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
       for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
@@ -1960,7 +2024,7 @@ function start(root) {
   const want = still && new URLSearchParams(location.search).get('open');
   // ?render&open=<món>&t=0.4: món dừng ở khung hình đó, để soát từng nhịp chuyển động (đồ có đâm xuyên nhau không)
   { const T = parseFloat(new URLSearchParams(location.search).get('t')), z = want && zones.get(want); if (z && T >= 0 && T < 1) { const o = z.open; z.open = tt => o(Math.min(tt, T)); } }
-  const go = () => { live = true; kick(); tourWait(4200); if (want) setTimeout(() => setActive(want), 900); };
+  const go = () => { live = true; kick(); tourWait(4200); if (want) setTimeout(() => { setActive(want); zoomIn(); }, 900); };   // ảnh soát: máy quay tiến tới món như khi bấm
   if (!view.narrow) mirror.warm();
   renderer.compileAsync(scene, camera).then(go, go);
 }
