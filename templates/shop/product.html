@@ -48,6 +48,7 @@
 
     <div class="info">
       <div class="pdp-title">
+        {% if crumbs %}<a class="crumb" href="{{ url_for('shop.category', slug=crumbs[-1].slug) }}">‹ {{ crumbs[-1].name }}</a>{% endif %}
         <h1>{{ p.name }}</h1>
         <p class="sku" id="sku">{% if p.sku %}{{ _("Mã:") }} {{ p.sku }}{% endif %}</p>
       </div>

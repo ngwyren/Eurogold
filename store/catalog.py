@@ -266,15 +266,20 @@ def get_product(slug):
 
 
 def related(p, limit=8):
+    """Món cùng nhóm trên menu. Món chung nhiều danh mục hơn đứng trước: trang thùng rác gợi ý thùng rác khác trước,
+    rồi mới tới món khác của phụ kiện tủ bếp (28/12)."""
     menu_slugs = {s for s, kids in MENU for s in [s] + kids}
     leaf = [c for c in p["categories"] if c["slug"] in menu_slugs]
     if not leaf:
         return []
     ids = [c["id"] for c in leaf]
+    q = ",".join("?" * len(ids))
     rows = get_db().execute(
         f"""SELECT p.* FROM products p WHERE p.visible=1 AND p.id<>? AND p.id IN
-            (SELECT product_id FROM product_categories WHERE category_id IN ({','.join('?' * len(ids))}))
-            ORDER BY p.featured DESC, ABS(p.position - ?) LIMIT ?""", [p["id"]] + ids + [p["position"], limit]).fetchall()
+            (SELECT product_id FROM product_categories WHERE category_id IN ({q}))
+            ORDER BY (SELECT COUNT(*) FROM product_categories pc WHERE pc.product_id=p.id AND pc.category_id IN ({q})) DESC,
+                     p.featured DESC, ABS(p.position - ?) LIMIT ?""",
+        [p["id"]] + ids + ids + [p["position"], limit]).fetchall()
     return with_family_counts([product_row(r) for r in rows])
 
 

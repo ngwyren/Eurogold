@@ -41,7 +41,9 @@
 .card .nm{font-size:14.5px;line-height:1.4;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em;text-wrap:pretty}
 .card .meta{display:grid;gap:3px}
 .card .card-code{min-height:1lh;font-size:12.5px;color:var(--muted);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* dòng mã luôn giữ chỗ (kể cả khi trống) và tên luôn cao 2 dòng: giá của mọi thẻ trong một hàng nằm thẳng nhau */
+/* dòng mã luôn giữ chỗ (kể cả khi trống) và tên luôn cao 2 dòng: giá của mọi thẻ trong một hàng nằm thẳng nhau.
+   Lưới không thẻ nào có mã thì bỏ dòng giữ chỗ, giá nằm sát tên (28/12) */
+.grid:not(:has(.card-code:not(:empty))) .card-code{display:none}
 .card .fam-n{color:var(--accent);letter-spacing:0}
 .card .pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-variant-numeric:tabular-nums}
 .card .pr b{font:600 16.5px var(--display);letter-spacing:-.01em;font-variant-numeric:tabular-nums}   /* font: đặt lại số, nên khai lại sau */
