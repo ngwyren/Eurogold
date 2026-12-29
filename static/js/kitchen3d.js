@@ -1048,9 +1048,20 @@ function start(root) {
     const bw = w - 0.05, bd = 0.44, bh = h - 0.08, yb = -h / 2 + 0.03, cz = -0.24, LIGHT = '#d6d8dc', k = kit();
     k.box(-bw / 2, yb, cz, 0.012, bh, bd, LIGHT).box(bw / 2, yb, cz, 0.012, bh, bd, LIGHT)
       .box(0, yb, cz - bd / 2, bw, bh, 0.012, LIGHT).box(0, yb, cz + bd / 2 - 0.006, bw, bh, 0.012, LIGHT).box(0, yb, cz, bw, 0.012, bd, LIGHT);
+    // 28/12: viền nắp kính (khung xám than, gờ cầm ở mép trước) và mặt gạo vun nhẹ giữa lòng thay cho tấm phẳng
+    const ly = yb + bh - 0.004;
+    k.box(-bw / 2 + 0.01, ly, cz, 0.02, 0.012, bd, C.anth).box(bw / 2 - 0.01, ly, cz, 0.02, 0.012, bd, C.anth)
+      .box(0, ly, cz - bd / 2 + 0.01, bw, 0.012, 0.02, C.anth).box(0, ly, cz + bd / 2 - 0.016, bw, 0.012, 0.02, C.anth)
+      .box(0, ly + 0.012, cz + bd / 2 - 0.02, 0.12, 0.008, 0.014, C.anth);
     move.add(k.build());
-    const rice = at(new THREE.Mesh(new THREE.PlaneGeometry(bw - 0.02, bd - 0.02), riceMat), 0, yb + bh - 0.05, cz);
-    rice.rotation.x = -HALF;
+    const riceGeo = new THREE.PlaneGeometry(bw - 0.026, bd - 0.026, 28, 28).rotateX(-HALF), rp = riceGeo.attributes.position;
+    for (let i = 0; i < rp.count; i++) {
+      const u = rp.getX(i) / (bw / 2), v = rp.getZ(i) / (bd / 2), r2 = Math.min(1, u * u * 0.8 + v * v * 0.8);
+      rp.setY(i, 0.035 * (1 - r2) * (1 - r2) + 0.002 * Math.sin(u * 9 + v * 7));
+    }
+    riceGeo.computeVertexNormals();
+    const rice = at(new THREE.Mesh(riceGeo, riceMat), 0, yb + bh - 0.07, cz);
+    rice.receiveShadow = true;
     const lid = at(new THREE.Mesh(new THREE.PlaneGeometry(bw, bd), new THREE.MeshPhysicalMaterial({ color: '#171717', roughness: 0.08, clearcoat: 1, transparent: true, opacity: 0.45, depthWrite: false })), 0, yb + bh + 0.002, cz);
     lid.rotation.x = -HALF;
     move.add(rice, lid);
@@ -1065,6 +1076,7 @@ function start(root) {
     kitchen.add(move);
     zone('rice', {
       hit: [x - w / 2, BASE_Y, x + w / 2, BASE_TOP, FRONT_Z + 0.02],
+      yaw: -0.5, tilt: 0.55, frame: [1.25, 1.0],                                   // nhìn chéo từ trên qua nắp kính xuống lòng gạo
       open: t => { move.position.z = FRONT_Z + 0.44 * ease(clamp01(t * 1.3)); cup.position.z = 0.1 * ease(clamp01(t * 2.2 - 1.2)); },
     });
   }
@@ -1597,15 +1609,26 @@ function start(root) {
       const g = tray(0.9, 0.46, 0.065), golds = [], steels = [];
       for (let i = 1; i < 5; i++) g.add(at(rbox(0.008, 0.05, 0.44, anth, 0.002), -0.45 + i * 0.18, 0.04, 0));
       for (const z of [-0.075, 0.075]) g.add(at(rbox(0.88, 0.05, 0.008, anth, 0.002), 0, 0.04, z));
-      const ring = new THREE.TorusGeometry(1, 0.22, 8, 24), disc = new THREE.CylinderGeometry(1, 1, 1, 24);
+      /* 28/12: đồng hồ có mặt số trắng, kim, núm vặn, dây da cuộn vòng; dây chuyền là sợi mảnh buông hình giọt nước
+         có mặt dây vàng, thay cho vòng thép dày. */
+      const ring = new THREE.TorusGeometry(1, 0.22, 8, 24), disc = new THREE.CylinderGeometry(1, 1, 1, 24), straps = [], faces = [];
+      const chain = new THREE.TorusGeometry(1, 0.045, 6, 48);
       for (let c = 0; c < 5; c++) for (let r = 0; r < 3; r++) {
         const x = -0.36 + c * 0.18, z = -0.15 + r * 0.15, n = c * 3 + r;
-        if (n % 4 === 0) { steels.push(part(ring, x, 0.022, z, { rx: HALF, s: 0.032 }), part(disc, x, 0.02, z, { s: [0.022, 0.01, 0.022] })); }        // đồng hồ
+        if (n % 4 === 0) {                                                                                                        // đồng hồ
+          straps.push(part(new THREE.TorusGeometry(1, 0.16, 8, 32), x, 0.022, z, { rx: HALF, s: [0.032, 0.032, 0.05] }));
+          steels.push(part(disc, x, 0.034, z + 0.032, { s: [0.019, 0.01, 0.019] }), part(disc, x + 0.02, 0.034, z + 0.032, { rz: HALF, s: [0.003, 0.006, 0.003] }));
+          faces.push(part(disc, x, 0.0392, z + 0.032, { s: [0.0155, 0.001, 0.0155], c: '#f3f1ea' }),
+            part(G.box, x + 0.004, 0.0398, z + 0.032, { s: [0.009, 0.0008, 0.0012], c: '#1b1b1d' }),
+            part(G.box, x, 0.0399, z + 0.027, { s: [0.001, 0.0008, 0.011], c: '#1b1b1d' }));
+        }
         else if (n % 4 === 1) { golds.push(part(ring, x - 0.02, 0.02, z, { rx: HALF, s: 0.011 }), part(ring, x + 0.02, 0.02, z + 0.01, { rx: HALF, s: 0.011 })); }   // nhẫn
         else if (n % 4 === 2) golds.push(part(ring, x, 0.02, z, { rx: HALF, s: 0.034 }));                                                          // vòng tay
-        else { steels.push(part(ring, x, 0.02, z, { rx: HALF, s: 0.03 })); golds.push(part(new THREE.SphereGeometry(1, 10, 8), x, 0.025, z, { s: 0.008 })); }
+        else {                                                                                                                     // dây chuyền
+          golds.push(part(chain, x, 0.0165, z - 0.008, { rx: HALF, s: [0.034, 0.045, 0.034] }), part(new THREE.SphereGeometry(1, 12, 10), x, 0.021, z + 0.04, { s: [0.008, 0.006, 0.011] }));
+        }
       }
-      g.add(merged(golds, gold), merged(steels, M.steel));
+      g.add(merged(golds, gold), merged(steels, M.steel), merged(straps, leather), merged(faces, M.matte));
       g.position.set(-1, 0.98, 0.27);
       ward.add(g);
       zone('jewel', {
@@ -1640,8 +1663,20 @@ function start(root) {
     {
       const g = tray(0.9, 0.46, 0.2);
       g.add(at(rbox(0.86, 0.18, 0.006, leather, 0.002), 0, 0.1, 0.215), at(rbox(0.86, 0.18, 0.006, leather, 0.002), 0, 0.1, -0.215));
-      const k = [['#f1efe9', '#f1efe9', '#d9d4c8'], ['#c7b9a3', '#8e8170', '#2c2e34']];
-      k.forEach((cols, j) => cols.forEach((c, i) => g.add(at(rbox(0.34, 0.05, 0.32, cloth(c), 0.018), -0.2 + j * 0.4, 0.045 + i * 0.05, 0))));
+      /* 28/12: ba ô thay cho hai chồng: áo len gấp bên trái, khăn cuộn tròn ở giữa (hai tầng, sọc mảnh), áo thun gấp
+         bên phải; mỗi lớp gấp lệch nhau vài mm như gấp tay. */
+      const k = [['#f1efe9', '#e7e2d8', '#d9d4c8'], ['#c7b9a3', '#8e8170', '#2c2e34']];
+      k.forEach((cols, j) => cols.forEach((c, i) => {
+        const f = at(rbox(0.25, 0.048, 0.3, cloth(c), 0.018), (j ? 0.29 : -0.29) + (i % 2 ? 0.004 : -0.003), 0.045 + i * 0.048, (i - 1) * 0.004);
+        f.rotation.y = (i - 1) * 0.02; g.add(f);
+      }));
+      const stripe = paint(64, 64, (c, w, h) => { c.fillStyle = '#ece8df'; c.fillRect(0, 0, w, h); c.fillStyle = '#9c9284'; c.fillRect(0, 26, w, 5); c.fillRect(0, 36, w, 2); });
+      const towel = new THREE.MeshPhysicalMaterial({ map: stripe, roughness: 0.95, sheen: 1, sheenRoughness: 0.7, sheenColor: '#ffffff' });
+      const roll = new THREE.CylinderGeometry(0.042, 0.042, 0.3, 24).rotateX(HALF);
+      for (const [rx, ry] of [[-0.085, 0.056], [0, 0.056], [0.085, 0.056], [-0.0425, 0.13], [0.0425, 0.13]]) {
+        const m = at(new THREE.Mesh(roll, towel), rx, ry, 0);
+        m.castShadow = m.receiveShadow = true; g.add(m);
+      }
       g.position.set(-1, 0.11, 0.27);
       ward.add(g);
       zone('basket', {
