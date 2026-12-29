@@ -1555,13 +1555,31 @@ function start(root) {
       tower.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, WH - 0.17, 16), anth), 0, (WH - 0.17) / 2, 0));
       tower.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.03, 24), anth), 0, 0.015, 0), at(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 24), anth), 0, WH - 0.185, 0));
       const soleM = cloth('#1b1b1d'), shoeCols = ['#1c1c1f', '#a65b32', '#efece6', '#6b4a34', '#26262a', '#c9a27c', '#8d3b2a', '#efece6'];
-      const toeGeo = new THREE.SphereGeometry(1, 16, 10, 0, Math.PI * 2, 0, HALF), mouth = cloth('#141416');
+      /* 28/12: giày có dáng thật thay cho hộp + nửa quả cầu. Đế cắt theo bàn chân nhìn từ trên (mũi tròn, eo thon, gót
+         hẹp); thân giày cắt theo dáng nhìn ngang (gót cao, cổ giày hạ dần, mũi thấp bo tròn) rồi đùn theo bề ngang, vát
+         mép dày như da; miệng giày là một lòng tối hình bầu dục ở cổ. */
+      const SOLE = sheet(sym([[0, 0.125], [0.024, 0.12], [0.039, 0.096], [0.044, 0.05], [0.041, -0.02], [0.035, -0.09], [0.029, -0.117], [0.015, -0.125], [0, -0.125]]), 0.01, 0.003);
+      const side = new THREE.Shape();
+      side.moveTo(-0.112, 0); side.lineTo(-0.114, 0.066); side.quadraticCurveTo(-0.112, 0.08, -0.095, 0.078);
+      side.lineTo(-0.035, 0.064); side.quadraticCurveTo(0.0, 0.064, 0.03, 0.052);
+      side.quadraticCurveTo(0.1, 0.036, 0.113, 0.016); side.quadraticCurveTo(0.117, 0.004, 0.11, 0);
+      const UPPER = new THREE.ExtrudeGeometry(side, { depth: 0.058, bevelEnabled: true, bevelThickness: 0.009, bevelSize: 0.008, bevelSegments: 3, curveSegments: 14 })
+        .rotateY(-HALF).translate(0.029, 0, 0);
+      {                                                                             // mũi thon lại, gót hơi hẹp: bóp bề ngang theo chiều dài
+        const q = UPPER.attributes.position;
+        for (let i = 0; i < q.count; i++) {
+          const z = q.getZ(i), f = z > 0.01 ? 1 - 0.38 * Math.pow(Math.min(1, (z - 0.01) / 0.115), 1.6) : z < -0.075 ? 1 - 0.16 * Math.min(1, (-0.075 - z) / 0.045) : 1;
+          q.setX(i, q.getX(i) * f);
+        }
+        UPPER.computeVertexNormals();
+      }
+      const MOUTH = new THREE.CircleGeometry(1, 24).rotateX(-HALF), mouth = cloth('#141416');
       const shoe = (t, x, c) => {                                                   // mũi giày quay về +z (ra ngoài khay)
-        t.add(at(rbox(0.088, 0.016, 0.25, soleM, 0.007), x, 0.022, 0));
-        t.add(at(rbox(0.082, 0.07, 0.15, cloth(c), 0.03), x, 0.062, -0.045));
-        const toe = at(new THREE.Mesh(toeGeo, cloth(c)), x, 0.03, 0.035);
-        toe.scale.set(0.041, 0.045, 0.085); toe.castShadow = true;
-        t.add(toe, at(rbox(0.05, 0.004, 0.07, mouth, 0.002), x, 0.097, -0.06));
+        const sole = at(new THREE.Mesh(SOLE, soleM), x, 0.008, 0), up = at(new THREE.Mesh(UPPER, cloth(c)), x, 0.02, 0);
+        const m = at(new THREE.Mesh(MOUTH, mouth), x, 0.02 + 0.0795, -0.064);
+        m.scale.set(0.024, 1, 0.04); m.rotation.x = 0.23;                           // theo độ dốc cổ giày
+        for (const o of [sole, up]) o.castShadow = o.receiveShadow = true;
+        t.add(sole, up, m);
       };
       for (let i = 0; i < 8; i++) {
         const side = i % 2 ? -1 : 1, arm = at(new THREE.Group(), 0, 0.2 + i * 0.25, 0);
@@ -1579,7 +1597,7 @@ function start(root) {
       ward.add(tower);
       zone('shoe', {
         hit: [0.52, 0.1, SPLIT - 0.02, WH - 0.04, FZ],
-        frame: [1.35, 2.45], tilt: 0.08, drop: 0.05,
+        frame: [1.35, 2.45], tilt: 0.08, drop: 0.05, yaw: 0.45,                   // nhìn chéo: thấy dáng giày
         dur: 2.0, open: t => { tower.rotation.y = Math.PI * ease(t); },
       });
     }
