@@ -7,7 +7,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 OUT="${OUT:-Eurogold-pages}"
-.venv/bin/flask --app app assets >/dev/null
+.venv/bin/python -m flask --app app assets >/dev/null
 .venv/bin/python tools/export_static.py "$OUT" --base /Eurogold --site https://ngwyren.github.io/Eurogold
 cd "$OUT"
 git add -A
