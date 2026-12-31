@@ -26,10 +26,35 @@ import * as THREE from '../vendor/three/three.module.js';
 import { RoundedBoxGeometry } from '../vendor/three/addons/RoundedBoxGeometry.js';
 
 const root = document.querySelector('[data-kitchen]');
+/* Áo, áo khoác và giày của tủ áo dựng trong Blender (tools/blender/wardrobe.py: vải mô phỏng rủ trên móc), tải song song
+   với lúc trang vẽ. Lỗi mạng: dùng mẫu dựng bằng mã như trước. */
+const wardScene = root && (root.dataset.kitchen === 'tu-ao' || (/[?&]render\b/.test(location.search) && /[?&]scene=tu-ao\b/.test(location.search)));
+const modelsP = wardScene ? fetch(root.dataset.models || new URL('../models/tu-ao.bin', import.meta.url))
+  .then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null) : null;
+function models(buf) {                       // "EGM1", đầu JSON, rồi vị trí Int16 / pháp tuyến Int8 / chỉ số Uint16 (xem wardrobe.py)
+  if (!buf || new TextDecoder().decode(new Uint8Array(buf, 0, 4)) !== 'EGM1') return null;
+  const n = new DataView(buf).getUint32(4, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n)));
+  const out = {};
+  for (const [k, p] of Object.entries(head.parts)) {
+    const q = new Int16Array(buf, p.pos, p.v * 3), nn = new Int8Array(buf, p.nor, p.v * 4);
+    const P = new Float32Array(p.v * 3), N = new Float32Array(p.v * 3);
+    for (let i = 0; i < p.v; i++) for (let a = 0; a < 3; a++) {
+      P[i * 3 + a] = p.min[a] + (q[i * 3 + a] + 32767) / 65534 * (p.max[a] - p.min[a]);
+      N[i * 3 + a] = nn[i * 4 + a] / 127;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+    g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, p.idx, p.i).slice(), 1));
+    g.computeBoundingSphere();
+    out[k] = g;
+  }
+  return out;
+}
 // Dựng cảnh (vài trăm ms trên điện thoại) sau khi trang đã vẽ xong lần đầu: tiêu đề và đầu trang hiện ngay, không chờ
-if (root) requestAnimationFrame(() => setTimeout(() => start(root), 0));
+if (root) requestAnimationFrame(() => setTimeout(async () => start(root, wardScene ? models(await modelsP) : null), 0));
 
-function start(root) {
+function start(root, MODEL) {
   const canvas = root.querySelector('.k3-canvas');
   const tip = root.querySelector('.k3-tip');
   const links = [...root.querySelectorAll('.k3-zones a[data-k]')];
@@ -1383,6 +1408,10 @@ function start(root) {
       }
       return clothes.get(c);
     };
+    const clothes2 = new Map(), clothBoth = c => {   // vải một lớp (áo Blender): thấy cả mặt trong ở gấu, cổ tay
+      if (!clothes2.has(c)) { const m = cloth(c).clone(); m.side = THREE.DoubleSide; clothes2.set(c, m); }
+      return clothes2.get(c);
+    };
     const gold = new THREE.MeshStandardMaterial({ color: '#d8b56a', roughness: 0.22, metalness: 1 });
     // Khung tủ
     for (const x of [-1.5, -0.5, 0.5, 1.5]) ward.add(at(rbox(0.025, WH - 0.08, WD, M.front, 0.003), x, 0.08 + (WH - 0.08) / 2, WD / 2));
@@ -1480,8 +1509,12 @@ function start(root) {
     const btnGeo = new THREE.CylinderGeometry(0.0045, 0.0045, 0.003, 10).rotateX(HALF);
     const btnMat = new THREE.MeshStandardMaterial({ color: '#e9e6df', roughness: 0.3 });
     const shirt = (c, long = 0) => {
-      const g = new THREE.Group(), m = cloth(c), L = 0.62 + long, P = shirtParts(L);
+      const g = new THREE.Group(), m = cloth(c), L = 0.62 + long;
       const mesh = (geo, mat = m) => { const o = new THREE.Mesh(geo, mat); o.castShadow = o.receiveShadow = true; return o; };
+      if (MODEL) {                                  // áo dựng trong Blender: thân, tay, cổ một khối vải rủ thật; khuy bám mặt áo
+        g.add(mesh(MODEL[long ? 'coat' : 'shirt'], clothBoth(c)), new THREE.Mesh(MODEL[long ? 'coat_btn' : 'shirt_btn'], btnMat));
+      } else {
+      const P = shirtParts(L);
       g.add(mesh(P.body));
       for (const s of [-1, 1]) {
         const sl = at(mesh(P.sleeve), s * (SHW - 0.018), SH - 0.004, 0.012);
@@ -1495,9 +1528,11 @@ function start(root) {
       } else {
         for (let i = 0; i < 2; i++) g.add(at(new THREE.Mesh(btnGeo, btnMat), 0.015, T - 0.27 - i * 0.12, 0.02));
       }
+      }
       // Mắc gỗ: hai nửa xuôi theo vai, móc thép ở giữa
       for (const s of [-1, 1]) {
-        const arm = at(rbox(0.205, 0.016, 0.014, hangerMat, 0.006), s * 0.1, (T + SH) / 2 + 0.006, 0);
+        const w = MODEL ? 0.17 : 0.205;             // áo Blender vai hẹp hơn: tay móc không lòi ra khỏi vai áo
+        const arm = at(rbox(w, 0.016, 0.014, hangerMat, 0.006), s * w / 2, (T + SH) / 2 + 0.006 + (MODEL ? 0.004 : 0), 0);
         arm.rotation.z = s * Math.atan2(SH - T, SHW - NECK) * 0.8; g.add(arm);
       }
       const hook = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.003, 6, 16, Math.PI * 1.3), M.steel);
@@ -1574,7 +1609,16 @@ function start(root) {
         UPPER.computeVertexNormals();
       }
       const MOUTH = new THREE.CircleGeometry(1, 24).rotateX(-HALF), mouth = cloth('#141416');
+      const laceM = cloth('#ece9e2'), laceW = cloth('#cfcac0');
       const shoe = (t, x, c) => {                                                   // mũi giày quay về +z (ra ngoài khay)
+        if (MODEL) {                                // giày dựng trong Blender: vòm da, cổ giày khoét có lót, đế vát, dây buộc
+          const ms = [[MODEL.shoe_upper, cloth(c)], [MODEL.shoe_lining, mouth], [MODEL.shoe_sole, soleM], [MODEL.shoe_lace, c === '#efece6' ? laceW : laceM]]
+            .map(([g, m]) => at(new THREE.Mesh(g, m), x, 0.008, 0));
+          ms[0].castShadow = ms[2].castShadow = true;
+          for (const o of ms) o.receiveShadow = true;
+          t.add(...ms);
+          return;
+        }
         const sole = at(new THREE.Mesh(SOLE, soleM), x, 0.008, 0), up = at(new THREE.Mesh(UPPER, cloth(c)), x, 0.02, 0);
         const m = at(new THREE.Mesh(MOUTH, mouth), x, 0.02 + 0.0795, -0.064);
         m.scale.set(0.024, 1, 0.04); m.rotation.x = 0.23;                           // theo độ dốc cổ giày
