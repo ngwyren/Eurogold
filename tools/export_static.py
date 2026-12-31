@@ -1,7 +1,7 @@
 """Xuất bản xem thử tĩnh của web cho GitHub Pages: mọi trang thành file HTML, kèm CSS, JS, font, ảnh đã nén.
 
 Chạy:
-    .venv/bin/python tools/export_static.py ../Eurogold-pages \\
+    .venv/bin/python tools/export_static.py Eurogold-pages \\
         --base /Eurogold --site https://ngwyren.github.io/Eurogold
 
 Bản tĩnh không có máy chủ (cấu hình STATIC_SITE trong store/config.py), nên:
@@ -160,8 +160,11 @@ def main():
     ap.add_argument("--site", required=True, help="địa chỉ đầy đủ của trang, cho canonical và dữ liệu cấu trúc")
     a = ap.parse_args()
     base, out = "/" + a.base.strip("/"), os.path.abspath(a.out)
-    if out == ROOT or out.startswith(os.path.join(ROOT, "")):
-        sys.exit("Thư mục ra phải nằm ngoài mã nguồn web.")
+    # Thư mục ra bị xoá sạch (trừ .git) trước khi ghi: không bao giờ là mã nguồn. Trong thư mục mã chỉ cho phép một
+    # thư mục con ngay cấp đầu có kho git riêng (Eurogold-pages, nhánh gh-pages, đã ghi trong .gitignore).
+    inside = out == ROOT or out.startswith(os.path.join(ROOT, ""))
+    if inside and not (os.path.dirname(out) == ROOT and os.path.isdir(os.path.join(out, ".git"))):
+        sys.exit("Thư mục ra phải nằm ngoài mã nguồn web, hoặc là thư mục con có kho git riêng (như Eurogold-pages).")
     if os.path.isdir(out) and set(os.listdir(out)) - {".git", ".DS_Store"} and \
             not os.path.isfile(os.path.join(out, "search.json")):
         sys.exit("Thư mục ra đã có file khác: chỉ làm mới thư mục rỗng hoặc bản xuất trước đó (có search.json).")

@@ -1,0 +1,19 @@
+"""Render nhanh (Workbench) các món trong blender/tu-ao.blend để soát dáng: ... -b blender/tu-ao.blend -P tools/blender/preview.py -- renders/bl"""
+import bpy, sys, math, os
+from mathutils import Vector as V
+out = sys.argv[sys.argv.index('--') + 1]; os.makedirs(out, exist_ok=True)
+S = bpy.context.scene; S.render.engine = 'BLENDER_WORKBENCH'; S.render.resolution_x = S.render.resolution_y = 900
+S.display.shading.light = 'STUDIO'; S.display.shading.color_type = 'SINGLE'; S.display.shading.single_color = (0.8, 0.78, 0.74)
+S.display.shading.show_cavity = True; S.display.shading.show_shadows = True
+cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); S.collection.objects.link(cam); S.camera = cam
+groups = {'shirt': ['shirt_cloth', 'shirt_btn'], 'coat': ['coat_cloth', 'coat_btn'], 'shoe': ['shoe_upper', 'shoe_sole', 'shoe_lace']}
+views = {'shirt': [((0.25, -1.3, -0.35), (0, 0, -0.4)), ((1.1, -0.8, -0.3), (0, 0, -0.4))],
+         'coat': [((0.3, -1.6, -0.45), (0, 0, -0.5)), ((1.3, -0.9, -0.4), (0, 0, -0.5))],
+         'shoe': [((0.3, -0.35, 0.22), (0, 0, 0.03)), ((0.35, 0.2, 0.25), (0, 0, 0.03))]}
+for g, names in groups.items():
+    for o in S.objects:
+        if o.type == 'MESH': o.hide_render = o.name not in names
+    for k, (p, t) in enumerate(views[g]):
+        cam.location = p; d = V(t) - V(p); cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+        cam.data.lens = 50
+        S.render.filepath = os.path.join(out, f'{g}{k}.png'); bpy.ops.render.render(write_still=True)

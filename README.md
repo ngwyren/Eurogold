@@ -79,7 +79,7 @@ Nếu cần chặt hơn, đặt thêm `limit_req` ở Nginx.
 ./tools/publish_pages.sh
 ```
 
-Xuất mọi trang thành file tĩnh (`tools/export_static.py`) vào `../Eurogold-pages`, rồi đẩy lên nhánh `gh-pages`
+Xuất mọi trang thành file tĩnh (`tools/export_static.py`) vào `Eurogold-pages` (ngay trong thư mục mã, không đưa vào Git), rồi đẩy lên nhánh `gh-pages`
 của kho `ngwyren/Eurogold`; khoảng 1 phút sau link có bản mới. Chạy lại sau mỗi lần sửa web hoặc sửa sản phẩm.
 Bản tĩnh không có máy chủ (cấu hình `STATIC_SITE`): không có giỏ hàng, đặt hàng, tra cứu đơn, quản trị, catalogue PDF;
 khách gọi hotline để đặt. Tìm kiếm lọc `search.json` ngay trên trình duyệt; trang 2 trở đi của danh sách là file

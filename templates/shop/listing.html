@@ -20,7 +20,7 @@
   <div class="wrap wide hero-top">
     <h1 id="srTitle"><span class="ln">{% for w in title.split() %}<span class="wd" style="--i:{{ loop.index0 }}">{{ w }}</span>{{ " " if not loop.last }}{% endfor %}</span></h1>
   </div>
-  <div class="k3 ward" data-kitchen="tu-ao">
+  <div class="k3 ward" data-kitchen="tu-ao" data-models="{{ asset('models/tu-ao.bin') }}">
     <canvas class="k3-canvas" aria-hidden="true"></canvas>
     <a class="k3-tip" href="#" tabindex="-1" aria-hidden="true"><b></b><small></small></a>
     <ol class="k3-zones" aria-label="{{ _("Các món trong tủ áo") }}">

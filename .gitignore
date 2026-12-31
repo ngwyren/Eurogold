@@ -18,3 +18,10 @@ data/raw/
 .claude/
 .DS_Store
 _ban-thu-cu-28-11/
+
+# Hình chụp kiểm tra 3D (tools/shot.mjs)
+renders/
+
+# Bản web tĩnh đã xuất: kho git riêng (nhánh gh-pages), xem tools/publish_pages.sh
+/Eurogold-pages/
+*.blend1
