@@ -1027,7 +1027,7 @@ EG.feature("lang", function () {
   var k = document.querySelector("[data-kitchen]");
   if (!k) return;
   var check = function () {
-    setTimeout(function () { if (!k.classList.contains("k3-on")) k.classList.add("k3-off"); }, 1500);
+    setTimeout(function () { if (!k.dataset.k3 && !k.classList.contains("k3-on")) k.classList.add("k3-off"); }, 1500);
   };
   if (document.readyState === "complete") check(); else window.addEventListener("load", check);
 })();

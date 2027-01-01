@@ -3,6 +3,7 @@ import * as THREE from '../vendor/three/three.module.js';
 import { RoundedBoxGeometry } from '../vendor/three/addons/RoundedBoxGeometry.js';
 
 const root = document.querySelector('[data-kitchen]');
+if (root) root.dataset.k3 = 'building';     // báo cho features/kitchen-wait.js: đang dựng, máy chậm cũng đừng hiện lưới ô thay thế
 const wardScene = root && (root.dataset.kitchen === 'tu-ao' || (/[?&]render\b/.test(location.search) && /[?&]scene=tu-ao\b/.test(location.search)));
 const modelsP = wardScene ? fetch(root.dataset.models || new URL('../models/tu-ao.bin', import.meta.url))
   .then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null) : null;
@@ -26,9 +27,18 @@ function models(buf) {                       // "EGM1", đầu JSON, rồi vị 
   }
   return out;
 }
-if (root) requestAnimationFrame(() => setTimeout(async () => start(root, wardScene ? models(await modelsP) : null), 0));
+if (root) requestAnimationFrame(() => setTimeout(async () => {
+  try { await start(root, wardScene ? models(await modelsP) : null); } catch (e) { root.classList.remove('k3-on'); root.classList.add('k3-off'); throw e; }   // dựng hỏng giữa chừng: hiện lưới ô món
+}, 0));
 
-function start(root, MODEL) {
+let since = 0;
+const rest = async () => {
+  if (performance.now() - since < 12) return;
+  await (window.scheduler && scheduler.yield ? scheduler.yield() : new Promise(r => setTimeout(r, 0)));
+  since = performance.now();
+};
+
+async function start(root, MODEL) {
   const canvas = root.querySelector('.k3-canvas');
   const tip = root.querySelector('.k3-tip');
   const links = [...root.querySelectorAll('.k3-zones a[data-k]')];
@@ -163,12 +173,17 @@ function start(root, MODEL) {
     return tex;
   };
   const pmrem = new THREE.PMREMGenerator(renderer);
+  await rest();
   scene.environment = studio();
+  await rest();
   scene.environmentIntensity = 0.8;
 
   const MW = coarse ? 1024 : 1536;                     // vân tính từng điểm ảnh: máy tính ~0.1 s, điện thoại ảnh nhỏ hơn
   const stone = (w, h) => WARD ? paint(1, 1, () => { for (let i = 255; i > 0; i--) rnd(); }) : paint(w, h, marble);
-  const marbleTex = stone(MW, MW * 340 / 2048 | 0), splashTex = stone(MW, MW * 300 / 2048 | 0);
+  const marbleTex = stone(MW, MW * 340 / 2048 | 0);
+  await rest();
+  const splashTex = stone(MW, MW * 300 / 2048 | 0);
+  await rest();
   const frontRough = paint(256, 256, grain(118, 16), { color: false });
   const woodTex = paint(256, 512, wood);
   const M = {
@@ -331,12 +346,13 @@ function start(root, MODEL) {
     }
     return g;
   };
-  const carcass = (w, h, d, { top = true } = {}) => {
+  const carcass = (w, h, d, { top = true, lip = 0, rail = 0 } = {}) => {       // lip: nóc hộp nhô ra sát lưng cánh; rail: thanh giằng dưới nóc, che khe nhìn từ trên xuống
     const g = new THREE.Group(), T = 0.018;
     g.add(at(rbox(w, h, T, M.inner, 0.002), 0, 0, T / 2));
     for (const s of [-1, 1]) g.add(at(rbox(T, h, d, M.body, 0.002), s * (w - T) / 2, 0, d / 2));
     g.add(at(rbox(w, T, d, M.inner, 0.002), 0, -(h - T) / 2, d / 2));
-    if (top) g.add(at(rbox(w, T, d, M.body, 0.002), 0, (h - T) / 2, d / 2));
+    if (top) g.add(at(rbox(w, T, d + lip, M.body, 0.002), 0, (h - T) / 2, (d + lip) / 2));
+    if (rail) g.add(at(rbox(w - T * 2, rail, lip, M.body, 0.002), 0, h / 2 - T - rail / 2, d + lip / 2));
     return g;
   };
   const kitchen = new THREE.Group();
@@ -345,7 +361,7 @@ function start(root, MODEL) {
 
   const BASE_Y = 0.1, BASE_TOP = 0.86, FRONT_Z = 0.6;
   kitchen.add(at(rbox(0.6, BASE_TOP - BASE_Y, 0.57, M.body, 0.002), -0.3, (BASE_Y + BASE_TOP) / 2, 0.285));
-  for (const [x, w] of [[-1.3, 0.8], [-0.75, 0.3], [1.625, 0.45], [2.075, 0.45]]) kitchen.add(at(carcass(w, BASE_TOP - BASE_Y, 0.57), x, (BASE_Y + BASE_TOP) / 2, 0));
+  for (const [x, w] of [[-1.3, 0.8], [-0.75, 0.3], [1.625, 0.45], [2.075, 0.45]]) kitchen.add(at(carcass(w, BASE_TOP - BASE_Y, 0.57, { lip: 0.016, rail: w < 0.4 ? 0.042 : 0 }), x, (BASE_Y + BASE_TOP) / 2, 0));
   kitchen.add(at(rbox(5.2, BASE_Y, 0.52, M.body, 0.002), 0.3, BASE_Y / 2, 0.26));        // chân tủ tới hết tủ giá góc (x 2.9)
   const rrect = (path, cx, cy, w, h, r) => {
     const x0 = cx - w / 2, y0 = cy - h / 2, x1 = cx + w / 2, y1 = cy + h / 2;
@@ -361,6 +377,7 @@ function start(root, MODEL) {
     return at(m, cx, y, cz);
   };
   const SINK = { x: 1.0, z: 0.33, w: 0.58, d: 0.36, deep: 0.2 };       // lòng chậu
+  await rest();
   {
     const top = rrect(new THREE.Shape(), 0, 0, 4.62, 0.64, 0.004);
     top.holes.push(rrect(new THREE.Path(), SINK.x - 0.61, -(SINK.z - 0.32), SINK.w + 0.02, SINK.d + 0.02, 0.03));
@@ -414,12 +431,14 @@ function start(root, MODEL) {
   kitchen.add(at(rbox(0.02, UP_TOP - UP_Y, 0.34, M.body, 0.002), 2.29, (UP_Y + UP_TOP) / 2, 0.17));
   for (const y of [UP_Y + 0.01, UP_TOP - 0.01]) kitchen.add(at(rbox(0.86, 0.02, 0.34, M.body, 0.002), 1.85, y, 0.17));
   for (const y of [1.7, 1.95]) kitchen.add(at(rbox(0.86, 0.02, 0.31, M.front, 0.003), 1.85, y, 0.175));
+  await rest();
   {
     const k = kit();
     [[1.6, 1.71], [1.6, 1.728], [1.8, 1.96], [2.05, 1.71]].forEach(([x, y]) => k.bowl(x, y, 0.2, 0.075));
     k.plate(1.84, 1.71, 0.18, 0.09).plate(1.84, 1.722, 0.18, 0.09).cup(2.02, 1.96, 0.2).cup(1.55, 1.96, 0.19);
     kitchen.add(k.build());
   }
+  await rest();
   {
     const T = paint(8, 64, (g, w, h) => {
       const v = g.createLinearGradient(0, 0, 0, h);
@@ -441,6 +460,7 @@ function start(root, MODEL) {
   const jar = at(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.18, 24), M.steelDark), 2.1, 2.05, 0.2);
   jar.castShadow = true; kitchen.add(jar);
 
+  await rest();
   {
     const board = at(rbox(0.32, 0.42, 0.022, M.wood, 0.02), 1.62, BASE_TOP + 0.04 + 0.21, 0.05);
     board.rotation.x = -0.12;
@@ -466,6 +486,7 @@ function start(root, MODEL) {
   }
 
   const toe = {};
+  await rest();
   {
     const strip = at(new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.014, 0.01), M.ledBlue), 0.6, 0.014, 0.53);
     kitchen.add(strip);
@@ -569,6 +590,7 @@ function start(root, MODEL) {
   const clamp01 = v => Math.min(1, Math.max(0, v));
 
   if (!WARD) {
+  await rest();
   {
     const x = -2.0, w = 0.6, y0 = BASE_Y, y1 = UP_TOP, h = y1 - y0;
     kitchen.add(at(carcass(w, h, 0.58), x, (y0 + y1) / 2, 0));               // thùng rỗng: kéo ra thấy lòng tủ trống
@@ -599,6 +621,7 @@ function start(root, MODEL) {
   }
 
   const baseFront = (x, w, y0, y1, handle) => at(front(w, y1 - y0, handle), x, (y0 + y1) / 2, FRONT_Z);
+  await rest();
   {
     const x = -1.3, w = 0.8;
     const move = at(new THREE.Group(), x, 0.3, FRONT_Z);
@@ -615,6 +638,7 @@ function start(root, MODEL) {
       open: t => { move.position.z = FRONT_Z + 0.42 * ease(t); },
     });
   }
+  await rest();
   {
     const x = -1.3, w = 0.8, y0 = 0.5, y1 = BASE_TOP - 0.02, h = y1 - y0;
     const move = at(new THREE.Group(), x, (y0 + y1) / 2, FRONT_Z), mid = at(new THREE.Group(), x, (y0 + y1) / 2, FRONT_Z);
@@ -666,6 +690,7 @@ function start(root, MODEL) {
       open: t => { const e = ease(t); move.position.z = FRONT_Z + 0.4 * e; mid.position.z = FRONT_Z + 0.2 * e; },
     });
   }
+  await rest();
   {
     const x = -0.75, w = 0.3, h = BASE_TOP - 0.02 - BASE_Y;
     const move = at(new THREE.Group(), x, BASE_Y + h / 2, FRONT_Z);
@@ -691,6 +716,7 @@ function start(root, MODEL) {
       open: t => { move.position.z = FRONT_Z + 0.45 * ease(t); },
     });
   }
+  await rest();
   {
     const x = -0.3, w = 0.6;
     kitchen.add(baseFront(x, w, BASE_Y, 0.2, true));
@@ -786,6 +812,7 @@ function start(root, MODEL) {
       }),
     });
   }
+  await rest();
   {
     const x = 0.3, w = 0.6, h = BASE_TOP - 0.02 - BASE_Y;
     const tubMat = new THREE.MeshStandardMaterial({ color: '#bfc3c9', roughness: 0.42, metalness: 0.45, emissive: '#ffffff', emissiveIntensity: 0 });
@@ -819,6 +846,7 @@ function start(root, MODEL) {
       },
     });
   }
+  await rest();
   {
     const x = SINK.x, w = 0.8, h = BASE_TOP - 0.02 - BASE_Y;
     const sinkMat = new THREE.MeshStandardMaterial({ color: '#b4b8bf', roughness: 0.34, metalness: 0.85, side: THREE.DoubleSide });
@@ -902,6 +930,7 @@ function start(root, MODEL) {
       },
     });
   }
+  await rest();
   {
     const x = 1.625, w = 0.45, h = BASE_TOP - 0.02 - BASE_Y;
     const move = at(new THREE.Group(), x, BASE_Y + h / 2, FRONT_Z);
@@ -919,6 +948,7 @@ function start(root, MODEL) {
       open: t => { move.position.z = FRONT_Z + 0.42 * ease(t); },
     });
   }
+  await rest();
   {
     const x = 2.075, w = 0.45, h = BASE_TOP - 0.02 - BASE_Y;
     const move = at(new THREE.Group(), x, BASE_Y + h / 2, FRONT_Z);
@@ -969,9 +999,10 @@ function start(root, MODEL) {
       open: t => { move.position.z = FRONT_Z + 0.44 * ease(clamp01(t * 1.3)); cup.position.z = 0.1 * ease(clamp01(t * 2.2 - 1.2)); },
     });
   }
+  await rest();
   {
     const x = 2.6, w = 0.6, h = BASE_TOP - 0.02 - BASE_Y;
-    kitchen.add(at(carcass(w, BASE_TOP - BASE_Y, 0.57), x, (BASE_Y + BASE_TOP) / 2, 0));
+    kitchen.add(at(carcass(w, BASE_TOP - BASE_Y, 0.57, { lip: 0.016 }), x, (BASE_Y + BASE_TOP) / 2, 0));
     const door = at(new THREE.Group(), x + w / 2, BASE_Y + h / 2, FRONT_Z);
     const f = at(front(w, h), -w / 2, 0, 0);
     door.add(f);
@@ -1044,6 +1075,7 @@ function start(root, MODEL) {
       });
     };
   };
+  await rest();
   {
     const x = -1.225, w = 0.95, h = UP_TOP - UP_Y;
     kitchen.add(at(carcass(w, h, 0.34), x, (UP_Y + UP_TOP) / 2, 0));
@@ -1065,6 +1097,7 @@ function start(root, MODEL) {
       open: t => { hinge.rotation.x = -1.35 * ease(Math.min(1, t * 1.25)); mech(t); },
     });
   }
+  await rest();
   {
     const x = -0.3;
     const hood = at(new THREE.Group(), x, 1.72, 0.25);
@@ -1121,6 +1154,7 @@ function start(root, MODEL) {
       },
     });
   }
+  await rest();
   {
     const x = 0.6, w = 0.86, h = UP_TOP - UP_Y;
     kitchen.add(at(carcass(1.27, h, 0.34), 0.785, (UP_Y + UP_TOP) / 2, 0));
@@ -1147,6 +1181,7 @@ function start(root, MODEL) {
       open: t => { hinge.rotation.y = -1.6 * ease(Math.min(1, t * 1.2)); mech(t); },
     });
   }
+  await rest();
   {
     const x = 1.225, w = 0.39, h = UP_TOP - UP_Y, cy = (UP_Y + UP_TOP) / 2, S = 1.5, PX = x + w / 2;
     const door = at(new THREE.Group(), PX, cy, UP_Z);
@@ -1184,6 +1219,7 @@ function start(root, MODEL) {
       open: t => { door.rotation.y = 1.68 * ease(t); },
     });
   }
+  await rest();
   {
     const x0 = 1.5, x1 = 2.22, gy = UP_Y - 0.012, rack = new THREE.Group(), wires = [];
     for (let i = 0; i <= 12; i++) wires.push(rodZ(0.28, x0 + (x1 - x0) * i / 12, gy, 0.18));
@@ -1369,6 +1405,7 @@ function start(root, MODEL) {
     };
     function rodMesh(len) { return new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, len, 6), M.steel); }
 
+    await rest();
     {
       const cx = -1, P = new THREE.Vector3(0, 1.54, 0.28), L = 0.7, SWING = 1.75;      // trục quay, dài tay đòn, góc mở (rad)
       const lift = new THREE.Group(), arms = [];
@@ -1404,6 +1441,7 @@ function start(root, MODEL) {
         open: place,
       });
     }
+    await rest();
     {
       const cx = 0.8, tower = new THREE.Group();
       tower.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, WH - 0.17, 16), anth), 0, (WH - 0.17) / 2, 0));
@@ -1461,6 +1499,7 @@ function start(root, MODEL) {
         dur: 2.0, open: t => { tower.rotation.y = Math.PI * ease(t); },
       });
     }
+    await rest();
     {
       shelf(0, 0.98); shelf(0, 2.08);
       ward.add(at(rbox(0.95, 0.02, 0.02, anth, 0.008), 0, 1.98, 0.28));
@@ -1480,6 +1519,7 @@ function start(root, MODEL) {
       }
       return g;
     };
+    await rest();
     {
       const g = tray(0.9, 0.46, 0.065), golds = [], steels = [];
       for (let i = 1; i < 5; i++) g.add(at(rbox(0.008, 0.05, 0.44, anth, 0.002), -0.45 + i * 0.18, 0.04, 0));
@@ -1510,6 +1550,7 @@ function start(root, MODEL) {
         open: t => { g.position.z = 0.27 + 0.4 * ease(t); },
       });
     }
+    await rest();
     {
       const g = new THREE.Group();
       for (const s of [-1, 1]) g.add(at(rbox(0.02, 0.03, 0.46, anth, 0.004), s * 0.44, 0, 0));
@@ -1536,6 +1577,7 @@ function start(root, MODEL) {
         open: t => { g.position.z = 0.27 + 0.42 * ease(t); },
       });
     }
+    await rest();
     {
       const g = tray(0.9, 0.46, 0.2);
       g.add(at(rbox(0.86, 0.18, 0.006, leather, 0.002), 0, 0.1, 0.215), at(rbox(0.86, 0.18, 0.006, leather, 0.002), 0, 0.1, -0.215));
@@ -1559,6 +1601,7 @@ function start(root, MODEL) {
         open: t => { g.position.z = 0.27 + 0.42 * ease(t); },
       });
     }
+    await rest();
     {
       const kx = (SPLIT + 1.5) / 2, kw = 1.5 - SPLIT - 0.025;
       [0.5, 0.98, 1.45, 1.8, 2.12].forEach(y => shelf(kx, y, kw));
@@ -1577,6 +1620,7 @@ function start(root, MODEL) {
       ward.add(at(rbox(0.26, 0.2, 0.12, cloth('#1b1b1d'), 0.03), -0.2, 0.51 + 0.1, 0.3), at(rbox(0.3, 0.18, 0.28, cloth('#1f2023'), 0.01), 0.2, 0.51 + 0.09, 0.28));
       stack(-0.22, 0.1, 0.28, ['#e9e4d8', '#c7c0b2', '#9b8f7d']); stack(0.2, 0.1, 0.28, ['#2b2d33', '#5a6170', '#e9e4d8']);
     }
+    await rest();
     {
       const cx = 0, y = 0.84, W = 0.42, D = 0.5, Y = 0.07;                         // Y: mặt dưới tấm cầu, cao hơn mặt ngăn
       ward.add(at(rbox(0.975, 0.02, WD - 0.03, M.front, 0.003), cx, y - 0.01, (WD - 0.03) / 2));
@@ -1635,6 +1679,7 @@ function start(root, MODEL) {
     }
   }
 
+  await rest();
   {
     const top = WARD ? scene : kitchen;
     const all = [], moved = new Set();
@@ -1644,6 +1689,7 @@ function start(root, MODEL) {
     for (const z of zones.values()) z.open(0);
     top.traverseVisible(o => all.push([o, pose(o)]));
     for (const z of zones.values()) {
+      await rest();
       for (const t of [0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1]) { z.open(t); for (const [o, a] of all) if (!same(o, a)) moved.add(o); }
       z.open(0);
     }
@@ -1663,6 +1709,7 @@ function start(root, MODEL) {
     const inv = new THREE.Matrix4(), rel = new THREE.Matrix4(), dead = [];
     for (const { r, list } of sets.values()) {
       if (list.length < 2) continue;
+      await rest();
       inv.copy(r.matrixWorld).invert();
       let nv = 0, ni = 0;
       for (const { geometry: g } of list) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
@@ -1688,9 +1735,11 @@ function start(root, MODEL) {
       const r = rootOf(o);
       for (const c of [...o.children]) if (!gone.has(c)) r.attach(c);        // con còn vẽ riêng (chỉ có một mình): dời sang, giữ nguyên chỗ
     }
+    await rest();
     for (const o of dead) o.removeFromParent();
   }
 
+  await rest();
   scene.add(new THREE.HemisphereLight('#ffffff', '#0b0b0c', 0.25));
   const key = new THREE.DirectionalLight('#ffffff', 2.1);
   key.position.set(-3.6, 3.8, 3.4);
@@ -1984,6 +2033,7 @@ function start(root, MODEL) {
   document.addEventListener('visibilitychange', () => { visible = !document.hidden; if (visible) { needs = true; kick(); } });
   new ResizeObserver(() => { fit(); kick(); }).observe(canvas);
 
+  await rest();
   root.classList.add('k3-on');
   fit();
   const want = still && new URLSearchParams(location.search).get('open');
