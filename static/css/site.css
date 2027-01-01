@@ -644,6 +644,9 @@ transition:color var(--t-hover) ease-out}
 }
 @media (max-width:809px){.ward .k3-canvas{height:82vw}}
 .hero + .wrap .tabbar{margin-top:clamp(12px,2vw,24px)}
+.grid.hold{animation:first-row 3s}
+.grid.hold img[loading="lazy"]{display:var(--lazy,block)}
+@keyframes first-row{from,to{--lazy:none}}
 
 /* ── assets/css/pages/product.css ── */
 .pdp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start;padding-top:32px}

@@ -44,3 +44,9 @@
    Tủ áo hẹp hơn gian bếp (3 m, cao 2.4 m) nên khung vẽ trên điện thoại cao hơn để tủ hiện trọn mà không quá nhỏ */
 @media (max-width:809px){.ward .k3-canvas{height:82vw}}
 .hero + .wrap .tabbar{margin-top:clamp(12px,2vw,24px)}
+
+/* Bốn ảnh đầu đang tải: ảnh lazy bên dưới chờ (ẩn thì chưa tải; khung ảnh vẫn giữ chỗ). Biến --lazy chỉ có giá trị trong lúc
+   animation chạy, nên hết 3 giây ảnh tự hiện dù JS hỏng. Thả sớm hơn: assets/js/features/first-row.js */
+.grid.hold{animation:first-row 3s}
+.grid.hold img[loading="lazy"]{display:var(--lazy,block)}
+@keyframes first-row{from,to{--lazy:none}}

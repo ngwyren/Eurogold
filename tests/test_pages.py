@@ -156,7 +156,7 @@ class PagesTest(StoreTest):
         """Lưới thẻ 5 / 4 / 2 cột: 40 thẻ mỗi trang, lưới trang chủ và liên quan 10 thẻ, 5 ô danh mục (điện thoại: ô đầu
         trải cả hàng, home.css); bài viết 3 cột đủ hàng."""
         page = self.text(self.client.get("/danh-muc/phu-kien-tu-bep"))
-        grid = re.search(r'<div class="grid">(.*?)</div>\s*(?:<nav class="pager"|</div>)', page, re.S).group(1)
+        grid = re.search(r'<div class="grid hold">(.*?)</div>\s*(?:<nav class="pager"|</div>)', page, re.S).group(1)
         self.assertEqual(grid.count('<article class="card'), 40)
         self.assertEqual(grid.count('class="card-code"'), 40)            # dòng mã luôn giữ chỗ: giá thẳng hàng
         home = self.text(self.client.get("/"))

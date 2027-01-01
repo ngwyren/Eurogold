@@ -58,6 +58,7 @@ BUNDLES = {
     # JS mọi trang. core.js đứng đầu: tạo window.EG mà các tính năng sau dùng.
     "js/site.js": [
         "js/core.js",
+        "js/features/first-row.js",        # danh mục: ảnh đầu tải xong mới tới ảnh dưới
         "js/features/menu.js",             # menu sản phẩm (máy tính)
         "js/features/drawer.js",           # ngăn kéo menu (điện thoại)
         "js/features/search.js",           # gợi ý tìm kiếm

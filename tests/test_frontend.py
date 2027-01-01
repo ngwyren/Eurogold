@@ -109,13 +109,16 @@ class AssetsTest(StoreTest):
             for link in links:
                 self.assertIn('fetchpriority="low"', link)
 
-    def test_listing_first_row_images(self):
-        """Hàng ảnh đầu của danh mục: điện thoại (2 cột) tải ngay 2 ảnh; màn rộng hơn (4 cột) nạp trước thêm đúng ảnh 3 và 4."""
+    def test_listing_first_images_load_first(self):
+        """Danh mục: bốn ảnh đầu tải ngay (điện thoại thấy cả 2 hàng), ảnh sau là lazy và chờ bốn ảnh này (first-row.js).
+        Chỉ tải ngay 2 ảnh thì ảnh 3 và 4 về sau hơn 5 giây trên 4G chậm (đo trên link chính 02/01/2027)."""
         html = self.client.get("/danh-muc/phu-kien-tu-bep").get_data(as_text=True)
-        cards = re.findall(r'<img src="([^"]+)"([^>]*)>', html[html.index('<div class="grid">'):])
-        self.assertEqual(["lazy" in rest for _, rest in cards[:5]], [False, False, True, True, True])
-        preloads = re.findall(r'<link rel="preload" as="image" href="([^"]+)" media="\(min-width:701px\)">', html)
-        self.assertEqual(preloads, [src for src, _ in cards[2:4]])
+        cards = re.findall(r'<img src="[^"]+"([^>]*)>', html[html.index('<div class="grid hold">'):])
+        self.assertEqual(['loading="lazy"' in rest for rest in cards[:6]], [False] * 4 + [True] * 2)
+        with open(os.path.join(self.app.static_folder, "css", "site.css"), encoding="utf-8") as fh:
+            css = fh.read()
+        self.assertIn(".grid.hold{animation:first-row 3s}", css)   # có hạn: JS hỏng thì ảnh vẫn hiện
+        self.assertIn('.grid.hold img[loading="lazy"]{display:var(--lazy,block)}', css)
 
     def test_header_buttons_keep_size(self):
         """Nút đầu trang không bị ô tìm kiếm ép hẹp: ở trang kết quả trên điện thoại, nút menu từng chỉ còn 20px (02/01/2027)."""
