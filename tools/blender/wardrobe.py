@@ -12,9 +12,11 @@ Toạ độ trong file này là toạ độ three.js (y lên trên, mặt trư�
 File .bin: "EGM1", uint32 độ dài đầu, đầu JSON {parts: {tên: {v, i, min, max, pos, nor, idx}}}, rồi từng khối:
 vị trí Int16 (chuẩn hoá theo hộp min..max), pháp tuyến Int8 x4, chỉ số tam giác Uint16. Mọi khối căn theo 4 byte.
 """
+import array, hashlib, subprocess, tempfile
 import bpy, bmesh, json, math, os, struct, sys
 from mathutils import Vector as V, noise
 from mathutils.bvhtree import BVHTree
+from mathutils.geometry import barycentric_transform
 
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = ARGS[0] if ARGS else 'static/models/tu-ao.bin'
@@ -59,11 +61,42 @@ def weld(o, dist=1e-5):
     bm.to_mesh(o.data); bm.free(); o.data.update()
 
 
-def cloth_sim(o, pins, frames, bend=0.6, mass=0.15, self_dist=0.004, collide=False):
+# Mô phỏng vải là phần lâu nhất: kết quả cất trong thư mục tạm theo đúng đầu vào (lưới, ghim, thông số, vật cản), đầu vào
+# không đổi thì dùng lại. warm() chạy các món ở nhiều Blender cùng lúc để cất sẵn, rồi bản chính chỉ việc đọc ra.
+CACHE = os.path.join(tempfile.gettempdir(), 'eg-cloth'); os.makedirs(CACHE, exist_ok=True)
+WARM = os.environ.get('EG_WARM')
+
+
+def warm(*names):
+    if WARM: return
+    ps = [subprocess.Popen([bpy.app.binary_path, '-b', '-t', '3', '-P', os.path.abspath(__file__)], env={**os.environ, 'EG_WARM': n},
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for n in names]
+    for q in ps: q.wait()
+
+
+def warmed(name):
+    if WARM == name: os._exit(0)
+
+
+def co_of(o):
+    a = array.array('f', bytes(12 * len(o.data.vertices))); o.data.vertices.foreach_get('co', a)
+    return a
+
+
+def cloth_sim(o, pins, frames, bend=0.6, mass=0.15, self_dist=0.004, collide=False, damp=2):
+    cols = [(tuple(round(c, 5) for c in co_of(q)), tuple(round(c, 5) for r in q.matrix_basis for c in r), q.collision.thickness_outer,
+             q.collision.cloth_friction) for q in S.objects if any(m.type == 'COLLISION' for m in q.modifiers)] if collide else []
+    key = hashlib.sha1(repr(([round(c, 5) for c in co_of(o)], [tuple(f.vertices) for f in o.data.polygons], sorted(pins.items()),
+                             frames, bend, mass, self_dist, cols, damp, bpy.app.version)).encode()).hexdigest()
+    path = os.path.join(CACHE, key)
+    if os.path.exists(path):
+        a = array.array('f'); a.frombytes(open(path, 'rb').read())
+        o.data.vertices.foreach_set('co', a); o.data.update()
+        return o
     g = o.vertex_groups.new(name='pin')
     for i, w in pins.items(): g.add([i], w, 'REPLACE')
     md = o.modifiers.new('Cloth', 'CLOTH'); s = md.settings
-    s.quality = 10; s.mass = mass; s.air_damping = 2
+    s.quality = 10; s.mass = mass; s.air_damping = damp
     s.tension_stiffness = s.compression_stiffness = 20; s.shear_stiffness = 8; s.bending_stiffness = bend
     s.vertex_group_mass = 'pin'; s.pin_stiffness = 1
     c = md.collision_settings; c.use_collision = collide; c.distance_min = 0.003; c.use_self_collision = True
@@ -75,6 +108,8 @@ def cloth_sim(o, pins, frames, bend=0.6, mass=0.15, self_dist=0.004, collide=Fal
     me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
     o.modifiers.clear(); o.data = me
     S.frame_set(1)
+    with open(path + str(os.getpid()), 'wb') as f: f.write(co_of(o).tobytes())
+    os.replace(path + str(os.getpid()), path)
     return o
 
 
@@ -114,8 +149,8 @@ def superellipse(n, a, b, e=2.6):
     return out
 
 
-def garment(name, L, W, D, tail, sleeve_len, frames, bend=0.6):
-    """Thân: ống dáng người từ gấu lên vai, trên cùng khép lại theo tay móc (trừ lỗ cổ). Tay áo: ống dẹt treo hai bên."""
+def garment(name, L, W, D, tail, sleeve_len, arm, frames, bend=0.6):
+    """Thân: ống dáng người từ gấu lên vai, trên cùng khép lại theo tay móc (trừ lỗ cổ). Tay áo may vào nách; arm: nửa chiều cao nách."""
     N, R = 72, int(L / 0.014)
     hem = -0.07 - L
     ring0 = superellipse(N, 1, 1)
@@ -147,36 +182,132 @@ def garment(name, L, W, D, tail, sleeve_len, frames, bend=0.6):
     cloth_sim(body, pins, frames, bend=bend, collide=True)
     for o in cols: bpy.data.objects.remove(o, do_unlink=True)
 
-    parts = [body]
-    for s in (-1, 1):                                               # tay áo: ống elip dẹt treo sát hông, đầu tròn khuất dưới vai
-        M, RS = 28, int(sleeve_len / 0.014)
-        cap = [(0.2, 0.026), (0.62, 0.018), (0.9, 0.008)]           # đầu tay áo: vòm tròn (tỉ lệ, cao hơn vòng đầu)
-        rings, top = [], ztop(W) - 0.034
-        for f, dy in cap:
-            rings.append([(s * (W + 0.012) + 0.028 * f * ux, top + dy, 0.058 * f * uz) for ux, uz in superellipse(M, 1, 1, 2.2)])
-        for j in range(RS + 1):
-            v = j / RS; ax, bz = 0.028 - 0.008 * v, 0.058 - 0.016 * v
-            cx = s * (W + 0.012 + 0.02 * v)
-            rings.append([(cx + ax * ux, top - v * sleeve_len, bz * uz) for ux, uz in superellipse(M, 1, 1, 2.2)])
+    # Tay áo may vào thân: vòng đầu nằm đúng đường nách trên thân đã mô phỏng (ghim cứng), ống tay vòng từ vai xuống rồi buông;
+    # thân áo là vật cản nên tay tựa vào hông, không xuyên qua
+    tree = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
+    body.modifiers.new('Collision', 'COLLISION'); body.collision.thickness_outer = 0.002; body.collision.cloth_friction = 12
+    sleeves, M, J = [], 32, 10
+    cs = [T(v.co) for v in body.data.vertices]
+    def side(s, y):                                                 # mép ngoài của thân ở cao độ y
+        return max([s * q[0] for q in cs if abs(q[1] - y) < 0.012] or [W])
+    for s in (-1, 1):
+        top = ztop(W) + 0.005; under = top - 2 * arm; end = ztop(W) - 0.034 - sleeve_len
+        th = [2 * math.pi * k / M for k in range(M)]
+        if s > 0: th = [-t for t in th]                             # giữ chiều vòng: mặt vải quay ra ngoài ở cả hai bên
+        hole = []
+        for t in th:
+            q = (s * (W + 0.012), top - arm + arm * math.cos(t), 0.05 * math.sin(t))
+            loc, nor, *_ = tree.find_nearest(V(B(q)))
+            hole.append(V(T(loc + nor * 0.003)))
+        for _ in range(2): hole = [(hole[k - 1] + hole[k] * 2 + hole[(k + 1) % M]) / 4 for k in range(M)]
+        def ideal(t):
+            px = s * max(W + 0.004, side(s, under - 0.08 * t) + 0.009); py = under - 0.08 * t
+            dx, dy = s * 0.042 * math.sin(t * math.pi / 2), 2 * arm * math.cos(t * math.pi / 2)
+            bz = 0.05 + 0.006 * math.sin(t * math.pi)
+            return [V((px + dx / 2 * (1 + math.cos(a)), py + dy / 2 * (1 + math.cos(a)), bz * math.sin(a))) for a in th]
+        r0 = ideal(0); rings = [[tuple(q) for q in hole]]
+        for j in range(1, J + 1):
+            t = j / J; k = smoothstep(min(1, t * 1.6)); r = ideal(t)
+            rings.append([tuple((h + (q - q0)) * (1 - k) + q * k) for h, q, q0 in zip(hole, r, r0)])
+        y0 = under - 0.08; RS = max(4, int((y0 - end) / 0.014))
+        for j in range(1, RS + 1):
+            v = j / RS; y = y0 - v * (y0 - end)
+            ax, bz = 0.021 - 0.004 * v, 0.05 - 0.01 * v
+            cx = s * (max(W + 0.004, side(s, y) + 0.009) + ax)
+            rings.append([(cx + s * ax * math.cos(a), y, bz * math.sin(a)) for a in th])
         verts, faces = tube(rings)
-        verts.append((s * (W + 0.012), top + 0.03, 0)); c = len(verts) - 1
-        faces += [(c, k, (k + 1) % M) for k in range(M)]
-        sl = obj(name + '_sleeve', verts, faces)
-        pins = {i: 1.0 for i in range(3 * M)}; pins[c] = 1.0
-        pins.update({i: 0.4 for i in range(3 * M, 5 * M)})
-        smooth(sl)
-        cloth_sim(sl, pins, frames, bend=bend * 0.4)
-        parts.append(sl)
-    return parts
+        sl = obj(name + '_sleeve', verts, faces); smooth(sl)
+        pins = {i: w for j, w in enumerate((1.0, 0.6, 0.25)) for i in range(j * M, j * M + M)}
+        cloth_sim(sl, pins, 55, bend=bend * 1.6, collide=True, damp=8)
+        sl['rings'], sl['m'] = len(rings), M
+        sleeves.append(sl)
+    body.modifiers.clear()
+    return body, sleeves
+
+
+def hires(o):
+    """Chụp lại bề mặt lưới dày (cây tìm điểm gần nhất, tam giác, pháp tuyến đỉnh) để lưới gọn lấy pháp tuyến và đo độ lệch."""
+    me = o.data; me.calc_loop_triangles()
+    co = [v.co.copy() for v in me.vertices]; nr = [v.normal.copy() for v in me.vertices]; tr = [tuple(t.vertices) for t in me.loop_triangles]
+    return BVHTree.FromPolygons(co, tr), co, nr, tr
+
+
+def retopo(o, target):
+    """Đi lưới gọn (skill retopology, lod-pipeline): vật tĩnh nên dùng tam giác, dồn vào chỗ có nếp và đường viền, còn chừng
+    target tam giác. Pháp tuyến mỗi đỉnh lấy từ lưới dày nên nếp vải vẫn mịn. In độ lệch dáng lớn nhất để soát."""
+    for m in list(o.modifiers):
+        bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier=m.name)
+    smooth(o); hi = tree, co, nr, tr = hires(o)
+    if len(tr) > target:
+        m = o.modifiers.new('Dec', 'DECIMATE'); m.decimate_type = 'COLLAPSE'; m.ratio = target / len(tr)
+        bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='Dec')
+        smooth(o)
+    at = o.data.attributes.new('nrm', 'FLOAT_VECTOR', 'POINT')
+    for v in o.data.vertices:
+        best = v.normal
+        loc, _, k, _ = tree.find_nearest(v.co)
+        if k is not None:
+            a, b, c = tr[k]; w = barycentric_transform(loc, co[a], co[b], co[c], V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1)))
+            n = (nr[a] * w.x + nr[b] * w.y + nr[c] * w.z).normalized()
+            if n.dot(v.normal) > -0.2: best = n                          # mặt bên kia của tấm vải mỏng: giữ pháp tuyến của chính nó
+        at.data[v.index].vector = best
+    lo = hires(o); dev = sorted((lo[0].find_nearest(q)[3] or 0) for q in co)
+    print('luoi %-18s %6d -> %5d tam giac, lech 95%% %.1f mm, lon nhat %.1f mm' % (o.name, len(tr), len(lo[3]), dev[int(len(dev) * .95)] * 1000, dev[-1] * 1000))
+    return o
+
+
+def cuff(sl, n=4, out=0.0028):
+    """Măng sét: lớp vải thứ hai ôm ngoài n vòng cuối của tay áo đã mô phỏng, mép trên và mép dưới gập vào."""
+    R, M = sl['rings'], sl['m']
+    P = [V(T(v.co)) for v in sl.data.vertices]
+    def ring(j, d, dy=0.0):
+        r = P[j * M:(j + 1) * M]; c = sum(r, V()) / M
+        return [tuple(q + (q - c).normalized() * d + V((0, dy, 0))) for q in r]
+    rings = [ring(R - 1 - n, -0.0005, -0.001)] + [ring(j, out, -0.001 if j < R - 1 else -0.004) for j in range(R - 1 - n, R)] + [ring(R - 1, -0.002, -0.003)]
+    o = obj('cuff', *tube(rings)); smooth(o)
+    return o
+
+
+def patch(name, body, edge, nu, nv, lift, hem=False):
+    """Miếng vải may đắp lên thân (nẹp, túi, ve áo): lưới chiếu từ phía trước lên mặt vải đã rủ, nổi lên lift, mép cúp xuống
+    sát vải. edge(v) -> (x trái, x phải, y) với v đi từ trên xuống; lift là số hoặc hàm (u, v); hem: dừng đúng gấu áo."""
+    tree = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
+    us = [0.0, 0.0] + [i / nu for i in range(1, nu)] + [1.0, 1.0]; vs = [0.0, 0.0] + [j / nv for j in range(1, nv)] + [1.0, 1.0]
+    if hem:
+        def inside(v):
+            x0, x1, y = edge(v); h = [tree.ray_cast(V(B((x, y, 0.5))), V(B((0, 0, -1)))) for x in (x0, (x0 + x1) / 2, x1)]
+            return all(q[0] is not None and T(q[1])[2] > 0.15 for q in h)
+        vm = next((k / 400 for k in range(400, 200, -1) if inside(k / 400)), 1.0) - 0.01
+        vs = [v * vm for v in vs]
+    verts, ok = [], []
+    for j, v in enumerate(vs):
+        x0, x1, y = edge(v); last = None
+        for i, u in enumerate(us):
+            hit = tree.ray_cast(V(B((x0 + (x1 - x0) * u, y, 0.5))), V(B((0, 0, -1))))
+            rim = i in (0, len(us) - 1) or j in (0, len(vs) - 1)
+            good = hit[0] is not None and T(hit[1])[2] > 0.15
+            ok.append(good)
+            d = -0.0008 if rim else lift(u, v) if callable(lift) else lift
+            verts.append(tuple(V(T(hit[0])) + V(T(hit[1])) * d) if good else (0, 0, 0))
+    m = len(us); faces = []
+    for j in range(len(vs) - 1):
+        for i in range(m - 1):
+            q = (j * m + i, (j + 1) * m + i, (j + 1) * m + i + 1, j * m + i + 1)
+            if all(ok[k] for k in q): faces.append(q)
+    o = obj(name, verts, faces)
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    bm.to_mesh(o.data); bm.free(); smooth(o)
+    return o
 
 
 def collar(name, coat):
     """Cổ áo: chân cổ ôm cổ, sau cao trước thấp (theo độ dốc cổ); lá cổ bẻ xuống, hai đầu nhọn dài ra ở phía trước.
     Áo khoác: lá cổ to, loe thành ve áo."""
-    gapa = 0.5 if coat else 0.2                                      # nửa góc hở phía trước (rad)
+    gapa = 0.72 if coat else 0.2                                      # nửa góc hở phía trước (rad)
     # (nới rộng a, nới sâu b, cao so với chân cổ) theo f = 1 ở giữa phía trước, 0 ở sau gáy
     spec = ([lambda f: (0, 0, 0), lambda f: (0.002, 0.002, 0.032 - 0.01 * f), lambda f: (0.012, 0.012, 0.036 - 0.01 * f),
-             lambda f: (0.032, 0.03, -0.012 - 0.02 * f), lambda f: (0.05 + 0.02 * f ** 3, 0.045, -0.06 - 0.06 * f ** 3)] if coat else
+             lambda f: (0.026, 0.024, 0.004 - 0.01 * f), lambda f: (0.042, 0.036, -0.034 - 0.03 * f)] if coat else
             [lambda f: (0, 0, 0), lambda f: (0.001, 0.001, 0.029 - 0.008 * f), lambda f: (0.006, 0.006, 0.033 - 0.008 * f),
              lambda f: (0.02 + 0.014 * f ** 6, 0.02, -0.004 - 0.024 * f ** 6)])
     n, rings = 48, []
@@ -203,14 +334,14 @@ def collar(name, coat):
     return o
 
 
-def buttons(name, target, xs_ys):
+def buttons(name, target, xs_ys, lift=0.0):
     dg = bpy.context.evaluated_depsgraph_get()
     tree = BVHTree.FromObject(target, dg)
     out = []
     for x, y in xs_ys:
         hit = tree.ray_cast(V(B((x, y, 0.5))), V(B((0, 0, -1))))
         if hit[0] is None: continue
-        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.0048, depth=0.0028, location=hit[0] + hit[1] * 0.0016)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.0048, depth=0.0028, location=hit[0] + hit[1] * (lift + 0.0012))
         c = bpy.context.object; c.rotation_mode = 'QUATERNION'
         c.rotation_quaternion = V((0, 0, 1)).rotation_difference(hit[1])
         out.append(c)
@@ -232,13 +363,35 @@ def join(objs, name):
     return o
 
 
-shirt = garment('shirt', 0.62, 0.17, 0.085, 0.05, 0.48, 110)
-shirt_btn = buttons('SM_shirt_btn', shirt[0], [(0, -0.15 - i * 0.092) for i in range(6)])
-shirt_c = join(shirt + [collar('shirt_collar', False)], 'SM_shirt_cloth')
+warm('shirt', 'coat', 'trouser_a', 'trouser_b')
 
-coat = garment('coat', 0.88, 0.185, 0.095, 0.012, 0.62, 120, bend=1.4)   # dạ áo khoác cứng hơn vải sơ mi
-coat_btn = buttons('SM_coat_btn', coat[0], [(0.016, -0.35 - i * 0.12) for i in range(3)])
-coat_c = join(coat + [collar('coat_collar', True)], 'SM_coat_cloth')
+if WARM in (None, 'shirt'):
+    body, sl = garment('shirt', 0.62, 0.17, 0.085, 0.05, 0.48, 0.095, 110)
+    warmed('shirt')
+    extra = [retopo(cuff(q), 210) for q in sl]
+    retopo(body, 1100)
+    for q in sl: retopo(q, 560)
+    extra.append(patch('placket', body, lambda v: (-0.016, 0.016, -0.068 - 0.68 * v), 2, 20, 0.0022, True))                     # nẹp cúc
+    extra.append(patch('pocket', body, lambda v: (0.034 + 0.032 * max(0, v - 0.8) / 0.2, 0.1 - 0.032 * max(0, v - 0.8) / 0.2,
+                                                  -0.215 - 0.092 * v), 4, 10, 0.0026))                                      # túi ngực đáy nhọn
+    shirt_btn = buttons('SM_shirt_btn', body, [(0, -0.1 - i * 0.096) for i in range(6)], 0.0022)
+    shirt_c = join([body] + sl + extra + [retopo(collar('shirt_collar', False), 680)], 'SM_shirt_cloth')
+
+if WARM in (None, 'coat'):
+    body, sl = garment('coat', 0.88, 0.185, 0.095, 0.012, 0.62, 0.11, 120, bend=1.4)   # dạ áo khoác cứng hơn vải sơ mi
+    warmed('coat')
+    retopo(body, 1300)
+    for q in sl: retopo(q, 600)
+    extra = [patch('front', body, lambda v: (-0.02, 0.05, -0.3 - 0.66 * v), 3, 20, lambda u, v: max(0.003 * (1 - u), 0.0014), True)]   # vạt trái đè vạt phải
+    for sd in (-1, 1):
+        def lapel(v, sd=sd):                                                                                            # ve áo: rộng ở ngực, thon về cúc trên
+            inner = 0.034 * (1 - v) - 0.002 * v
+            outer = 0.082 + 0.02 * min(1, v / 0.22) if v < 0.22 else 0.102 * (1 - ((v - 0.22) / 0.78) ** 1.5) + 0.006
+            x = sorted((sd * inner, sd * outer)); return x[0], x[1], -0.115 - 0.2 * v
+        extra.append(patch('lapel', body, lapel, 4, 10, 0.005))
+        extra.append(patch('flap', body, lambda v, sd=sd: (*sorted((sd * 0.05, sd * 0.148)), -0.6 - 0.05 * v), 4, 2, 0.004))   # nắp túi
+    coat_btn = buttons('SM_coat_btn', body, [(0.016, -0.35 - i * 0.12) for i in range(3)], 0.002)
+    coat_c = join([body] + sl + extra + [retopo(collar('coat_collar', True), 680)], 'SM_coat_cloth')
 
 
 # ───────────────────────────────── giày ─────────────────────────────────
@@ -274,7 +427,6 @@ def shoe():
         ph = (math.pi / 2) * k / cols
         r = []
         for x0, z0 in ol:
-            h = lerp_table(H, z0)
             z = z0
             if z0 > 0.06: z = z0 - (z0 - 0.06) * 0.45 * math.sin(ph) ** 1.5      # mũi tròn
             if z0 < -0.11: z = z0 + (-0.11 - z0) * 0.2 * math.sin(ph)
@@ -314,16 +466,24 @@ def shoe():
     sd = up.modifiers.new('S', 'SOLIDIFY'); sd.thickness = 0.0028; sd.offset = -1
     sd.material_offset = 1; sd.material_offset_rim = 0; sd.use_rim = True
     bpy.ops.object.modifier_apply(modifier='S')
+    bm = bmesh.new(); bm.from_mesh(up.data)                                    # bỏ mặt khuất: lót trong mũi giày, mép úp xuống đế
+    def hidden(f):
+        c, n = T(f.calc_center_median()), T(f.normal)
+        return f.material_index == 1 and c[2] > OZ + OL * 1.25 or c[1] < 0.0095 and n[1] < -0.7
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if hidden(f)], context='FACES')
+    bm.to_mesh(up.data); bm.free()
+    retopo(up, 760)
 
     # đế: đường bao nở ra 3 mm, đùn 13 mm, vát mép
-    ol2 = foot_outline(30, 0.003)
+    ol2 = foot_outline(18, 0.003)
     bm = bmesh.new()
     bot = [bm.verts.new(B((x, 0.0, z))) for x, z in ol2]
     f = bm.faces.new(list(reversed(bot)))
     r = bmesh.ops.extrude_face_region(bm, geom=[f])
     top = [e for e in r['geom'] if isinstance(e, bmesh.types.BMVert)]
     bmesh.ops.translate(bm, verts=top, vec=V((0, 0, 0.013)))
-    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.0022, segments=2, affect='EDGES')
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.0022, segments=1, affect='EDGES')
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.9], context='FACES')   # mặt dưới đế nằm trên khay, không ai thấy
     me = bpy.data.meshes.new('SM_shoe_sole'); bm.to_mesh(me); bm.free()
     sole = bpy.data.objects.new('shoe_sole', me); S.collection.objects.link(sole)
 
@@ -340,7 +500,7 @@ def shoe():
         sp = cu.splines.new('BEZIER'); sp.bezier_points.add(2)
         for bp, p in zip(sp.bezier_points, (a, mid, b)):
             bp.co = p; bp.handle_left_type = bp.handle_right_type = 'AUTO'
-        cu.bevel_depth = 0.0017; cu.bevel_resolution = 1; cu.resolution_u = 4; cu.use_fill_caps = True
+        cu.bevel_depth = 0.0017; cu.bevel_resolution = 0; cu.resolution_u = 2; cu.use_fill_caps = True
         lo = bpy.data.objects.new('lace', cu); S.collection.objects.link(lo)
         laces.append(lo)
     for lo in laces:
@@ -414,7 +574,8 @@ def trouser(name, seed):
     return o
 
 
-trouser_a, trouser_b = trouser('SM_trouser_a', 1.7), trouser('SM_trouser_b', 5.3)
+if WARM in (None, 'trouser_a'): trouser_a = trouser('SM_trouser_a', 1.7); warmed('trouser_a')
+if WARM in (None, 'trouser_b'): trouser_b = trouser('SM_trouser_b', 5.3); warmed('trouser_b')
 
 
 # ───────────────────────────── đồ gấp ─────────────────────────────
@@ -462,7 +623,7 @@ def handbag():
     b = body.modifiers.new('Sub', 'SUBSURF'); b.levels = 1
     bpy.context.view_layer.objects.active = body; bpy.ops.object.modifier_apply(modifier='Sub')
 
-    def pipe(name, pts, rad, closed=True, res=2):
+    def pipe(name, pts, rad, closed=True, res=1):
         cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'
         sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
         for pt, p in zip(sp.points, pts): pt.co = (*B(p), 1)
@@ -472,15 +633,15 @@ def handbag():
         for q in bpy.context.selected_objects: q.select_set(False)
         o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.convert(target='MESH')
         return bpy.context.object
-    trims = [pipe('trim_top', [(x * 1.006, H - 0.002, z * 1.006) for x, z in rrect(0.132, 0.054, 0.03)], 0.0035),
-             pipe('trim_bot', [(x * 1.004, 0.003, z * 1.004) for x, z in rrect(0.15, 0.07, 0.03)], 0.0035)]
+    trims = [pipe('trim_top', [(x * 1.006, H - 0.002, z * 1.006) for x, z in rrect(0.132, 0.054, 0.03, 5)], 0.0035),
+             pipe('trim_bot', [(x * 1.004, 0.003, z * 1.004) for x, z in rrect(0.15, 0.07, 0.03, 5)], 0.0035)]
     trim = join(trims, 'SM_bag_trim')
     handles, metal = [], []
     for zs in (-0.03, 0.03):
-        pts = [(0.075 * math.cos(math.pi * k / 24) * -1, H + 0.012 + 0.1 * math.sin(math.pi * k / 24), zs) for k in range(25)]
-        handles.append(pipe('handle', pts, 0.0065, False, 3))
+        pts = [(0.075 * math.cos(math.pi * k / 16) * -1, H + 0.012 + 0.1 * math.sin(math.pi * k / 16), zs) for k in range(17)]
+        handles.append(pipe('handle', pts, 0.0065, False, 2))
         for xe in (-0.075, 0.075):
-            bpy.ops.mesh.primitive_torus_add(major_radius=0.011, minor_radius=0.0025, major_segments=20, minor_segments=8,
+            bpy.ops.mesh.primitive_torus_add(major_radius=0.011, minor_radius=0.0025, major_segments=14, minor_segments=6,
                                              location=B((xe, H + 0.006, zs)), rotation=(math.pi / 2, 0, 0))
             metal.append(bpy.context.object)
     handle = join(handles, 'SM_bag_handle')
@@ -497,15 +658,9 @@ bag_body, bag_trim, bag_handle, bag_metal = handbag()
 
 
 # ───────────────────────────────── xuất ─────────────────────────────────
-def decimate(o, ratio):
-    """asset-optimization: vải là mặt hữu cơ, giảm tam giác kiểu Collapse, giữ dáng (đã soát bằng hình)."""
-    m = o.modifiers.new('Dec', 'DECIMATE'); m.decimate_type = 'COLLAPSE'; m.ratio = ratio
-    bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='Dec')
-    smooth(o)
-
-
-for o in (shirt_c, coat_c): decimate(o, 0.5)
-for o in (trouser_a, trouser_b): decimate(o, 0.6)
+for o in (trouser_a, trouser_b): retopo(o, 900)
+for o in (fold_a, fold_b): retopo(o, 380)
+retopo(bag_body, 560)
 
 
 def tris(o, sharp=None, mat=None):
@@ -520,7 +675,8 @@ def tris(o, sharp=None, mat=None):
     bm.normal_update()
     bm.verts.index_update()
     P = [T(v.co) for v in bm.verts]
-    N = [T(v.normal) for v in bm.verts]
+    lay = bm.verts.layers.float_vector.get('nrm')                       # pháp tuyến của lưới dày (retopo); miếng may đắp: của chính nó
+    N = [T(v[lay]) if lay and v[lay].length > 0.5 else T(v.normal) for v in bm.verts]
     I = [v.index for f in bm.faces for v in f.verts]
     bm.free()
     return P, N, I

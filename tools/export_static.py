@@ -37,6 +37,8 @@ SKIP = ("/gio-hang", "/thanh-toan", "/tra-cuu-don", "/don-hang", "/quan-tri", "/
         "/pc/", "/.well-known", "/sitemap.xml", "/robots.txt", "/speculation-rules.json", "/favicon.ico")
 PAGED = re.compile(r"^(/.+)-trang-(\d+)$")          # trang 2 trở đi, xem page_href trong templates/macros.html
 HREF = re.compile(r'\shref="(/[^"#]*)')
+# Chú thích đứng riêng dòng trong file JS (Three.js gốc có gần nửa là tài liệu): bản đưa lên link bỏ đi, giữ dòng giấy phép
+JS_NOTE = re.compile(r"^[ \t]*/\*(?:(?!\*/).)*\*/[ \t]*\n|^[ \t]*//[^\n]*\n", re.S | re.M)
 STATIC_REF = re.compile(r'/static/[^"\'\s)?#]+')
 # import … from './x.js', import('./x.js'): chỉ đường dẫn tương đối (Three.js đã đổi 'three' thành đường dẫn file)
 JS_IMPORT = re.compile(r'''(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.{1,2}/[^'"]+)['"]''')
@@ -67,6 +69,11 @@ def js_fold(text):
     """Chuẩn hoá chữ giống hàm fold() trong assets/js/features/search.js, để từ khoá gõ vào khớp được."""
     text = unicodedata.normalize("NFD", (text or "").replace("đ", "d").replace("Đ", "d"))
     return re.sub(r"\s+", " ", re.sub("[\u0300-\u036f]", "", text).lower()).strip()
+
+
+def slim_js(text):
+    """Bỏ chú thích đứng riêng dòng trong JS cho nhẹ phần khách tải; giữ chú thích bản quyền, không đụng tới mã."""
+    return JS_NOTE.sub(lambda m: m.group(0) if re.search(r"@license|@preserve|copyright", m.group(0), re.I) else "", text)
 
 
 def out_file(path):
@@ -240,7 +247,11 @@ def main():
     for ref in refs - images:
         rel = unquote(ref).lstrip("/")
         os.makedirs(os.path.dirname(os.path.join(out, rel)), exist_ok=True)
-        shutil.copyfile(os.path.join(ROOT, rel), os.path.join(out, rel))
+        if rel.endswith(".js"):
+            with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+                write(os.path.join(out, rel), slim_js(f.read()))
+        else:
+            shutil.copyfile(os.path.join(ROOT, rel), os.path.join(out, rel))
     jobs = [(os.path.join(ROOT, unquote(r).lstrip("/")), os.path.join(out, unquote(rename[r]).lstrip("/")))
             for r in sorted(images)]
     run = subprocess.run(["swift", os.path.join(ROOT, "tools", "jpeg.swift"), str(MAX_SIDE), str(QUALITY / 100)],

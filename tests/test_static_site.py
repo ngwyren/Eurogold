@@ -65,6 +65,29 @@ class StaticSiteTest(StoreTest):
         self.assertNotIn("data-static", html)
 
 
+class SlimJsTest(unittest.TestCase):
+    """slim_js: bản đưa lên link bỏ chú thích đứng riêng dòng, không được đụng tới mã."""
+
+    def setUp(self):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+    def test_keeps_code_and_license(self):
+        from export_static import slim_js
+        src = ("/**\n * @license\n * MIT\n */\nimport { a } from './a.js';\n/* mô tả */\n  // ghi chú\n"
+               "/* x */ const u = 'https://a.vn'; // cuối dòng\nconst t = `/* glsl */ b`;\n/** tài liệu\n * dài */\nf();\n")
+        self.assertEqual(slim_js(src), "/**\n * @license\n * MIT\n */\nimport { a } from './a.js';\n"
+                         "/* x */ const u = 'https://a.vn'; // cuối dòng\nconst t = `/* glsl */ b`;\nf();\n")
+
+    def test_three_is_much_lighter(self):
+        from export_static import JS_IMPORT, slim_js
+        with open(os.path.join(ROOT, "static", "vendor", "three", "three.core.js"), encoding="utf-8") as f:
+            src = f.read()
+        out = slim_js(src)
+        self.assertLess(len(out), len(src) * 0.6)
+        self.assertIn("@license", out)
+        self.assertEqual(JS_IMPORT.findall(src), JS_IMPORT.findall(out))
+
+
 class ExportTest(unittest.TestCase):
     """Chạy tools/export_static.py thật trên một thư mục tạm (mất khoảng 15 giây, cần sips/swift của macOS)."""
 

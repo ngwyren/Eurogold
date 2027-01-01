@@ -11,7 +11,9 @@ views = {'shirt': [((0.25, -1.3, -0.35), (0, 0, -0.4)), ((1.1, -0.8, -0.3), (0, 
          'coat': [((0.3, -1.6, -0.45), (0, 0, -0.5)), ((1.3, -0.9, -0.4), (0, 0, -0.5))],
          'shoe': [((0.3, -0.35, 0.22), (0, 0, 0.03)), ((0.35, 0.2, 0.25), (0, 0, 0.03))],
          'trouser': [((0.45, -0.55, 0.1), (0, 0, -0.1))], 'fold': [((0.3, -0.45, 0.3), (0, 0, 0))], 'bag': [((0.4, -0.6, 0.35), (0, 0, 0.13))]}
+only = sys.argv[sys.argv.index('--') + 2:]                       # vd: -- renders/bl shirt coat
 for g, names in groups.items():
+    if only and g not in only: continue
     for o in S.objects:
         if o.type == 'MESH': o.hide_render = o.name not in names
     for k, (p, t) in enumerate(views[g]):
