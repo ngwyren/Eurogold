@@ -1,12 +1,4 @@
-/* FILE TỰ SINH từ assets/js/product. Đừng sửa file này: sửa file nguồn, tải lại trang. */
 
-/* ── assets/js/product/gallery.js ── */
-/* ═════ Trang sản phẩm: thư viện ảnh ═════
-   Vuốt hoặc bấm ‹ › để đổi ảnh; ảnh nhỏ bên dưới đánh dấu ảnh đang xem và tự cuộn theo (chỉ cuộn hàng ảnh nhỏ,
-   không kéo cả trang). Bấm ảnh lớn (nút .g-zoom) để phóng to toàn màn hình; bấm lần nữa, nút ✕ hoặc Esc để đóng,
-   tiêu điểm bàn phím trở về ảnh vừa mở.
-   Cung cấp EG.gallery.go(i), EG.gallery.find(src), EG.gallery.currentImage() cho buy.js.
-   HTML: templates/shop/product.html (#gTrack, #gThumbs, #gCount, #zoom). CSS: assets/css/pages/product.css. */
 EG.feature("gallery", function () {
   var track = EG.$("#gTrack"), thumbsBox = EG.$("#gThumbs"), count = EG.$("#gCount"), zoom = EG.$("#zoom");
   if (!track) return;
@@ -80,14 +72,6 @@ EG.feature("gallery", function () {
   };
 });
 
-/* ── assets/js/product/buy.js ── */
-/* ═════ Trang sản phẩm: chọn phân loại, thêm vào giỏ, thanh mua nhanh dính đáy ═════
-   Chọn phân loại: cập nhật giá, giá gốc, mức tiết kiệm, mã, và chuyển tới ảnh của phân loại đó.
-   Sản phẩm có phân loại mà chưa chọn: cuộn tới ô chọn và nhắc bằng chữ đỏ, không gửi.
-   Thanh mua nhanh (điện thoại) hiện khi nút "Thêm vào giỏ" đã cuộn khuất phía trên; hai nút cùng khoá khi đang gửi.
-   Bản xem thử tĩnh không có nút mua (chỉ gọi đặt hàng): vẫn chọn phân loại để xem giá, mã, ảnh.
-   Nút "Sao chép mã" (#copyCode): chép tên, mã, link để khách dán vào Zalo.
-   HTML: templates/shop/product.html (#buyForm, .opt, #stickyBuy). CSS: assets/css/pages/product.css. */
 EG.feature("buy", function () {
   var form = EG.$("#buyForm"), addBtn = EG.$("#addBtn");
   if (!form) return;
@@ -134,7 +118,6 @@ EG.feature("buy", function () {
                  EG.gallery && EG.gallery.currentImage(), buttons);
   }
   form.addEventListener("submit", function (e) { e.preventDefault(); if (addBtn) submit(); });
-  // Không có nút mua (chưa có giá, hết hàng, bản tĩnh): thanh gọi và Zalo dính đáy hiện khi nút gọi đã cuộn khuất
   var stickyCall = EG.$("#stickyCall"), callBtn = EG.$("#callBtn");
   if (stickyCall && callBtn && "IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {
@@ -142,7 +125,6 @@ EG.feature("buy", function () {
       stickyCall.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top < 0);
     }, { rootMargin: "0px 0px 10000% 0px" }).observe(callBtn);
   }
-  // Chép tên, mã (theo phân loại đang chọn) và link trang để khách dán vào Zalo hay tin nhắn
   var copyBtn = EG.$("#copyCode");
   if (copyBtn) {
     var label = copyBtn.querySelector("span"), idle = label.textContent, copyT;
@@ -152,7 +134,6 @@ EG.feature("buy", function () {
       clearTimeout(copyT);
       copyT = setTimeout(function () { label.textContent = idle; copyBtn.classList.remove("done"); }, 2600);
     };
-    // Cách cũ (execCommand) cho trình duyệt chặn navigator.clipboard, ví dụ trang nhúng trong ứng dụng khác
     var legacy = function (text) {
       var t = document.createElement("textarea");
       t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
@@ -171,9 +152,6 @@ EG.feature("buy", function () {
   }
   if (!addBtn) return;
 
-  /* Thanh mua dính hiện khi nút "Thêm vào giỏ" đã trôi lên trên khung nhìn.
-     Vùng quan sát kéo dài xuống rất xa, nên nút chỉ "ra khỏi vùng" khi nó nằm phía trên;
-     nhờ vậy cú nhảy thẳng từ đầu trang xuống cuối trang (phím End, liên kết neo) vẫn báo đúng. */
   if (sticky && stickyAdd && "IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {
       var e = entries[0];
@@ -183,10 +161,6 @@ EG.feature("buy", function () {
   }
 });
 
-/* ── assets/js/product/description.js ── */
-/* ═════ Trang sản phẩm: mô tả dài thì thu gọn, có nút "Xem thêm" ═════
-   Chỉ hiện nút khi mô tả cao hơn khung thu gọn (đo lại sau khi ảnh trong mô tả tải xong).
-   HTML: #descFold, #descMore (templates/shop/product.html). CSS: .desc-fold (assets/css/pages/product.css). */
 EG.feature("description", function () {
   var fold = EG.$("#descFold"), more = EG.$("#descMore");
   if (!fold || !more) return;
@@ -198,7 +172,6 @@ EG.feature("description", function () {
   EG.$("button", more).addEventListener("click", function () {
     fold.classList.add("open");
     EG.show(more, false);
-    // Nút vừa ẩn: đưa tiêu điểm vào phần mô tả để người dùng bàn phím đọc tiếp, không bị đẩy về đầu trang.
     fold.tabIndex = -1;
     fold.focus({ preventScroll: true });
   });

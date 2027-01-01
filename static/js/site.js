@@ -1,23 +1,4 @@
-/* FILE TỰ SINH từ assets/js/js/features. Đừng sửa file này: sửa file nguồn, tải lại trang. */
 
-/* ── assets/js/core.js ── */
-/* ═════ Lõi JS dùng chung: mọi file trong assets/js/ dựa vào window.EG ═════
-   Gói js/site.js nạp file này đầu tiên (thứ tự ghi trong BUNDLES, store/assets.py). Các gói được nạp bằng
-   <script defer>, nên khi chúng chạy thì HTML đã sẵn sàng; không cần chờ DOMContentLoaded.
-
-   EG.$(sel, root), EG.$$(sel, root)   tìm một / mọi phần tử (EG.$$ trả về mảng thường)
-   EG.reduce, EG.behavior              người dùng bật "giảm chuyển động"; "auto" hoặc "smooth" cho scrollTo
-   EG.isStatic, EG.base                bản xem thử tĩnh trên GitHub Pages (<html data-static data-base>): không có máy chủ;
-                                       mọi đường dẫn ghép trong JS phải thêm EG.base ở đầu ("" khi chạy bằng Flask)
-   EG.lang, EG.root                    ngôn ngữ đang xem ("vi", "en"…) và gốc đường dẫn của nó: EG.base + "/en". Link tới trang,
-                                       API thì ghép với EG.root; file trong /static thì ghép với EG.base
-   EG.t(text, vars)                    bản dịch một câu (viết tiếng Việt trong mã); vars điền vào %(tên)s (store/i18n.py)
-   EG.esc(text)                        thoát ký tự HTML khi ghép chuỗi vào innerHTML
-   EG.post(url, data)                  gửi POST kèm CSRF, luôn trả về Promise<{ok, error?, ...}> (không bao giờ reject).
-                                       Các yêu cầu xếp hàng chạy lần lượt, nên bấm nhanh nhiều lần không làm giỏ hàng lệch.
-   EG.feature(name, fn)                chạy một tính năng; tính năng lỗi chỉ ghi console, các tính năng khác vẫn chạy.
-   EG.show(el, on)                     hiện / ẩn phần tử có class .fx, có hiệu ứng vào và ra (CSS: assets/css/motion.css).
-                                       Trả về Promise xong khi hiệu ứng kết thúc. */
 (function () {
   "use strict";
 
@@ -31,7 +12,6 @@
   var LANG = HTML.getAttribute("data-lang") || "vi";
   var ROOT = BASE + (LANG === "vi" ? "" : "/" + LANG);
 
-  // Bản dịch: tiếng Việt viết thẳng trong mã, ngôn ngữ khác tra trong bảng đi kèm trang (<script id="i18n">)
   var dict = null;
   function t(text, vars) {
     if (dict === null) {
@@ -56,8 +36,6 @@
     return String(text == null ? "" : text).replace(/[&<>"']/g, function (c) { return ENTITIES[c]; });
   }
 
-  /* Một yêu cầu POST. Máy chủ trả JSON {ok, error?, ...}, kể cả khi lỗi (store/views/__init__.py).
-     Phản hồi không phải JSON hoặc mất mạng cũng thành {ok: false, error} để nơi gọi chỉ cần xét d.ok. */
   function send(url, data) {
     var body = new URLSearchParams(data || {});
     body.set("csrf", CSRF);
@@ -88,11 +66,6 @@
     return next;
   }
 
-  /* Hiện / ẩn có hiệu ứng vào và ra. Thuộc tính hidden ẩn ngay lập tức, nên:
-     - Vào: bỏ hidden, đặt phần tử ở điểm đầu (.fx-out), rồi bỏ .fx-out để CSS chạy tới trạng thái thường.
-     - Ra: thêm .fx-out, chờ hiệu ứng chạy xong mới đặt hidden.
-     Gọi ngược chiều giữa chừng thì đổi hướng ngay từ vị trí đang có. Thời gian chờ đọc từ CSS
-     (transition-duration + delay), nên bật "giảm chuyển động" thì ẩn hiện tức thì. */
   var fxTimers = new WeakMap();
   function fxTime(el) {
     var cs = getComputedStyle(el);
@@ -127,9 +100,6 @@
     });
   }
 
-  /* Phần tử đã ẩn khỏi trình đọc màn hình (aria-hidden) nhưng vẫn bấm được bằng chuột: ảnh trong thẻ sản phẩm (trùng
-     link tên), nút ‹ › của hàng cuộn. Bấm chuột không đưa tiêu điểm vào chúng, vì phần tử có tiêu điểm mà bị ẩn khỏi
-     trình đọc màn hình thì trình duyệt chặn aria-hidden và báo lỗi. Link vẫn mở, nút vẫn chạy như thường. */
   document.addEventListener("mousedown", function (e) {
     if (e.button === 0 && e.target.closest && e.target.closest('[aria-hidden="true"][tabindex="-1"]')) e.preventDefault();
   });
@@ -148,12 +118,6 @@
   };
 })();
 
-/* ── assets/js/features/menu.js ── */
-/* ═════ Menu sản phẩm (máy tính) ═════
-   Rê chuột vào nút "Sản phẩm" hoặc vào menu thì mở; rời đi 180ms thì đóng.
-   Bấm chuột luôn mở (không đóng ngược cái vừa mở do rê chuột); Enter/Space trên bàn phím thì bật/tắt.
-   Esc, bấm ra ngoài, hoặc Tab ra khỏi menu thì đóng.
-   HTML: templates/partials/header.html (#megaBtn, #mega). CSS: assets/css/components/mega.css. */
 EG.feature("menu", function () {
   var btn = EG.$("#megaBtn"), menu = EG.$("#mega");
   if (!btn || !menu) return;
@@ -189,11 +153,6 @@ EG.feature("menu", function () {
   });
 });
 
-/* ── assets/js/features/drawer.js ── */
-/* ═════ Ngăn kéo menu (điện thoại) ═════
-   Nút ☰ mở; nền mờ, nút ✕ hoặc Esc đóng. Khi mở: khoá cuộn trang, giữ con trỏ bàn phím trong menu.
-   Màn hình nới rộng sang khổ máy tính (nút ☰ biến mất) thì tự đóng.
-   HTML: templates/partials/drawer.html. CSS: assets/css/components/drawer.css. */
 EG.feature("drawer", function () {
   var drawer = EG.$("#drawer"), btn = EG.$("#menuBtn");
   if (!drawer || !btn) return;
@@ -224,26 +183,12 @@ EG.feature("drawer", function () {
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
-  // Bấm link trong ngăn kéo rồi Back: trang lấy từ bộ nhớ đệm vẫn đang mở ngăn kéo và khoá cuộn
   window.addEventListener("pageshow", function (e) { if (e.persisted) set(false, true); });
   var mobile = window.matchMedia("(max-width: 820px)");
   var onChange = function (e) { if (!e.matches) set(false); };
   if (mobile.addEventListener) mobile.addEventListener("change", onChange); else mobile.addListener(onChange);
 });
 
-/* ── assets/js/features/search.js ── */
-/* ═════ Gợi ý tìm kiếm ═════
-   Gõ từ 2 ký tự: sau 160ms hỏi /api/goi-y, hiện tối đa vài sản phẩm và link "Xem tất cả".
-   Danh mục có tên khớp chữ gõ (tối đa 3) đứng đầu hộp gợi ý và đầu trang kết quả: gõ "giá góc" thì có ngay danh mục
-   Giá góc, dù tên từng sản phẩm trong đó là "Mâm xoay…". Danh sách danh mục đọc từ ngăn kéo menu (#drawer) có sẵn
-   trong mọi trang, nên không cần hỏi máy chủ. Gõ có dấu thì so có dấu ("tủ bếp" không khớp "Bếp điện từ"),
-   gõ không dấu thì so bỏ dấu; mỗi từ gõ phải là đầu một từ trong tên danh mục.
-   Yêu cầu cũ bị huỷ khi gõ tiếp hoặc xoá ô, nên gợi ý không bao giờ thuộc về chữ đã xoá.
-   Hộp hiện ra và thu lại có hiệu ứng (EG.show). Bàn phím: ↑ ↓ chọn, Enter mở, Esc đóng. Theo mẫu combobox của WAI-ARIA (aria-expanded, aria-activedescendant).
-   Bản xem thử tĩnh (EG.isStatic): không có /api/goi-y, nên đọc search.json (tools/export_static.py) một lần
-   và lọc ngay trên trình duyệt, bỏ dấu giống fold() ở store/db.py; trang /tim-kiem cũng vẽ kết quả từ đó.
-   HTML: templates/partials/header.html (#q, #suggest), templates/shop/listing.html (#srGrid).
-   CSS: assets/css/components/header.css. */
 (function () {
   var index;   // Promise<[{n tên, u link, i ảnh, f style ảnh, p giá, r giá gốc, d % giảm, v có phân loại, c mã, m số mẫu, s chữ tìm}]>
   function load() {
@@ -281,7 +226,6 @@ EG.feature("drawer", function () {
       return words.every(function (w) { return names.some(function (n) { return n.indexOf(w) === 0; }); });
     }).slice(0, 3);
   };
-  /* Mọi từ của q đều phải có trong chữ tìm của sản phẩm, như list_products(q=...). Giữ thứ tự "nổi bật" của file. */
   EG.findProducts = function (q) {
     var words = fold(q).split(" ").filter(Boolean);
     return load().then(function (items) {
@@ -398,7 +342,6 @@ EG.feature("search", function () {
   });
 });
 
-/* Trang kết quả tìm kiếm (cả bản Flask lẫn bản tĩnh): danh mục khớp chữ tìm hiện thành hàng chip dưới tiêu đề. */
 EG.searchCategories = function (q) {
   var head = EG.$(".list-head");
   if (!q || !head || !EG.findCategories || EG.$(".sr-cats")) return;
@@ -413,8 +356,6 @@ EG.feature("search-categories", function () {
   EG.searchCategories((new URLSearchParams(location.search).get("q") || "").trim().slice(0, 80));
 });
 
-/* Trang /tim-kiem của bản xem thử tĩnh: đọc ?q=, vẽ thẻ sản phẩm giống macro card (templates/macros.html),
-   mỗi lần 40 thẻ (đủ hàng 5, 4, 2 cột), nút "Xem thêm" vẽ tiếp. */
 EG.feature("search-page", function () {
   var grid = EG.$("#srGrid");
   if (!grid || !EG.findProducts) return;
@@ -457,24 +398,14 @@ EG.feature("search-page", function () {
   });
 });
 
-/* ── assets/js/features/cart.js ── */
-/* ═════ Thêm vào giỏ: huy hiệu số lượng, thông báo, ảnh bay vào giỏ ═════
-   Dùng ở mọi trang: nút + trên thẻ sản phẩm ([data-add]) và trang sản phẩm (assets/js/product/buy.js).
-   Cung cấp cho file khác: EG.addToCart(data, img, buttons), EG.setCartCount(n), EG.toast(d).
-   HTML: #cartBadge, #cartLink (partials/header.html), #toast (partials/toast.html).
-   CSS: assets/css/components/toast.css. Máy chủ: POST /gio-hang/them (store/views/cart.py). */
 EG.feature("cart", function () {
   var badge = EG.$("#cartBadge"), link = EG.$("#cartLink"), toast = EG.$("#toast"), hideTimer;
 
-  /* Số trên giỏ nằm ở phiên phía máy chủ. Mỗi khi biết số mới thì ghi lại trong tab (sessionStorage),
-     để trang được trình duyệt khôi phục khi bấm Quay lại (bfcache) cập nhật theo, không hiện số cũ. */
   var KEY = "eg-cart-count";
   function remember(n) { try { sessionStorage.setItem(KEY, n); } catch (err) { /* chế độ riêng tư: bỏ qua */ } }
   var count = badge && !badge.hidden ? parseInt(badge.textContent, 10) || 0 : 0;   // số đang hiện
   function shown() { return count; }
 
-  /* Huy hiệu: từ 0 lên thì nảy ra (hiệu ứng vào của .fx), về 0 thì thu lại mà vẫn giữ số cũ trong lúc thu,
-     đổi số khi đang hiện thì nảy nhẹ (.bump). CSS: .badge trong assets/css/components/header.css. */
   function render(n, bump) {
     var appearing = n && !count;
     count = n;
@@ -501,7 +432,6 @@ EG.feature("cart", function () {
     else render(n, false);
   });
 
-  /* d: phản hồi của máy chủ {ok, name, variant, image} hoặc {ok: false, error} */
   EG.toast = function (d) {
     if (!toast) return;
     toast.classList.toggle("err", !d.ok);
@@ -530,7 +460,6 @@ EG.feature("cart", function () {
     toast.addEventListener("focusout", function (e) { if (!toast.contains(e.relatedTarget)) autoHide(); });
   }
 
-  /* Bản sao của ảnh sản phẩm bay từ chỗ bấm vào biểu tượng giỏ hàng */
   function fly(img) {
     if (EG.reduce || !img || !link) return;
     var from = img.getBoundingClientRect(), to = link.getBoundingClientRect();
@@ -556,7 +485,6 @@ EG.feature("cart", function () {
     setTimeout(function () { copy.remove(); }, 800);
   }
 
-  /* data: {product_id, variation_id?, qty}. buttons: nút cần khoá trong lúc gửi (chống bấm lặp). */
   EG.addToCart = function (data, img, buttons) {
     buttons = [].concat(buttons || []).filter(Boolean);
     buttons.forEach(function (b) { b.disabled = true; b.setAttribute("aria-busy", "true"); });
@@ -572,7 +500,6 @@ EG.feature("cart", function () {
     });
   };
 
-  /* Nút + thêm nhanh trên thẻ sản phẩm (macro card trong templates/macros.html) */
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-add]");
     if (!btn) return;
@@ -583,12 +510,6 @@ EG.feature("cart", function () {
   });
 });
 
-/* ── assets/js/features/cart-page.js ── */
-/* ═════ Trang giỏ hàng: sửa số lượng, xoá dòng tại chỗ (không tải lại trang) ═════
-   Mỗi lần đổi gửi POST /gio-hang/cap-nhat; máy chủ trả số lượng đã lưu và tổng tiền mới.
-   Bấm + liên tục: chỉ phản hồi của lần bấm cuối được vẽ ra, nên số trong ô không nhảy lùi.
-   Lỗi (mất mạng, phiên hết hạn): báo bằng thông báo, ô số lượng trở về số đã lưu.
-   HTML: templates/cart/cart.html (#cart, .line form). CSS: assets/css/pages/cart.css. */
 EG.feature("cart-page", function () {
   var cart = EG.$("#cart");
   if (!cart) return;
@@ -605,11 +526,8 @@ EG.feature("cart-page", function () {
     EG.$("#shipFill").style.setProperty("--p", d.free_pct + "%");
     EG.show(EG.$("#shipNote"), d.free_left);
   }
-  /* Xoá dòng: mờ và lùi sang trái (.gone), rồi co chiều cao về 0 (.shut) để dòng dưới trượt lên chứ không nhảy.
-     Dòng cuối cùng: cả khối giỏ hàng mờ đi, rồi trạng thái "giỏ trống" hiện ra. Thời gian khớp cart.css. */
   var FADE_MS = 300, SHUT_MS = 300, live = EG.$("#cartLive");
   function say(text) { if (live) live.textContent = text; }
-  /* Tiêu điểm đang ở dòng sắp xoá: chuyển sang tên món kế tiếp (hoặc trước đó), hết món thì về tiêu đề trang */
   function moveFocus(line) {
     if (!line.contains(document.activeElement)) return;
     var near = line.nextElementSibling || line.previousElementSibling;
@@ -646,7 +564,6 @@ EG.feature("cart-page", function () {
         if (!d.ok) { input.value = saved; EG.toast(d); return; }
         showTotals(d);
         var name = EG.$(".nm", line).textContent;
-        // Dòng máy chủ đã bỏ (hết hàng, ngừng bán trong lúc trang đang mở) thì bỏ luôn trên trang
         if (!d.empty && d.keys) EG.$$(".line", cart).forEach(function (l) {
           if (l !== line && d.keys.indexOf(l.dataset.key) < 0 && !l.classList.contains("gone")) removeLine(l, false);
         });
@@ -666,12 +583,6 @@ EG.feature("cart-page", function () {
   });
 });
 
-/* ── assets/js/features/forms.js ── */
-/* ═════ Biểu mẫu nhỏ dùng nhiều nơi ═════
-   - Bộ tăng giảm số lượng [data-qty] (trang sản phẩm, giỏ hàng): giữ trong 1…99, báo "change" cho nơi lắng nghe.
-   - Nút Sao chép [data-copy] (thông tin chuyển khoản ở trang đơn hàng).
-   - Ô sắp xếp [data-autosubmit] (trang danh sách): đổi lựa chọn là áp dụng.
-   - Nút Đặt hàng #placeBtn: khoá sau lần bấm đầu (máy chủ cũng chống đơn trùng bằng token). */
 EG.feature("forms", function () {
   var MAX_QTY = 99;   // trùng cart.MAX_QTY trong store/cart.py
 
@@ -687,7 +598,6 @@ EG.feature("forms", function () {
     }
   });
 
-  // Cách dự phòng (trình duyệt cũ, trang http, hoặc bị từ chối quyền): chép qua một ô ẩn, rồi trả tiêu điểm về nút.
   function legacyCopy(text, btn) {
     var area = document.createElement("textarea"), ok = false;
     area.value = text;
@@ -727,27 +637,17 @@ EG.feature("forms", function () {
     place.form.addEventListener("submit", function () {
       setTimeout(function () { place.disabled = true; place.textContent = EG.t("Đang gửi đơn…"); }, 0);
     });
-    // Bấm Quay lại sau khi gửi: trình duyệt khôi phục trang cũ nguyên trạng, nên mở khoá nút lại.
     window.addEventListener("pageshow", function (e) {
       if (e.persisted) { place.disabled = false; place.textContent = placeLabel; }
     });
   }
 });
 
-/* ── assets/js/features/scrollers.js ── */
-/* ═════ Hàng cuộn ngang ═════
-   .scroller ([data-dir] ‹ ›): hàng chip danh mục con, cùng dòng sản phẩm. Nút chỉ hiện với chuột (CSS);
-     ở đầu/cuối hàng thì nút bên đó bị khoá.
-     Vị trí cuộn: bấm sang tab khác (hoặc Quay lại) thì trang mới giữ nguyên vị trí cuộn của hàng như trang cũ,
-     chỉ cuộn thêm vừa đủ nếu tab đang chọn bị khuất; nhờ vậy khi chuyển trang chữ các tab đứng yên, chỉ viên nền
-     trượt sang (assets/css/motion.css). Vào thẳng từ nơi khác thì tab đang chọn được cuộn vào giữa.
-   CSS: assets/css/components/scroller.css. */
 EG.feature("scrollers", function () {
   var page = function (list, dir) {
     list.scrollBy({ left: dir * list.clientWidth * 0.8, behavior: EG.behavior });
   };
   var KEY = "eg-row";
-  // Hai trang có "cùng một hàng" khi hàng có cùng nhãn và cùng link đầu, link cuối (các tab anh em, các mẫu cùng dòng)
   function rowId(list) {
     var links = EG.$$("a[href]", list);
     return links.length ? (list.getAttribute("aria-label") || "") + "|" + links[0].getAttribute("href") + "|" +
@@ -764,7 +664,6 @@ EG.feature("scrollers", function () {
   try { saved = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { /* chế độ riêng tư: bỏ qua */ }
   var restore = saved.path && saved.path === cameFrom() ? saved.rows || {} : {};
   var rows = [];
-  // Mép mờ theo vị trí cuộn: Chrome để CSS lo (scroller.css); Safari và trình duyệt chưa hỗ trợ thì đặt ở đây
   var cssFade = window.CSS && CSS.supports("animation-timeline", "scroll()") && !CSS.supports("font", "-apple-system-body");
 
   EG.$$(".scroller").forEach(function (wrap) {
@@ -797,8 +696,6 @@ EG.feature("scrollers", function () {
     window.addEventListener("resize", sync);
     sync();
   });
-  // Rời trang: ghi vị trí cuộn của từng hàng cho trang kế tiếp. Ghi ngay lúc bấm link (trước khi trang mới chạy),
-  // lúc pageswap (Chrome, cả khi Quay lại) và lúc pagehide (mọi trình duyệt).
   function save() {
     var data = { path: location.pathname, rows: {} };
     rows.forEach(function (r) { if (r.id) data.rows[r.id] = r.list.scrollLeft; });
@@ -811,19 +708,6 @@ EG.feature("scrollers", function () {
   }
 });
 
-/* ── assets/js/features/reveal.js ── */
-/* ═════ Hiện dần khi cuộn tới (kiểu Framer) ═════
-   1. Gắn .rv cho các khối nội dung chính (danh sách AUTO bên dưới) để không phải sửa từng template.
-   2. Tiêu đề lớn được tách thành từng chữ (.w) để chữ hiện lần lượt, mờ sang rõ.
-   3. Khối nằm dưới màn hình nhận .rv-pre (ẩn); cuộn tới thì gỡ .rv-pre để hiện. Hiện xong gỡ luôn .rv,
-      để độ trễ so le chỉ dùng lúc hiện, không làm chậm hiệu ứng rê chuột về sau.
-      Độ trễ so le (--i) tính theo nhóm khối cùng lọt vào màn hình một lúc, theo thứ tự đọc (trên xuống, trái sang),
-      không theo vị trí trong cả danh sách: thẻ thứ 20 của lưới không phải chờ 1,4 giây mới hiện. Nhiều hàng cùng
-      lọt vào thì so le theo đường chéo (hàng + cột).
-   4. Hiệu ứng ra: khối trôi lên dưới đầu trang thì mờ đi theo thanh cuộn (.rv-exit, chỉ CSS); khối ra khỏi
-      mép dưới khi cuộn lên thì ẩn lại (.rv-pre), lần sau cuộn tới lại hiện dần.
-   5. Lúc mở trang: đo mọi khối trước rồi mới đổi class (không xen đọc, ghi), để trình duyệt chỉ tính bố cục một lần.
-   Người dùng bật "giảm chuyển động" thì bỏ qua toàn bộ. CSS: assets/css/motion.css. */
 EG.feature("reveal", function () {
   if (EG.reduce || !("IntersectionObserver" in window)) return;
 
@@ -884,8 +768,6 @@ EG.feature("reveal", function () {
       var A = a.boundingClientRect, B = b.boundingClientRect;
       return Math.abs(A.top - B.top) > 8 ? A.top - B.top : A.left - B.left;
     });
-    // So le theo đường chéo: hàng r, cột c chờ (r + c) nhịp. Cuộn nhanh làm nhiều hàng cùng lọt vào thì hàng nào
-    // cũng chạy từ trái sang, không dồn cả hàng sau về cùng một nhịp.
     var row = -1, col = 0, rowTop = null;
     batch.forEach(function (e) {
       var top = e.boundingClientRect.top;
@@ -894,11 +776,8 @@ EG.feature("reveal", function () {
     });
   }, { rootMargin: "0px 0px -5% 0px" });
 
-  // Đọc hết rồi mới ghi: đổi class xen giữa các lần đo bắt trình duyệt tính lại bố cục cả trang cho từng khối
-  // (trang danh mục có hàng chục khối: điện thoại khựng cả trăm mili giây lúc mở trang).
   var fold = window.innerHeight * 0.95;
   EG.$$(".rv").map(function (el) {
-    // Mờ khi trôi lên dưới đầu trang. Bỏ qua khối dính (tóm tắt giỏ hàng, mục lục) và khối đã có hiệu ứng riêng.
     var cs = getComputedStyle(el);
     return { el: el, exit: cs.position !== "sticky" && cs.animationName === "none", below: el.getBoundingClientRect().top > fold };
   }).forEach(function (it) {
@@ -909,17 +788,11 @@ EG.feature("reveal", function () {
   });
 });
 
-/* ── assets/js/features/page-transition.js ── */
-/* ═════ Chuyển trang: ảnh thẻ sản phẩm bay sang ảnh lớn ở trang chi tiết (và bay về khi bấm Quay lại) ═════
-   Dùng View Transitions giữa các trang (@view-transition trong assets/css/motion.css). Trang chi tiết đặt tên
-   "pimg" cho ảnh đầu tiên bằng CSS; ở trang danh sách, file này gắn .vt-photo cho đúng ảnh thẻ được bấm. */
 EG.feature("page-transition", function () {
   var root = document.documentElement;
   var isProduct = function (path) { return path.indexOf(EG.root + "/sp/") === 0; };
   var onProductPage = !!EG.$(".g-main");
 
-  // Một sản phẩm có thể có hai thẻ trên cùng trang (băng chuyền và lưới, "Có thể bạn cần"). Ảnh bay đi từ thẻ vừa bấm;
-  // khi Quay lại thì bay về thẻ đang nằm trong màn hình, không bay về một thẻ khuất ở chỗ khác.
   var clicked = null;
   document.addEventListener("click", function (e) { clicked = e.target.closest ? e.target.closest(".card") : null; }, true);
   function inView(a) {
@@ -935,23 +808,17 @@ EG.feature("page-transition", function () {
     }
     return link ? EG.$("img", link) : null;
   }
-  // Trình duyệt có thể huỷ hiệu ứng giữa chừng (trang đã hiện trước khi kịp chụp, máy chậm, tab không được vẽ).
-  // Khi đó các promise của viewTransition bị từ chối; gắn sẵn hàm bỏ qua để không thành lỗi trong console.
   function noop() {}
   function quiet(transition) {
     [transition.ready, transition.finished, transition.updateCallbackDone].forEach(function (p) {
       if (p) p.catch(noop);
     });
   }
-  // Gắn một class cho <html> trong lúc chuyển cảnh, xong thì gỡ (trang cũ có thể được giữ lại cho nút Quay lại)
   function during(transition, cls) {
     var off = function () { root.classList.toggle(cls, false); };
     root.classList.add(cls);
     transition.finished.then(off, off);
   }
-  // Ảnh thẻ được chụp vuông góc (.vt-sq), khung bay bo góc thay (motion.css); xong thì trả lại góc bo. Ảnh lớn ở trang
-  // chi tiết vốn không tự bo góc (khung .g-main cắt góc), nên chụp ra đã vuông.
-  // Ở trang sản phẩm, ảnh lớn của trang đang giữ tên "pimg": nó nhường tên cho ảnh thẻ (html.vt-card, motion.css).
   function tag(img, transition) {
     if (!img) return false;
     var done = function () { img.classList.toggle("vt-photo", false); img.classList.toggle("vt-sq", false); };
@@ -960,33 +827,24 @@ EG.feature("page-transition", function () {
     if (onProductPage) during(transition, "vt-card");
     return true;
   }
-  // Danh sách không kể số trang: "/danh-muc/x-trang-2" (bản tĩnh) và "/danh-muc/x?trang=2" đều là "/danh-muc/x"
   function listing(path) { return path.replace(/-trang-\d+$/, ""); }
-  // Trang kia (sắp tới, hoặc vừa rời) có phải vẫn là chỗ này không: một tab khác trong cùng nhóm danh mục, trang khác
-  // của cùng danh sách, cách sắp xếp khác. Hỏi được từ cả hai phía, vì các tab của một nhóm giống nhau ở mọi trang.
   function staysHere(other) {
     if (other.href === location.href) return false;
     var path = listing(other.pathname);
     if (path === listing(location.pathname) && EG.$(".grid")) return true;
     return EG.$$(".chips a.chip").some(function (a) { return listing(new URL(a.href).pathname) === path; });
   }
-  // Dấu của lần chuyển cảnh trước có thể còn lại (trang lấy từ bộ nhớ đệm khi bấm Quay lại, hiệu ứng bị huỷ giữa
-  // chừng): gỡ hết trước khi đánh dấu cho lần này, để không phần tử nào mang tên chuyển cảnh nhầm lúc
   function clearMarks() {
     ["vt-tab", "vt-card"].forEach(function (c) { root.classList.toggle(c, false); });
     EG.$$(".vt-photo").forEach(function (img) { img.classList.toggle("vt-photo", false); img.classList.toggle("vt-sq", false); });
   }
 
-  // Rời trang này. Sang một trang sản phẩm thì ảnh của thẻ dẫn tới đó bay lên thành ảnh lớn.
-  // Riêng ở trang sản phẩm: chỉ khi khách vừa bấm một thẻ của trang ("Có thể bạn cần"). Bấm Quay lại, Tiến tới hay
-  // chọn mẫu cùng dòng thì ảnh lớn của hai trang đổi cho nhau tại chỗ.
   window.addEventListener("pageswap", function (e) {
     if (!e.viewTransition) return;
     quiet(e.viewTransition);
     clearMarks();
     if (!e.activation || !e.activation.entry) return;
     var to = new URL(e.activation.entry.url);
-    // Đổi tab: thanh tab của trang này mang tên riêng để viên nền trượt sang tab mới (motion.css, .vt-tab)
     if (staysHere(to)) during(e.viewTransition, "vt-tab");
     if (!isProduct(to.pathname)) return;
     if (!onProductPage) tag(cardImage(to.pathname), e.viewTransition);
@@ -994,8 +852,6 @@ EG.feature("page-transition", function () {
       tag(cardImage(to.pathname), e.viewTransition);
     }
   });
-  // Vào trang này. Vừa rời một trang sản phẩm thì ảnh lớn của nó bay về thẻ của sản phẩm đó trên trang này.
-  // Riêng ở trang sản phẩm: chỉ khi bấm Quay lại và thẻ đó đang nằm trong màn hình.
   window.addEventListener("pagereveal", function (e) {
     if (!e.viewTransition) return;
     quiet(e.viewTransition);
@@ -1009,27 +865,12 @@ EG.feature("page-transition", function () {
       if (!onProductPage) flew = tag(cardImage(from.pathname), e.viewTransition);
       else if (back) flew = tag(cardImage(from.pathname, true), e.viewTransition);
     }
-    // Đổi mẫu trong "Cùng dòng sản phẩm": vẫn là trang đó, chỉ khác mẫu. Ảnh lớn đổi tại chỗ, thông tin mờ chuyển tại
-    // chỗ, không hiện lại từng dòng (html.vt-still, product.css). Class này để nguyên: gỡ ra thì hiệu ứng vào chạy lại.
     var sibling = !flew && EG.$$("a.fam").some(function (a) { return new URL(a.href).pathname === from.pathname; });
     if (sibling) root.classList.add("vt-still");
-    // Vẫn ở cùng một chỗ (đổi tab trong nhóm danh mục, sang trang khác, đổi sắp xếp, đổi mẫu cùng dòng): trang chỉ mờ
-    // chuyển tại chỗ, viên nền tab trượt (motion.css, .vt-tab)
     if (sibling || staysHere(from)) during(e.viewTransition, "vt-tab");
   });
 });
 
-/* ── assets/js/features/prefetch.js ── */
-/* ═════ Tải trước trang: bấm link là trang mở gần như ngay ═════
-   Chạy bằng Flask thì máy chủ đã gửi header Speculation-Rules (store/views/seo.py), file này không làm gì.
-   Bản tĩnh trên GitHub Pages không gửi được header, và mỗi trang phải chờ GitHub 0,3–0,9 giây, nên:
-   - Chrome, Edge (có Speculation Rules): khách rê chuột vào link khoảng 0,2 giây, hoặc chạm vào link trên điện thoại,
-     thì trình duyệt dựng sẵn trang đó (prerender); bấm là hiện ngay, hiệu ứng chuyển trang vẫn chạy.
-     Trang chủ chỉ tải trước, không dựng sẵn, để hình bếp bắt đầu vẽ đúng lúc khách nhìn thấy.
-   - Mọi trình duyệt (cách duy nhất ở Safari, Firefox; dự phòng ở bản Chrome tắt prerender, như trình duyệt nhúng):
-     rê chuột 65ms hoặc chạm vào link thì tải trước HTML vào bộ nhớ đệm (GitHub cho giữ 10 phút); bấm vào là trang
-     lấy từ bộ nhớ đệm, không chờ mạng. Mỗi trang tải trước một lần.
-   Bỏ qua khi khách bật tiết kiệm dữ liệu hoặc mạng 2G, link mở tab mới, link tải file và file trong /static/. */
 EG.feature("prefetch", function () {
   if (!EG.isStatic) return;
   var conn = navigator.connection;
@@ -1067,28 +908,18 @@ EG.feature("prefetch", function () {
   }, { passive: true });
 });
 
-/* ── assets/js/features/glass.js ── */
-/* ═════ Kính lỏng: mép kính bẻ cong ánh sáng ═════
-   CSS: assets/css/components/glass.css.
-   Thấu kính: gần mép, những gì nằm sau kính bị kéo vào giữa và phóng to, giữa kính vẫn trong. Độ bẻ tăng từ 0 ở
-      ngay mép, lớn nhất ở giữa dải mép rồi về 0 trước khi tới giữa, không bao giờ gập lại, nên nội dung trượt vào dưới
-      kính không bị che, nhân đôi hay giật: nó giãn ra khi vào rồi ổn định. Mỗi tấm kính có một bản đồ (đỏ: đẩy ngang,
-      xanh lá: đẩy dọc), vẽ lại khi tấm kính đổi cỡ. Chỉ Chromium bẻ được thứ nằm sau một phần tử, và chỉ bật trên máy
-      có chuột: điện thoại giữ kính mờ thường cho nhẹ máy. */
 EG.feature("glass", function () {
   var panes = EG.$$(".glass");
   if (!panes.length) return;
   var fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
   var plain = matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more)").matches;
 
-  // Thấu kính
   if (!fine || plain || !window.chrome || !CSS.supports("backdrop-filter", "url(#a) blur(1px)")) return;
   var K = 4;                                             // độ bẻ: mép phóng tới khoảng 4 lần; quá 5,2 sẽ gập
   var maps = new Map();
   var LE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
-  // Bản đồ chỉ tính dọc các mép (giữa kính không dịch), mỗi cỡ một lần, rồi đổi thành ảnh ngoài luồng chính
   function lensMap(w, h, rad, band) {
     var key = w + "x" + h + "x" + rad + "x" + band;
     if (maps.has(key)) return maps.get(key);
@@ -1162,10 +993,6 @@ EG.feature("glass", function () {
   });
 });
 
-/* ── assets/js/features/lang.js ── */
-/* ═════ Nút đổi ngôn ngữ ở đầu trang ═════
-   HTML: <details id="langMenu"> trong templates/partials/header.html, tự mở đóng khi bấm vào nút.
-   File này chỉ thêm: bấm ra ngoài hoặc nhấn Esc thì đóng. CSS: assets/css/components/header.css. */
 EG.feature("lang", function () {
   var menu = EG.$("#langMenu");
   if (!menu) return;
@@ -1179,10 +1006,6 @@ EG.feature("lang", function () {
   });
 });
 
-/* ── assets/js/features/tone.js ── */
-/* ── Đầu trang đổi tông theo nền bên dưới ──
-   Khi viên thuốc đầu trang nằm trên một phần nền đen ([data-tone="dark"]: mở đầu trang chủ, liên hệ, chân trang),
-   gắn .on-dark cho #hdr: kính tối, chữ trắng (glass.css). Ra khỏi phần đen thì trở lại kính sáng. */
 (function () {
   var hdr = document.getElementById("hdr");
   var dark = [].slice.call(document.querySelectorAll('[data-tone="dark"]'));
@@ -1200,11 +1023,6 @@ EG.feature("lang", function () {
   check();
 })();
 
-/* ── assets/js/features/kitchen-wait.js ── */
-/* ── Gian bếp 3D không dựng được: hiện lưới ô món ──
-   Khi trình duyệt có JS, kitchen.css giữ sẵn chỗ cho khung vẽ và ẩn lưới ô món ngay từ lần vẽ đầu. Nếu kitchen3d.js
-   không tải được (mạng rớt, trình duyệt cũ không chạy được module) thì không có gì gắn .k3-on: trang tải xong mà
-   chưa có .k3-on thì gắn .k3-off để lưới ô hiện ra, khách vẫn bấm vào các món được. */
 (function () {
   var k = document.querySelector("[data-kitchen]");
   if (!k) return;

@@ -9,19 +9,15 @@ function getUv( faceDirVector, normal, uvAxis, projectionAxis, radius, sideLengt
 
 	const totArcLength = 2 * Math.PI * radius / 4;
 
-	// length of the planes between the arcs on each axis
 	const centerLength = Math.max( sideLength - 2 * radius, 0 );
 	const halfArc = Math.PI / 4;
 
-	// Get the vector projected onto the Y plane
 	_tempNormal.copy( normal );
 	_tempNormal[ projectionAxis ] = 0;
 	_tempNormal.normalize();
 
-	// total amount of UV space alloted to a single arc
 	const arcUvRatio = 0.5 * totArcLength / ( totArcLength + centerLength );
 
-	// the distance along one arc the point is at
 	const arcAngleRatio = 1.0 - ( _tempNormal.angleTo( faceDirVector ) / halfArc );
 
 	if ( Math.sign( _tempNormal[ uvAxis ] ) === 1 ) {
@@ -30,7 +26,6 @@ function getUv( faceDirVector, normal, uvAxis, projectionAxis, radius, sideLengt
 
 	} else {
 
-		// total amount of UV space alloted to the plane between the arcs
 		const lenUv = centerLength / ( totArcLength + centerLength );
 		return lenUv + arcUvRatio + arcUvRatio * ( 1.0 - arcAngleRatio );
 
@@ -38,51 +33,18 @@ function getUv( faceDirVector, normal, uvAxis, projectionAxis, radius, sideLengt
 
 }
 
-/**
- * A special type of box geometry with rounded corners and edges.
- *
- * ```js
- * const geometry = new RoundedBoxGeometry();
- * const material = new THREE.MeshStandardMaterial( { color: 0x00ff00 } );
- * const cube = new THREE.Mesh( geometry, material );
- * scene.add( cube );
- * ```
- *
- * @augments BoxGeometry
- * @three_import import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
- */
 class RoundedBoxGeometry extends BoxGeometry {
 
-	/**
-	 * Constructs a new rounded box geometry.
-	 *
-	 * @param {number} [width=1] - The width. That is, the length of the edges parallel to the X axis.
-	 * @param {number} [height=1] - The height. That is, the length of the edges parallel to the Y axis.
-	 * @param {number} [depth=1] - The depth. That is, the length of the edges parallel to the Z axis.
-	 * @param {number} [segments=2] - Number of segments that form the rounded corners.
-	 * @param {number} [radius=0.1] - The radius of the rounded corners.
-	 */
 	constructor( width = 1, height = 1, depth = 1, segments = 2, radius = 0.1 ) {
 
-		// calculate total segments needed &
-		// ensure it's odd so that we have a plane connecting the rounded corners
 		const totalSegments = segments * 2 + 1;
 
-		// ensure radius isn't bigger than shortest side
 		radius = Math.min( width / 2, height / 2, depth / 2, radius );
 
-		// start with a unit box geometry, its vertices will be modified to form the rounded box
 		super( 1, 1, 1, totalSegments, totalSegments, totalSegments );
 
 		this.type = 'RoundedBoxGeometry';
 
-		/**
-		 * Holds the constructor parameters that have been
-		 * used to generate the geometry. Any modification
-		 * after instantiation does not change the geometry.
-		 *
-		 * @type {Object}
-		 */
 		this.parameters = {
 			width: width,
 			height: height,
@@ -91,7 +53,6 @@ class RoundedBoxGeometry extends BoxGeometry {
 			radius: radius,
 		};
 
-		// if totalSegments is 1, no rounding is needed - return regular box
 		if ( totalSegments === 1 ) return;
 
 		const geometry2 = this.toNonIndexed();
@@ -101,7 +62,6 @@ class RoundedBoxGeometry extends BoxGeometry {
 		this.attributes.normal = geometry2.attributes.normal;
 		this.attributes.uv = geometry2.attributes.uv;
 
-		//
 
 		const position = new Vector3();
 		const normal = new Vector3();
@@ -139,7 +99,6 @@ class RoundedBoxGeometry extends BoxGeometry {
 
 				case 0: // right
 
-					// generate UVs along Z then Y
 					faceDirVector.set( 1, 0, 0 );
 					uvs[ j + 0 ] = getUv( faceDirVector, normal, 'z', 'y', radius, depth );
 					uvs[ j + 1 ] = 1.0 - getUv( faceDirVector, normal, 'y', 'z', radius, height );
@@ -147,7 +106,6 @@ class RoundedBoxGeometry extends BoxGeometry {
 
 				case 1: // left
 
-					// generate UVs along Z then Y
 					faceDirVector.set( - 1, 0, 0 );
 					uvs[ j + 0 ] = 1.0 - getUv( faceDirVector, normal, 'z', 'y', radius, depth );
 					uvs[ j + 1 ] = 1.0 - getUv( faceDirVector, normal, 'y', 'z', radius, height );
@@ -155,7 +113,6 @@ class RoundedBoxGeometry extends BoxGeometry {
 
 				case 2: // top
 
-					// generate UVs along X then Z
 					faceDirVector.set( 0, 1, 0 );
 					uvs[ j + 0 ] = 1.0 - getUv( faceDirVector, normal, 'x', 'z', radius, width );
 					uvs[ j + 1 ] = getUv( faceDirVector, normal, 'z', 'x', radius, depth );
@@ -163,7 +120,6 @@ class RoundedBoxGeometry extends BoxGeometry {
 
 				case 3: // bottom
 
-					// generate UVs along X then Z
 					faceDirVector.set( 0, - 1, 0 );
 					uvs[ j + 0 ] = 1.0 - getUv( faceDirVector, normal, 'x', 'z', radius, width );
 					uvs[ j + 1 ] = 1.0 - getUv( faceDirVector, normal, 'z', 'x', radius, depth );
@@ -171,7 +127,6 @@ class RoundedBoxGeometry extends BoxGeometry {
 
 				case 4: // front
 
-					// generate UVs along X then Y
 					faceDirVector.set( 0, 0, 1 );
 					uvs[ j + 0 ] = 1.0 - getUv( faceDirVector, normal, 'x', 'y', radius, width );
 					uvs[ j + 1 ] = 1.0 - getUv( faceDirVector, normal, 'y', 'x', radius, height );
@@ -179,7 +134,6 @@ class RoundedBoxGeometry extends BoxGeometry {
 
 				case 5: // back
 
-					// generate UVs along X then Y
 					faceDirVector.set( 0, 0, - 1 );
 					uvs[ j + 0 ] = getUv( faceDirVector, normal, 'x', 'y', radius, width );
 					uvs[ j + 1 ] = 1.0 - getUv( faceDirVector, normal, 'y', 'x', radius, height );
@@ -191,13 +145,6 @@ class RoundedBoxGeometry extends BoxGeometry {
 
 	}
 
-	/**
-	 * Factory method for creating an instance of this class from the given
-	 * JSON object.
-	 *
-	 * @param {Object} data - A JSON object representing the serialized geometry.
-	 * @returns {RoundedBoxGeometry} A new instance.
-	 */
 	static fromJSON( data ) {
 
 		return new RoundedBoxGeometry(

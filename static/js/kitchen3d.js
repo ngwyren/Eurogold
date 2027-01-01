@@ -1,33 +1,8 @@
-/* FILE TỰ SINH từ assets/js. Đừng sửa file này: sửa file nguồn, tải lại trang. */
 
-/* ── assets/js/kitchen3d.js ── */
-/* ═════ Gian bếp 3D ở đầu trang chủ (Three.js, static/vendor/three) ═════
-   Danh sách món (templates/shop/home.html, .k3-zones) là nguồn dữ liệu: mỗi <a data-k> là một món, kèm link danh mục,
-   tên, số sản phẩm và ảnh sản phẩm. Không có WebGL: danh sách đó hiện thành lưới ô danh mục, không mất gì.
-   Có WebGL: danh sách ẩn khỏi mắt nhưng vẫn Tab tới được; Tab vào món nào thì món đó mở trong bếp.
-
-   Rê chuột (hoặc chạm lần đầu trên điện thoại) vào một món: món đó mở (ngăn kéo kéo ra, cánh tủ mở, bếp đỏ lửa…),
-   viền xanh hiện quanh, thẻ ảnh sản phẩm bay ra trước món, nhãn tên hiện cạnh thẻ. Bấm (chạm lần hai) thì sang danh mục.
-   Kéo ngang để xoay gian bếp một chút; thả ra thì tự về. Chỉ vẽ lại khi có gì đang chuyển động, và dừng hẳn khi bếp
-   ra khỏi màn hình. Đơn vị: mét. Tường sau ở z = 0, mặt tủ dưới ở z = 0.6.
-
-   Phụ kiện trong tủ dựng theo hình sản phẩm thật của Eurogold (21/12): rổ inox nan có khay hứng, giá nâng hạ hai tầng,
-   tủ kho năm tầng khay, giá chai lọ dưới chậu, thùng rác đôi; trong rổ có nồi, lọ, chai, bát đĩa. Xem "Dựng đồ đạc".
-
-   Đồ họa: vân đá, gỗ, bê tông vẽ bằng canvas (không tải ảnh). Quầng sáng của led, bếp, đèn hút mùi là các tấm
-   mờ cộng sáng (halo), không dùng hậu kỳ: đã thử EffectComposer + bloom, nét mảnh bị răng cưa vì mất MSAA của khung vẽ,
-   quầng led (mảnh hơn một điểm ảnh) lúc có lúc không, và mỗi khung hình nặng hơn.
-
-   Nâng đồ họa (21/12): (1) phòng chụp tự dựng làm môi trường phản chiếu (xem "Phòng chụp"), mặt tủ, kính, thép soi
-   thấy các tấm đèn mềm; (2) sàn bóng soi hình gian bếp, tan dần vào nền đen (xem "Sàn bóng"); (3) lúc bếp đứng yên thì
-   vẽ lại một khung hình nét hơn, lúc đang chuyển động thì giữ độ nét thấp cho mượt (xem ratioFor; 28/12: bỏ, chỉ còn
-   khi chụp ?render, vì đổi độ nét làm hình chớp). */
 import * as THREE from '../vendor/three/three.module.js';
 import { RoundedBoxGeometry } from '../vendor/three/addons/RoundedBoxGeometry.js';
 
 const root = document.querySelector('[data-kitchen]');
-/* Áo, áo khoác và giày của tủ áo dựng trong Blender (tools/blender/wardrobe.py: vải mô phỏng rủ trên móc), tải song song
-   với lúc trang vẽ. Lỗi mạng: dùng mẫu dựng bằng mã như trước. */
 const wardScene = root && (root.dataset.kitchen === 'tu-ao' || (/[?&]render\b/.test(location.search) && /[?&]scene=tu-ao\b/.test(location.search)));
 const modelsP = wardScene ? fetch(root.dataset.models || new URL('../models/tu-ao.bin', import.meta.url))
   .then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null) : null;
@@ -51,7 +26,6 @@ function models(buf) {                       // "EGM1", đầu JSON, rồi vị 
   }
   return out;
 }
-// Dựng cảnh (vài trăm ms trên điện thoại) sau khi trang đã vẽ xong lần đầu: tiêu đề và đầu trang hiện ngay, không chờ
 if (root) requestAnimationFrame(() => setTimeout(async () => start(root, wardScene ? models(await modelsP) : null), 0));
 
 function start(root, MODEL) {
@@ -60,10 +34,7 @@ function start(root, MODEL) {
   const links = [...root.querySelectorAll('.k3-zones a[data-k]')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const coarse = matchMedia('(pointer: coarse)').matches;
-  // ?render: chụp hình món cho trang danh mục (static/kitchen): không viền sáng quanh món, không tự giới thiệu
   const still = /[?&]render\b/.test(location.search);
-  /* Tủ áo 3D thay cho gian bếp (21/12): trang Phụ kiện tủ áo (data-kitchen="tu-ao", templates/shop/listing.html), và
-     ?render&scene=tu-ao để chụp hình món cho sáu danh mục tủ áo (static/kitchen/). ?open=<món>: mở sẵn món đó. */
   const WARD = root.dataset.kitchen === 'tu-ao' || (still && /[?&]scene=tu-ao\b/.test(location.search));
 
   let renderer;
@@ -74,7 +45,6 @@ function start(root, MODEL) {
     return;
   }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  // Neutral (22/12, nâng cấp đồ họa): trắng ra trắng, màu sản phẩm đúng, đen sâu hơn ACES (ACES ngả xám, làm nhạt màu)
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
@@ -83,7 +53,6 @@ function start(root, MODEL) {
   renderer.shadowMap.type = THREE.PCFShadowMap;          // 0.187: PCF có bán kính làm mềm (PCFSoft đã bỏ)
   const ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
-  /* ── Vân vật liệu vẽ bằng canvas, có hạt giống cố định để lần nào cũng giống nhau ── */
   let seed = 7;
   const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const paint = (w, h, draw, { repeat = [1, 1], color = true } = {}) => {
@@ -97,7 +66,6 @@ function start(root, MODEL) {
     if (color) t.colorSpace = THREE.SRGBColorSpace;
     return t;
   };
-  // Hạt mịn: mỗi điểm ảnh lệch quanh một độ xám (bê tông, thạch cao, độ nhám)
   const grain = (base, spread, blotch = 0) => (g, w, h) => {
     const img = g.createImageData(w, h);
     for (let i = 0; i < w * h; i++) {
@@ -112,10 +80,6 @@ function start(root, MODEL) {
       g.fillStyle = grd; g.fillRect(x - r, y - r, r * 2, r * 2);
     }
   };
-  /* Đá trắng vân xám (22/12, nâng cấp: trước là các đường cong mảnh vẽ bằng nét bút, nhìn như dây điện bắt chéo).
-     Kiểu Calacatta tính từng điểm ảnh từ nhiễu fractal (fbm): nền ngà có mảng mây xám rất nhạt; vân chính chạy chéo,
-     uốn theo nhiễu, dày mỏng không đều và chỉ hiện từng vùng; vân phụ mảnh, nhạt, chạy hướng khác. Hạt giống cố định
-     nên lần nào cũng ra cùng một tấm. Mỗi điểm ảnh 1 m đá ~ 450-550 px, kích thước vân tính theo điểm ảnh. */
   const marble = (g, w, h) => {
     const P = new Uint8Array(512);
     for (let i = 0; i < 256; i++) P[i] = i;
@@ -130,14 +94,20 @@ function start(root, MODEL) {
     const fbm = (x, y) => { let s = 0, a = 0.5; for (let o = 0; o < 4; o++) { s += a * noise(x, y); x *= 2.03; y *= 2.03; a *= 0.5; } return s / 0.9375; };
     const k = w / 2048;                                     // điện thoại vẽ ảnh nhỏ hơn: giữ cỡ vân theo mét
     const img = g.createImageData(w, h), D = img.data;
+    const gw = (w >> 1) + 2, gh = (h >> 1) + 2, F = [0, 1, 2, 3, 4].map(() => new Float32Array(gw * gh));
+    for (let y = 0, i = 0; y < gh; y++) for (let x = 0; x < gw; x++, i++) {
+      const px = x * 2 / k, py = y * 2 / k;
+      F[0][i] = fbm(px / 150 + 11, py / 150); F[1][i] = fbm(px / 320, py / 320); F[2][i] = fbm(px / 420 + 5, py / 420 + 3);
+      F[3][i] = fbm(px / 160 + 3, py / 160 + 9); F[4][i] = fbm(px / 300 + 17, py / 300);
+    }
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const px = x / k, py = y / k;
-      const cloud = fbm(px / 150 + 11, py / 150);
-      const n = fbm(px / 320, py / 320);
+      const px = x / k, py = y / k, a0 = (y >> 1) * gw + (x >> 1), a1 = a0 + (x & 1), a2 = a0 + (y & 1) * gw, a3 = a2 + (x & 1);
+      const f = A => (A[a0] + A[a1] + A[a2] + A[a3]) / 4;
+      const cloud = f(F[0]), n = f(F[1]);
       const r1 = 1 - Math.abs(Math.sin((px * 0.82 + py * 0.57) / 120 + n * 2.4));           // vân chính: chéo, lượn nhẹ
-      const m1 = Math.min(1, Math.max(0, (fbm(px / 420 + 5, py / 420 + 3) - 0.38) * 3.5));   // đậm nhạt theo vùng
-      const r2 = 1 - Math.abs(Math.sin((px * 0.55 - py * 0.83) / 60 + fbm(px / 160 + 3, py / 160 + 9) * 1.8));   // vân phụ
-      const m2 = Math.min(1, Math.max(0, (fbm(px / 300 + 17, py / 300) - 0.5) * 4));
+      const m1 = Math.min(1, Math.max(0, (f(F[2]) - 0.38) * 3.5));   // đậm nhạt theo vùng
+      const r2 = 1 - Math.abs(Math.sin((px * 0.55 - py * 0.83) / 60 + f(F[3]) * 1.8));   // vân phụ
+      const m2 = Math.min(1, Math.max(0, (f(F[4]) - 0.5) * 4));
       const core = Math.pow(r1, 70 - 40 * n), halo = Math.pow(r1, 6);                      // lõi mảnh, dày mỏng theo n
       const a = Math.min(0.8, (core * 0.7 + halo * 0.1) * m1 + Math.pow(r2, 120) * 0.3 * m2);
       const base = 247 - cloud * 16;
@@ -146,7 +116,6 @@ function start(root, MODEL) {
     }
     g.putImageData(img, 0, 0);
   };
-  // Gỗ: thớ dọc lượn nhẹ trên nền nâu ấm
   const wood = (g, w, h) => {
     g.fillStyle = '#9b6b43'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 70; i++) {
@@ -163,11 +132,6 @@ function start(root, MODEL) {
   const NIGHT = new THREE.Color('#0b0b0c');
   scene.background = NIGHT;
   scene.fog = new THREE.Fog(NIGHT, 9, 17);
-  /* ── Phòng chụp: môi trường phản chiếu tự dựng (trước đây là căn phòng mẫu của three, sáng đều nên mặt tủ xám phẳng).
-     Phòng tối, vài tấm đèn mềm đặt theo chỗ từng bề mặt soi tới:
-     · mặt tủ đứng soi vùng ngang tầm mắt phía sau người xem: một tấm lớn lệch trái, nên tủ sáng dần từ trái sang phải;
-     · mặt đá và kính bếp nằm ngang soi vùng thấp phía sau tường: một dải ấm, cho mặt đá có vệt bóng;
-     · ấm, vòi, nồi (mặt cong) soi cả phòng: hai dải đứng hai bên và một tấm trên trần cho vệt sáng dọc thân. ── */
   const studio = () => {
     const room = new THREE.Scene();
     room.add(new THREE.Mesh(new THREE.BoxGeometry(40, 40, 40), new THREE.MeshBasicMaterial({ color: '#181818', side: THREE.BackSide })));
@@ -202,10 +166,9 @@ function start(root, MODEL) {
   scene.environment = studio();
   scene.environmentIntensity = 0.8;
 
-  /* ── Vật liệu: tủ đen mờ, mặt đá trắng vân xám, thép xước, kính đen ── */
   const MW = coarse ? 1024 : 1536;                     // vân tính từng điểm ảnh: máy tính ~0.1 s, điện thoại ảnh nhỏ hơn
-  const marbleTex = paint(MW, MW * 340 / 2048 | 0, marble);
-  const splashTex = paint(MW, MW * 300 / 2048 | 0, marble);
+  const stone = (w, h) => WARD ? paint(1, 1, () => { for (let i = 255; i > 0; i--) rnd(); }) : paint(w, h, marble);
+  const marbleTex = stone(MW, MW * 340 / 2048 | 0), splashTex = stone(MW, MW * 300 / 2048 | 0);
   const frontRough = paint(256, 256, grain(118, 16), { color: false });
   const woodTex = paint(256, 512, wood);
   const M = {
@@ -228,16 +191,16 @@ function start(root, MODEL) {
     ware: new THREE.MeshStandardMaterial({ color: '#e6e8ec', roughness: 0.3, metalness: 1, envMapIntensity: 1.8, side: THREE.DoubleSide }),   // nồi, chảo, nắp
   };
 
+  const boxes = new Map();                             // khối cùng cỡ dùng chung một lưới
   const rbox = (w, h, d, mat, r = 0.006) => {
-    const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2, h / 2, d / 2)), mat);
+    const k = [w, h, d, r].join();
+    if (!boxes.has(k)) boxes.set(k, new RoundedBoxGeometry(w, h, d, coarse && r <= 0.01 ? 1 : 2, Math.min(r, w / 2, h / 2, d / 2)));
+    const m = new THREE.Mesh(boxes.get(k), mat);
     m.castShadow = m.receiveShadow = true;
     return m;
   };
   const at = (obj, x, y, z) => { obj.position.set(x, y, z); return obj; };
 
-  /* ── Dựng đồ đạc (21/12: chủ shop muốn phụ kiện trong tủ giống đồ thật) ──
-     Mỗi món nhỏ (nan rổ, lọ, chai, đĩa…) là một "part": hình mẫu + vị trí + tỉ lệ + màu. merged() gộp mọi part cùng
-     vật liệu thành một lưới, màu từng part ghi vào đỉnh: cả một tầng rổ đầy lọ chỉ tốn vài lần vẽ. */
   const HALF = Math.PI / 2;
   const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
   const part = (geo, x = 0, y = 0, z = 0, { rx = 0, ry = 0, rz = 0, order = 'XYZ', s = 1, c = '#ffffff' } = {}) => ({ geo, x, y, z, rx, ry, rz, order, s, c });
@@ -271,8 +234,6 @@ function start(root, MODEL) {
   };
   const lathe = (pts, seg = 20) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
   const flat = g => { const f = g.toNonIndexed(); f.computeVertexNormals(); return f; };
-  /* Tấm mỏng theo đường viền nhìn từ trên: [x, z] (hoặc một Shape), dày theo y từ 0, vát mép cho bắt sáng.
-     sym() lấy nửa phải (x ≥ 0, đi từ đầu này tới đầu kia) và lật ra nửa trái. */
   const sheet = (shape, thick, bevel = 0, curve = 20) => {
     if (Array.isArray(shape)) shape = new THREE.Shape(shape.map(([x, z]) => new THREE.Vector2(x, z)));
     const g = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: curve });
@@ -281,7 +242,6 @@ function start(root, MODEL) {
     return g.translate(0, -g.boundingBox.min.y, 0);
   };
   const sym = r => r.concat(r.slice(1, r[r.length - 1][0] === 0 ? -1 : undefined).reverse().map(([a, b]) => [-a, b]));
-  // Hình mẫu, đáy nằm ở y = 0. Kích thước gốc ghi ở từng dòng; part() co giãn về cỡ cần dùng.
   const G = {
     box: new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0),                                                    // 1 × 1 × 1
     jar: lathe([[0, 0], [0.028, 0], [0.03, 0.004], [0.03, 0.08], [0.025, 0.092], [0.025, 0.1], [0, 0.1]], 16),   // lọ: r 0.03, cao 0.1
@@ -297,7 +257,6 @@ function start(root, MODEL) {
   };
   const C = { amber: '#b0742a', soy: '#2a211c', olive: '#77793f', red: '#8e3226', mustard: '#c59a33', cream: '#ece7da', kraft: '#b79a72', char: '#34363b',
     sage: '#8fa58b', white: '#f1f0ec', pepper: '#40372f', pasta: '#d8bd80', blue: '#8a9fb3', anth: '#3d4046', tray: '#d0d3d8', black: '#1d1e21', lidRed: '#b23a2e' };
-  // Bộ gom đồ: gọi jar(), bottle(), box()… rồi build() trả về một nhóm, mỗi vật liệu một lưới
   const kit = () => {
     const gloss = [], matte = [], ware = [], china = [];
     const k = {
@@ -314,7 +273,6 @@ function start(root, MODEL) {
       box(x, y, z, w, h, d, c, ry = 0) { matte.push(part(G.box, x, y, z, { s: [w, h, d], c, ry })); return k; },
       bin(x, y, z, w, h, d, c) {
         matte.push(part(G.bin, x, y, z, { s: [w, h, d], c }), part(G.box, x, y + h - 0.006, z, { s: [w * 0.9, 0.004, d * 0.9], c: '#0d0d0e' }));
-        // Nắp liền mép (thùng có nắp như hàng thật), hai quai xách lõm hai bên hông, hốc tay cầm phía trước
         matte.push(part(G.box, x, y + h - 0.007, z, { s: [w * 1.04, 0.014, d * 1.04], c }));
         for (const sd of [-1, 1]) matte.push(part(G.box, x + sd * w * 0.52, y + h - 0.03, z, { s: [0.004, 0.016, d * 0.3], c: '#1a1a1a' }));
         matte.push(part(G.box, x, y + h - 0.032, z + d * 0.52, { s: [w * 0.42, 0.016, 0.004], c: '#1a1a1a' }));
@@ -323,7 +281,6 @@ function start(root, MODEL) {
       plate(x, y, z, r, rot = {}) { china.push(part(G.plate, x, y, z, { s: r / 0.1, ...rot })); return k; },
       bowl(x, y, z, r, rot = {}) { china.push(part(G.bowl, x, y, z, { s: r / 0.075, ...rot })); return k; },
       cup(x, y, z, rot = {}) { china.push(part(G.cup, x, y, z, rot)); return k; },
-      // Nồi: thân thép, hai quai đen, nắp có núm. lid = false: nồi mở (thấy lòng nồi)
       pot(x, y, z, r, h, lid = true) {
         const s = r / 0.1;
         ware.push(part(G.pot, x, y, z, { s: [s, h / 0.1, s] }));
@@ -334,7 +291,6 @@ function start(root, MODEL) {
         }
         return k;
       },
-      // Chảo: lòng nông, cán đen chĩa về phía sau
       pan(x, y, z, r) {
         const s = r / 0.1;
         ware.push(part(G.pot, x, y, z, { s: [s, 0.45, s] }));
@@ -352,13 +308,10 @@ function start(root, MODEL) {
     };
     return k;
   };
-  // Nan inox tròn, dọc theo từng trục
   const WIRE = 0.0035;
   const rodX = (len, x, y, z, r = WIRE) => part(new THREE.CylinderGeometry(r, r, len, 6), x, y, z, { rz: HALF });
   const rodY = (len, x, y, z, r = WIRE) => part(new THREE.CylinderGeometry(r, r, len, 6), x, y + len / 2, z);
   const rodZ = (len, x, y, z, r = WIRE) => part(new THREE.CylinderGeometry(r, r, len, 6), x, y, z, { rx: HALF });
-  /* Rổ phụ kiện: vành nan inox quanh bốn phía (rổ cao có thêm vành giữa), nan đứng cách đều, đáy là khay hứng có gờ
-     thấp (màu tray). grid: đáy bằng nan (giàn máy rửa bát), không có khay. Gốc toạ độ: giữa mặt đáy. */
   const basket = (w, d, h, { tray = C.tray, lip = 0.012, bars = 0.1, grid = false } = {}) => {
     const g = new THREE.Group(), wires = [], x = w / 2, z = d / 2;
     for (const y of (h > 0.09 ? [h, h / 2] : [h])) wires.push(rodX(w, 0, y, -z), rodX(w, 0, y, z), rodZ(d, -x, y, 0), rodZ(d, x, y, 0));
@@ -378,7 +331,6 @@ function start(root, MODEL) {
     }
     return g;
   };
-  // Thùng tủ rỗng (lưng, hai hông, nóc, đáy): cánh mở ra thì thấy đồ bên trong. Gốc toạ độ: giữa mặt lưng, sát tường.
   const carcass = (w, h, d, { top = true } = {}) => {
     const g = new THREE.Group(), T = 0.018;
     g.add(at(rbox(w, h, T, M.inner, 0.002), 0, 0, T / 2));
@@ -390,23 +342,11 @@ function start(root, MODEL) {
   const kitchen = new THREE.Group();
   scene.add(kitchen);
 
-  /* Không dựng tường, sàn (20/12): gian bếp đứng trên nền đen phẳng, cùng màu với trang, nên khung vẽ không có mép
-     và không cần lớp mờ che mép. Vệt sáng led chân tủ là thứ cho thấy mặt sàn. */
 
-  /* ── Khung tủ dưới, mặt đá, chân tủ, ốp tường ── */
   const BASE_Y = 0.1, BASE_TOP = 0.86, FRONT_Z = 0.6;
-  // Thân tủ dưới gồm hai nửa, chừa hốc rộng 0.6 ở giữa (x từ 0 tới 0.6) cho khoang máy rửa bát
-  // Riêng tủ dưới chậu (x 0.6 tới 1.4) là thùng rỗng, dựng ở phần món "bottle": mở cánh thấy được bên trong
-  /* Tủ dưới rỗng (22/12, chủ shop: "bên trong phải có không gian trống"): mỗi khoang có món kéo ra là một thùng tủ
-     (lưng, hai hông, đáy, nóc), không còn là khối đặc. Trước đây khối đặc: mặt cánh mờ đi thì sau nó là một mặt phẳng
-     đặc, ngăn kéo như trồi ra từ trong vách. Riêng khoang lò nướng giữ khối đặc (lò lấp kín khoang). */
   kitchen.add(at(rbox(0.6, BASE_TOP - BASE_Y, 0.57, M.body, 0.002), -0.3, (BASE_Y + BASE_TOP) / 2, 0.285));
   for (const [x, w] of [[-1.3, 0.8], [-0.75, 0.3], [1.625, 0.45], [2.075, 0.45]]) kitchen.add(at(carcass(w, BASE_TOP - BASE_Y, 0.57), x, (BASE_Y + BASE_TOP) / 2, 0));
   kitchen.add(at(rbox(5.2, BASE_Y, 0.52, M.body, 0.002), 0.3, BASE_Y / 2, 0.26));        // chân tủ tới hết tủ giá góc (x 2.9)
-  // Mặt đá từ hông tủ kho cao (x -1.7) tới hết tủ góc (x 2.92). Trước đây mép trái ở -1.72: lấn 2 cm vào tủ kho cao,
-  // nhìn từ bên phải thấy mặt đá cắm xuyên qua mép cánh tủ cao (chủ shop 22/12)
-  // Mặt đá có lỗ khoét chậu (22/12, chủ shop: nước chảy sai, vì lòng chậu trước đây chỉ là tấm phẳng vẽ bóng nằm trên
-  // mặt đá, nước dừng lơ lửng). Hình phẳng nhìn từ trên, đùn dày 4 cm; vân đá trải theo mét nên khớp liền một tấm.
   const rrect = (path, cx, cy, w, h, r) => {
     const x0 = cx - w / 2, y0 = cy - h / 2, x1 = cx + w / 2, y1 = cy + h / 2;
     path.moveTo(x0 + r, y0); path.lineTo(x1 - r, y0); path.quadraticCurveTo(x1, y0, x1, y0 + r);
@@ -414,7 +354,6 @@ function start(root, MODEL) {
     path.quadraticCurveTo(x0, y1, x0, y1 - r); path.lineTo(x0, y0 + r); path.quadraticCurveTo(x0, y0, x0 + r, y0);
     return path;
   };
-  // Hình phẳng (x, -z) đùn lên theo y: xoay -90° quanh x, gốc đặt ở (cx, y, cz)
   const plate = (shape, depth, mat, cx, y, cz) => {
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 6 }), mat);
     m.rotation.x = -HALF;
@@ -430,7 +369,6 @@ function start(root, MODEL) {
   }
   kitchen.add(at(rbox(4.0, 0.55, 0.012, M.splash, 0.002), 0.3, BASE_TOP + 0.04 + 0.275, 0.006));
 
-  /* ── Quầng sáng: tấm mờ cộng sáng đặt trước đèn. Sáng nhất ở giữa, tắt dần ra mép, nên góc nhìn nào cũng đều ── */
   const haloTex = (round = false) => {
     const t = paint(256, 128, (g, w, h) => {
       const img = g.createImageData(w, h);
@@ -454,17 +392,11 @@ function start(root, MODEL) {
     return m;
   };
 
-  /* ── Tủ trên: khung, đèn led dưới đáy ── */
   const UP_Y = 1.45, UP_TOP = 2.18, UP_Z = 0.36;
-  // Hai thùng tủ trên là thùng rỗng (carcass), dựng ở phần món "bowl" và "spice-up"
-  // dimmers: mỗi nhóm đèn một hàm đặt độ sáng 0..1 (dải trái, dải phải, led chân tủ), để màn mở đầu bật đèn lần lượt
   const dimmers = [], LED_OFF = new THREE.Color('#1a1a1a');
   for (const [x0, x1] of [[-1.68, -0.77], [0.17, 2.28]]) {
     const mat = M.led.clone(), lit = mat.color.clone(), spots = [];
     const strip = at(new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.006, 0.012), mat), (x0 + x1) / 2, UP_Y - 0.004, 0.3);
-    /* Quầng sáng đặt ngay trước dải led, lùi vào dưới đáy tủ (z 0.31), dài đúng bằng dải. Trước đây quầng đứng trước
-       mặt cánh tủ và dài hơn dải 12 cm: nửa trên phủ sáng lên chân cánh tủ, đầu trái hắt lên hông đen của tủ kho cao,
-       nhìn như đèn bị lỗi (chủ shop 22/12). Giờ nửa trên khuất sau cánh tủ, chỉ còn phần sáng toả xuống dưới. */
     const glow = at(halo(x1 - x0, 0.34, '#ffd9a0', 0.5), (x0 + x1) / 2, UP_Y - 0.004, 0.31);
     kitchen.add(strip, glow);
     const n = Math.max(1, Math.round((x1 - x0) / 0.75));
@@ -478,8 +410,6 @@ function start(root, MODEL) {
     dimmers.push(k => { mat.color.lerpColors(LED_OFF, lit, k); glow.material.opacity = 0.5 * k; spots.forEach(s => { s.intensity = 1.6 * k; }); });
   }
 
-  /* ── Kệ mở bên phải tủ trên (x 1.42 tới 2.30): lưng, hông, nóc, đáy và hai tầng kệ, trên có vài chiếc bát đĩa.
-     Kệ thụt vào 1 cm so với mép khung: hai mặt trùng nhau sẽ tranh nhau hiện, mép kệ đứt đoạn. ── */
   kitchen.add(at(rbox(0.88, UP_TOP - UP_Y, 0.02, M.body, 0.002), 1.86, (UP_Y + UP_TOP) / 2, 0.01));
   kitchen.add(at(rbox(0.02, UP_TOP - UP_Y, 0.34, M.body, 0.002), 2.29, (UP_Y + UP_TOP) / 2, 0.17));
   for (const y of [UP_Y + 0.01, UP_TOP - 0.01]) kitchen.add(at(rbox(0.86, 0.02, 0.34, M.body, 0.002), 1.85, y, 0.17));
@@ -490,8 +420,6 @@ function start(root, MODEL) {
     k.plate(1.84, 1.71, 0.18, 0.09).plate(1.84, 1.722, 0.18, 0.09).cup(2.02, 1.96, 0.2).cup(1.55, 1.96, 0.19);
     kitchen.add(k.build());
   }
-  /* Bóng góc trong bếp (22/12, nâng cấp đồ họa, cùng cách với tủ áo): chỗ mặt đá gặp ốp tường, và các tầng kệ mở gặp
-     lưng kệ, tối dần như ánh sáng khó lọt vào góc. Một ảnh dải tối mờ dần, dán lên các mặt ấy. */
   {
     const T = paint(8, 64, (g, w, h) => {
       const v = g.createLinearGradient(0, 0, 0, h);
@@ -513,7 +441,6 @@ function start(root, MODEL) {
   const jar = at(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.18, 24), M.steelDark), 2.1, 2.05, 0.2);
   jar.castShadow = true; kitchen.add(jar);
 
-  /* ── Đồ trên mặt đá: thớt gỗ dựa tường (bên phải, dưới kệ mở: bên trái là chỗ giá bát hạ xuống), ấm đun thép, chậu cây nhỏ (cho gian bếp có hơi người) ── */
   {
     const board = at(rbox(0.32, 0.42, 0.022, M.wood, 0.02), 1.62, BASE_TOP + 0.04 + 0.21, 0.05);
     board.rotation.x = -0.12;
@@ -538,20 +465,16 @@ function start(root, MODEL) {
     [board, board2, kettle, plant].forEach(o => { o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); kitchen.add(o); });
   }
 
-  /* ── Led trắng chân tủ: dải sáng dưới chân tủ dưới, hắt một vệt sáng mờ ra sàn (vẽ giả, không tốn đèn) ──
-     toe: tủ áo (WARD) lấy lại ba món này, thu ngắn cho vừa chân tủ áo */
   const toe = {};
   {
     const strip = at(new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.014, 0.01), M.ledBlue), 0.6, 0.014, 0.53);
     kitchen.add(strip);
-    // Quầng nằm sát ngay sau dải đèn: đặt xa thì nhìn nghiêng là lệch khỏi đèn, đặt trước thì cộng màu thành xanh ngọc
     const toeGlow = at(halo(4.7, 0.22, '#ffffff', 0.45), 0.6, 0.014, 0.524);
     kitchen.add(toeGlow);
     const glow = paint(512, 128, (g, w, h) => {
       const grd = g.createLinearGradient(0, 0, 0, h);
       grd.addColorStop(0, 'rgba(255,255,255,0.42)'); grd.addColorStop(0.25, 'rgba(255,255,255,0.13)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
       g.fillStyle = grd; g.fillRect(0, 0, w, h);
-      // hai đầu tan dần, không thành mép cắt thẳng
       g.globalCompositeOperation = 'destination-in';
       const side = g.createLinearGradient(0, 0, w, 0);
       side.addColorStop(0, 'rgba(0,0,0,0)'); side.addColorStop(0.12, '#000'); side.addColorStop(0.88, '#000'); side.addColorStop(1, 'rgba(0,0,0,0)');
@@ -568,10 +491,6 @@ function start(root, MODEL) {
     dimmers.push(toe.dim);
   }
 
-  /* ── Sàn bóng: sàn đen đánh bóng soi hình gian bếp (chân tủ, dải led, mặt tủ dưới), càng xa chân tủ càng nhoè và tan
-     vào nền đen, nên khung vẽ vẫn không có mép (quyết định 20/12 không dựng sàn có màu vẫn giữ).
-     Cách làm: mỗi khung hình vẽ thêm một lần cảnh từ máy quay lật qua mặt sàn vào một ảnh nhỏ bằng nửa khung vẽ,
-     rồi tấm sàn lấy ảnh đó, cộng sáng lên nền. Độ nhoè lấy từ các bậc thu nhỏ của ảnh (mipmap). ── */
   const mirror = (() => {
     const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
     const cam = new THREE.PerspectiveCamera();
@@ -605,7 +524,6 @@ function start(root, MODEL) {
     return {
       floor,
       size: (w, h) => rt.setSize(Math.max(4, Math.round(w / 2)), Math.max(4, Math.round(h / 2))),
-      // Điện thoại (on = false): không có sàn bóng. Bếp chiếm hết chiều ngang, sàn chỉ còn một dải mỏng, không đáng một lần vẽ thêm.
       render: (camera, look, on) => {
         floor.visible = on;
         if (!on) return;
@@ -624,19 +542,13 @@ function start(root, MODEL) {
         scene.background = NIGHT;
         floor.visible = true;
       },
-      // Ảnh gương dùng bộ shader riêng (không tone map): biên dịch trước cùng lúc với bộ chính
       warm: () => { renderer.setRenderTarget(rt); renderer.compile(scene, cam); renderer.setRenderTarget(null); },
     };
   })();
 
-  /* ── Món bấm được ──
-     Mỗi món: phần chuyển động (move), vùng bấm vô hình phủ rộng (hit, cũng là khung để đặt nhãn món
-     ra bên cạnh), hàm open(t) đặt trạng thái theo t từ 0 (đóng) tới 1 (mở). */
   const zones = new Map();
   const hits = [];
   const hitMat = new THREE.MeshBasicMaterial({ visible: false });
-  // drop: điện thoại nhìn gần thì hạ tâm nhìn xuống chừng này mét; frame: [rộng, cao] của khung nhìn gần, thay cho cỡ tính từ vùng bấm;
-  // tilt: nhìn gần thì máy quay cúi thêm chừng này radian (món nằm trên mặt đá: bếp từ, chậu rửa, phải nhìn từ trên xuống)
   const zone = (key, { hit, open, drop = 0, frame = null, tilt = 0, yaw = null, dur = 1.3 }) => {
     const [x0, y0, x1, y1, z] = hit;
     const h = at(new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, y1 - y0), hitMat), (x0 + x1) / 2, (y0 + y1) / 2, z);
@@ -644,32 +556,19 @@ function start(root, MODEL) {
     h.layers.set(1);                          // lớp riêng: máy quay không vẽ, chỉ tia chọn món thấy
     kitchen.add(h);
     hits.push(h);
-    /* Không còn viền sáng quanh món (28/12): viền vẽ xuyên qua mặt đá, cánh tủ bên cạnh như bóng ma, mà bật depthTest
-       thì nó giành chỗ với cạnh khối bo tròn, nhấp nháy. Nhãn tên món đã đủ cho biết đang chọn món nào. */
     zones.set(key, { key, t: 0, goal: 0, hit: h, w: x1 - x0, h: y1 - y0, open, drop, frame, tilt, yaw, dur });
   };
 
-  // Mặt ngăn kéo / cánh tủ dưới: khối mỏng có tay nắm thép mảnh ở mép trên
   const front = (w, h, handle = true) => {
     const g = new THREE.Group();
     g.add(rbox(w - 0.006, h - 0.006, 0.02, M.front, 0.004));
     if (handle) g.add(at(rbox(w * 0.72, 0.008, 0.014, M.steel, 0.003), 0, h / 2 - 0.035, 0.016));
     return g;
   };
-  /* Nhịp mở món (22/12, chủ shop: mở chậm thôi, ease in out): t của món chạy đều theo thời gian (zone dur, giây), mọi
-     chuyển động trong món đi qua ease chậm-nhanh-chậm. Trước đây t tiến theo hàm mũ rồi qua thêm một đường ease-out:
-     món bật ra gần như tức thì rồi bò chậm ở cuối. */
   const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
   const clamp01 = v => Math.min(1, Math.max(0, v));
-  /* Món kéo thẳng ra phía người xem (tủ kho, xoong nồi, gia vị, thùng rác): 28/12, chủ shop: animation không được chớp
-     tắt hay có bóng ma. Trước đây mặt tủ mờ dần thành kính khói để nhìn xuyên vào rổ; giờ mặt tủ giữ nguyên như đồ
-     thật, máy quay nhìn chéo từ bên cạnh (yaw) hoặc từ trên xuống (tilt) để thấy rổ đã kéo ra. */
 
-  /* Các món trong bếp chỉ dựng khi trang có gian bếp. Trang tủ áo (WARD) trước đây dựng hết rồi giấu đi: mất khoảng
-     một phần ba thời gian dựng cảnh (22/12, đo trên máy tính: 55 trên 150 ms; điện thoại chậm hơn nhiều lần). Thân
-     khối bên trong giữ nguyên lề cũ để lịch sử sửa đổi dễ đọc. */
   if (!WARD) {
-  // Tủ kho cao: cả mặt tủ kéo ra cùng khung năm tầng khay (kiểu tủ kho nhôm anode), mỗi tầng một loại đồ khô
   {
     const x = -2.0, w = 0.6, y0 = BASE_Y, y1 = UP_TOP, h = y1 - y0;
     kitchen.add(at(carcass(w, h, 0.58), x, (y0 + y1) / 2, 0));               // thùng rỗng: kéo ra thấy lòng tủ trống
@@ -678,8 +577,6 @@ function start(root, MODEL) {
     f.add(at(rbox(0.012, 0.5, 0.014, M.steel, 0.003), w / 2 - 0.05, 0.05, 0.016));
     move.add(f);
     const TW = 0.48, TD = 0.44, cz = -0.27, k = kit();
-    /* Hai trụ khung ở mép trái của rổ, trước và sau, như tủ kho nan cánh rút thật (22/12, chủ shop: vật đâm xuyên). Trước
-       đây hai trụ đứng giữa bề ngang rổ, trụ trước chắn ngay trước đồ trong rổ, nhìn chéo thì như cắm xuyên qua chai lọ. */
     for (const z of [cz - TD / 2 + 0.02, cz + TD / 2 - 0.02]) move.add(at(rbox(0.014, h - 0.16, 0.03, M.steelDark, 0.003), -TW / 2 - 0.012, -0.01, z));
     [-0.93, -0.55, -0.17, 0.21, 0.59].forEach((y, tier) => {
       move.add(at(basket(TW, TD, 0.075, { tray: C.anth, lip: 0.032 }), 0, y, cz));
@@ -701,18 +598,14 @@ function start(root, MODEL) {
     });
   }
 
-  // Tủ dưới, trái sang phải: ngăn xoong nồi, giá gia vị rút, bếp + lò, máy rửa bát, chậu (2 cánh), thùng rác, ngăn kéo
   const baseFront = (x, w, y0, y1, handle) => at(front(w, y1 - y0, handle), x, (y0 + y1) / 2, FRONT_Z);
   {
-    // Giá xoong nồi: ngăn kéo dưới (to) kéo ra cùng rổ inox nan có khay hứng nước, trong rổ là nồi, chảo
     const x = -1.3, w = 0.8;
     const move = at(new THREE.Group(), x, 0.3, FRONT_Z);
     const f = front(w, 0.4);
     const by = -0.17, cz = -0.27, py = by + 0.006;
     move.add(f, at(basket(w - 0.1, 0.46, 0.13, { tray: C.tray }), 0, by, cz));
     move.add(kit()
-      // Mỗi nồi chiếm r + 0.03 mỗi bên (tính cả quai). Xếp cho quai không chạm nồi bên cạnh, không chạm nan rổ (lòng rổ
-      // ±0.35), cán chảo chĩa về sau không chạm quai nồi hàng sau (22/12: trước đây chảo chạm nan, quai chạm quai)
       .pot(-0.21, py, cz + 0.1, 0.095, 0.11).pot(0.03, py, cz + 0.1, 0.08, 0.13).pan(0.24, py, cz + 0.1, 0.09)
       .pot(-0.12, py, cz - 0.12, 0.07, 0.09, false).pot(0.1, py, cz - 0.12, 0.075, 0.07).build());
     kitchen.add(move);
@@ -723,9 +616,6 @@ function start(root, MODEL) {
     });
   }
   {
-    /* Khay chia thìa nĩa (21/12): ngăn kéo trên của tủ xoong nồi. Hộp ngăn kéo vách xám than chạy trên ray bi (lá thép
-       hai bên lộ ra khi kéo, lá giữa đi nửa đường), trong lòng là khay nhựa vân carbon chia bảy ô dọc: xẻng cán gỗ, dao,
-       nĩa, thìa, thìa nhỏ, muôi, đũa. Ảnh mẫu: khay carbon của Eurogold. */
     const x = -1.3, w = 0.8, y0 = 0.5, y1 = BASE_TOP - 0.02, h = y1 - y0;
     const move = at(new THREE.Group(), x, (y0 + y1) / 2, FRONT_Z), mid = at(new THREE.Group(), x, (y0 + y1) / 2, FRONT_Z);
     const f = front(w, h);
@@ -745,8 +635,6 @@ function start(root, MODEL) {
     const cx = i => -TW / 2 + (i + 0.5) * cw, ly = ty + 0.007;
     k.box(cx(4), ty, cz - 0.12, cw, 0.05, 0.006, CARB).box(cx(6), ty, cz + 0.11, cw, 0.05, 0.006, CARB);   // hai vách ngang
     k.box(cx(0), ly, cz + 0.06, 0.026, 0.012, 0.22, C.kraft).box(cx(0), ly, cz - 0.11, 0.062, 0.006, 0.1, C.black);   // xẻng
-    /* Dao nĩa thìa (28/12): viền thật nhìn từ trên thay cho hộp dẹt. Cán thon về cổ, nĩa bốn răng, thìa lòng bầu dục,
-       dao lưỡi thẳng sống vát mũi, cán đen. Đầu hướng vào trong ngăn (z âm), dài 0.2. */
     const handle = [[0, 0.1], [0.007, 0.099], [0.0105, 0.093], [0.011, 0.076]];
     const FORK = sheet(sym([...handle, [0.0062, 0.004], [0.0044, -0.018], [0.006, -0.034], [0.0105, -0.048], [0.011, -0.058],
       [0.011, -0.098], [0.0093, -0.1], [0.0075, -0.098], [0.0075, -0.065], [0.0048, -0.065], [0.0048, -0.098], [0.0031, -0.1], [0.0013, -0.098], [0.0013, -0.065]]), 0.0022, 0.0007);
@@ -779,7 +667,6 @@ function start(root, MODEL) {
     });
   }
   {
-    // Giá gia vị rút dọc khe hẹp: ba tầng rổ nan gắn vào cánh. Tầng dưới chai dầu, nước mắm; hai tầng trên lọ gia vị
     const x = -0.75, w = 0.3, h = BASE_TOP - 0.02 - BASE_Y;
     const move = at(new THREE.Group(), x, BASE_Y + h / 2, FRONT_Z);
     const f = front(w, h);
@@ -805,14 +692,11 @@ function start(root, MODEL) {
     });
   }
   {
-    // Bếp từ trên mặt đá (vòng nấu đỏ lên khi mở) và lò nướng bên dưới
     const x = -0.3, w = 0.6;
     kitchen.add(baseFront(x, w, BASE_Y, 0.2, true));
     const oven = at(new THREE.Group(), x, 0.48, FRONT_Z);
     oven.add(rbox(w - 0.006, 0.56, 0.02, M.glass, 0.004));
     oven.add(at(rbox(0.44, 0.012, 0.03, M.steel, 0.004), 0, 0.2, 0.025));
-    // Ô kính nhìn vào lòng lò (nhạt hơn mặt kính một chút) và đồng hồ nhỏ trên dải điều khiển
-    // Ô kính: nhìn qua thấy lòng lò mờ tối (vách sau, hai tầng vỉ, đèn khoang trên nóc), kính bóng vẫn soi phòng
     const cavity = paint(512, 336, (g, w, h) => {
       g.fillStyle = '#0d0d0d'; g.fillRect(0, 0, w, h);
       g.fillStyle = '#161616'; g.fillRect(w * 0.09, h * 0.1, w * 0.82, h * 0.82);          // vách sau, lùi vào trong
@@ -830,7 +714,6 @@ function start(root, MODEL) {
       g.fillStyle = lamp; g.fillRect(0, 0, w, h);
     });
     oven.add(at(rbox(0.46, 0.3, 0.004, new THREE.MeshPhysicalMaterial({ map: cavity, roughness: 0.1, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.04 }), 0.002), 0, -0.05, 0.0105));
-    // Dải điều khiển: đồng hồ số sáng trắng ở giữa, hai núm vặn thép âm mặt hai bên
     const clock = paint(256, 64, (g, w, h) => {
       g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
       g.fillStyle = '#e8eaec'; g.font = `500 ${h * 0.62}px ui-monospace, Menlo, monospace`;
@@ -845,11 +728,9 @@ function start(root, MODEL) {
       oven.add(knob);
     });
     kitchen.add(oven);
-    // Kính bếp nằm ngang, nhìn gần thì soi trọn dải đèn ấm sau tường và ngả màu be: cho soi yếu đi, kính giữ màu đen
     const hobGlass = M.glass.clone(); hobGlass.envMapIntensity = 0.22; hobGlass.clearcoat = 0; hobGlass.specularIntensity = 0.25;
     const hob = at(rbox(0.56, 0.008, 0.5, hobGlass, 0.003), x, BASE_TOP + 0.044, 0.32);
     kitchen.add(hob);
-    // Mặt kính in như bếp từ thật: viền vùng nấu mảnh, dấu chữ thập ở tâm, dải cảm ứng (thanh trượt, nút nguồn) phía trước
     const ZONES = [[-0.14, 0.09, 0.09], [0.13, 0.09, 0.07], [-0.14, -0.12, 0.07], [0.13, -0.12, 0.09]];
     const print = paint(1024, 914, (g, w, h) => {
       const X = dx => (dx / 0.56 + 0.5) * w, Y = dz => (0.5 + dz / 0.5) * h, R = r => r / 0.56 * w;
@@ -875,7 +756,6 @@ function start(root, MODEL) {
     decal.rotation.x = -HALF;
     kitchen.add(decal);
     const rings = [], heat = [];
-    // Mâm nhiệt dưới kính: nhiều vòng dây mảnh đồng tâm đỏ dần lên, giữa các vòng vẫn thấy kính đen (không thành đĩa liền)
     const coil = paint(256, 256, (g, w) => {
       g.clearRect(0, 0, w, w);
       for (let i = 0; i < 6; i++) {
@@ -907,9 +787,6 @@ function start(root, MODEL) {
     });
   }
   {
-    // Máy rửa bát âm tủ. Chủ shop báo (20/12) bản cũ mở ra chỉ thấy hai khay trống trong hốc tối, không ra máy rửa bát.
-    // Khoang thép sáng (đèn khoang bật khi mở), cánh lật xuống gần nằm ngang có lòng thép, giàn dưới bằng nan chở đĩa
-    // dựng nghiêng trượt ra nằm trên cánh, giàn trên chở cốc úp trượt ra ngắn hơn.
     const x = 0.3, w = 0.6, h = BASE_TOP - 0.02 - BASE_Y;
     const tubMat = new THREE.MeshStandardMaterial({ color: '#bfc3c9', roughness: 0.42, metalness: 0.45, emissive: '#ffffff', emissiveIntensity: 0 });
     const tw = w - 0.04, th = h - 0.04, td = 0.52;
@@ -943,8 +820,6 @@ function start(root, MODEL) {
     });
   }
   {
-    // Chậu rửa (mặt đá) + vòi. Chậu inox thật: vành mỏng trên mặt đá, lòng chậu sâu 20 cm (bốn vách bo góc và đáy có lỗ
-    // xả), lọt qua lỗ khoét mặt đá. Vách che bóng xuống đáy nên nhìn ra độ trũng.
     const x = SINK.x, w = 0.8, h = BASE_TOP - 0.02 - BASE_Y;
     const sinkMat = new THREE.MeshStandardMaterial({ color: '#b4b8bf', roughness: 0.34, metalness: 0.85, side: THREE.DoubleSide });
     const rim = rrect(new THREE.Shape(), 0, 0, 0.66, 0.44, 0.04);
@@ -974,8 +849,6 @@ function start(root, MODEL) {
     const lever = at(new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.07, 10), M.steel), x + 0.045, BASE_TOP + 0.12, 0.1);   // cần gạt nước
     lever.rotation.z = -1.1;
     kitchen.add(lever);
-    // Dòng nước: từ đầu vòi (y +0.30, z 0.29) rơi thẳng xuống đáy chậu, thon dần khi rơi; chạm đáy thì loang một vòng
-    // mỏng. Mọc dần từ trên xuống khi mở.
     const SPOUT_Y = BASE_TOP + 0.04 + 0.27 - 0.012, FALL = SPOUT_Y - FLOOR_Y;
     const waterMat = new THREE.MeshPhysicalMaterial({ color: '#dcebff', roughness: 0.04, transparent: true, opacity: 0, depthWrite: false });
     const waterGeo = new THREE.CylinderGeometry(0.0075, 0.005, FALL, 14, 1, true);
@@ -996,9 +869,6 @@ function start(root, MODEL) {
       },
     });
 
-    /* Tủ dưới chậu: thùng tủ rỗng (hai cánh mở ra thấy bên trong), có đáy chậu và ống xả như tủ chậu thật.
-       Giá chai lọ tẩy rửa hai tầng (khay đáy đặc, vành inox) nằm bên trái ống xả, trượt ra khi mở.
-       Bản cũ đặt giá trong một khối tủ đặc nên mở cánh chỉ thấy cái khay trống thò ra (chủ shop báo 21/12). */
     kitchen.add(at(carcass(w, BASE_TOP - BASE_Y, 0.57, { top: false }), x, (BASE_Y + BASE_TOP) / 2, 0));
     const drain = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, FLOOR_Y - 0.006, SINK.z - 0.02), new THREE.Vector3(0, 0.5, 0.31), new THREE.Vector3(0, 0.43, 0.29),
@@ -1033,7 +903,6 @@ function start(root, MODEL) {
     });
   }
   {
-    // Thùng rác âm tủ gắn cánh: mặt tủ kéo ra cùng khung treo hai thùng thuôn đáy (một xám than, một xám nhạt)
     const x = 1.625, w = 0.45, h = BASE_TOP - 0.02 - BASE_Y;
     const move = at(new THREE.Group(), x, BASE_Y + h / 2, FRONT_Z);
     const f = front(w, h);
@@ -1051,9 +920,6 @@ function start(root, MODEL) {
     });
   }
   {
-    /* Thùng gạo mặt gương (21/12, kiểu CB300G): mặt kính gương xám khói cao hết tủ, hốc tay nắm phía trên, nút nhấn và cửa
-       hứng gạo phía dưới. Mở: cả thùng chạy ra trên ray, thấy thân thùng sáng màu và nắp kính khói nhìn xuống lòng gạo,
-       rồi khay hứng gạo bật ra. Mặt gương chính là sản phẩm nên không mờ thành kính khói như các ngăn kéo khác. */
     const x = 2.075, w = 0.45, h = BASE_TOP - 0.02 - BASE_Y;
     const move = at(new THREE.Group(), x, BASE_Y + h / 2, FRONT_Z);
     const mirrorMat = new THREE.MeshPhysicalMaterial({ color: '#4b4b4b', roughness: 0.05, metalness: 0.75, clearcoat: 1, clearcoatRoughness: 0.03 });
@@ -1073,7 +939,6 @@ function start(root, MODEL) {
     const bw = w - 0.05, bd = 0.44, bh = h - 0.08, yb = -h / 2 + 0.03, cz = -0.24, LIGHT = '#d6d8dc', k = kit();
     k.box(-bw / 2, yb, cz, 0.012, bh, bd, LIGHT).box(bw / 2, yb, cz, 0.012, bh, bd, LIGHT)
       .box(0, yb, cz - bd / 2, bw, bh, 0.012, LIGHT).box(0, yb, cz + bd / 2 - 0.006, bw, bh, 0.012, LIGHT).box(0, yb, cz, bw, 0.012, bd, LIGHT);
-    // 28/12: viền nắp kính (khung xám than, gờ cầm ở mép trước) và mặt gạo vun nhẹ giữa lòng thay cho tấm phẳng
     const ly = yb + bh - 0.004;
     k.box(-bw / 2 + 0.01, ly, cz, 0.02, 0.012, bd, C.anth).box(bw / 2 - 0.01, ly, cz, 0.02, 0.012, bd, C.anth)
       .box(0, ly, cz - bd / 2 + 0.01, bw, 0.012, 0.02, C.anth).box(0, ly, cz + bd / 2 - 0.016, bw, 0.012, 0.02, C.anth)
@@ -1090,7 +955,6 @@ function start(root, MODEL) {
     const lid = at(new THREE.Mesh(new THREE.PlaneGeometry(bw, bd), new THREE.MeshPhysicalMaterial({ color: '#171717', roughness: 0.08, clearcoat: 1, transparent: true, opacity: 0.45, depthWrite: false })), 0, yb + bh + 0.002, cz);
     lid.rotation.x = -HALF;
     move.add(rice, lid);
-    // Cửa hứng gạo: hộc nhỏ bật ra phía trước, trong có một vun gạo
     const cup = at(new THREE.Group(), 0, -h / 2 + 0.09, 0);
     cup.add(at(rbox(0.2, 0.1, 0.022, M.body, 0.004), 0, 0, 0.004), at(rbox(0.1, 0.01, 0.008, M.steel, 0.003), 0, 0.025, 0.018));
     cup.add(at(rbox(0.18, 0.012, 0.11, M.inner, 0.003), 0, -0.04, -0.06));
@@ -1106,8 +970,6 @@ function start(root, MODEL) {
     });
   }
   {
-    /* Giá góc liên hoàn (21/12): tủ cuối dãy (x 2.3 tới 2.9), cánh mở quanh mép phải. Khung hai tầng khay nhôm anode xám đậm
-       (như ảnh mẫu "giá liên hoàn hộp nhôm anode") chạy theo cánh ra ngoài: tầng dưới nồi, tầng trên lọ và hộp. */
     const x = 2.6, w = 0.6, h = BASE_TOP - 0.02 - BASE_Y;
     kitchen.add(at(carcass(w, BASE_TOP - BASE_Y, 0.57), x, (BASE_Y + BASE_TOP) / 2, 0));
     const door = at(new THREE.Group(), x + w / 2, BASE_Y + h / 2, FRONT_Z);
@@ -1134,8 +996,6 @@ function start(root, MODEL) {
     });
   }
 
-  /* Giá nâng hạ trong tủ trên: hai tầng rổ nan có khay hứng, hai má trắng hai bên, thanh tay kéo phía trước.
-     Mở: giá treo trên tay đòn (lift() bên dưới), ra trước cho khỏi đáy tủ rồi mới hạ xuống, không xuyên đáy tủ. */
   const LIFT_Y = 1.478, LIFT_Z = 0.17;
   const liftRack = (w, d) => {
     const g = new THREE.Group();
@@ -1144,12 +1004,6 @@ function start(root, MODEL) {
     g.add(at(rbox(w * 0.5, 0.012, 0.012, M.steel, 0.005), 0, 0.03, d / 2 + 0.022));
     return g;
   };
-  /* Cơ cấu nâng hạ (22/12, chủ shop: "sao nó không có mấy cái khớp cơ khí"): mỗi bên hai cánh tay đòn song song
-     (hình bình hành) bắt vào vách tủ ở gần mép trước, đầu kia bắt vào má giá; một ty hơi (thân ống, cần đẩy) từ vách
-     tủ đỡ cánh tay trên. Giá luôn nằm ngang, đi theo cung tròn bán kính LIFT_R: lúc đầu hơi nhấc lên và ra trước (lưng
-     giá qua khỏi mép đáy tủ rồi mới xuống), sau đó hạ xuống trước mặt tủ, cánh tay gần nằm ngang.
-     Hình học (mặt cắt z, y): tâm cung O, góc tay đòn φ từ -A (giá trong tủ) tới φ1 (giá hạ đủ `down`).
-     R sin A = 0.15: ở φ = A giá ra trước 0.30 m (lưng giá vừa qua mép tủ) mà cao đúng như lúc đầu. */
   const LIFT_R = 0.34, LIFT_A = Math.asin(0.15 / LIFT_R), LIFT_ATT = [0.45, 0.33];   // chỗ bắt tay đòn trên má giá (cao)
   const lift = (rack, x, RW, wallX, down) => {
     const cosA = Math.cos(LIFT_A), end = Math.acos(cosA - down / LIFT_R);
@@ -1165,7 +1019,6 @@ function start(root, MODEL) {
         kitchen.add(arm);
         arms.push(arm);
       }
-      // Ty hơi: gốc bắt vào vách tủ phía sau dưới, đầu cần đẩy bắt vào giữa cánh tay trên
       const base = at(new THREE.Group(), x + s * gasX, oy + 0.35, 0.07);
       kitchen.add(at(rbox(0.006, 0.04, 0.04, M.steelDark, 0.002), x + s * (wallX - 0.003), oy + 0.35, 0.07));
       const body = at(new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.15, 14), M.front), 0, 0.075, 0);
@@ -1192,7 +1045,6 @@ function start(root, MODEL) {
     };
   };
   {
-    // Giá bát nâng hạ: cánh tủ lật lên quanh mép trên; tầng trên đĩa dựng xếp hàng, tầng dưới bát úp và cốc
     const x = -1.225, w = 0.95, h = UP_TOP - UP_Y;
     kitchen.add(at(carcass(w, h, 0.34), x, (UP_Y + UP_TOP) / 2, 0));
     const hinge = at(new THREE.Group(), x, UP_TOP, UP_Z);
@@ -1214,15 +1066,12 @@ function start(root, MODEL) {
     });
   }
   {
-    // Máy hút mùi: mặt kính nghiêng, nẹp thép dưới mép kính, tấm lọc dưới đáy, ống khói ngắn; mở thì đèn dưới máy bật
     const x = -0.3;
     const hood = at(new THREE.Group(), x, 1.72, 0.25);
-    // Mặt kính treo trên bản lề ở mép trên: mở thì kính nâng ra trước, lộ khe hút có tấm lọc nan thép phía sau
     const lid = at(new THREE.Group(), 0, 0.155, -0.009);
     lid.rotation.x = -0.42;
     const glass = at(rbox(0.6, 0.34, 0.03, M.glass, 0.006), 0, -0.17, 0);
     lid.add(glass);
-    // Dải cảm ứng in trên mép dưới kính: nút nguồn, trừ, ba vạch tốc độ quạt, cộng, đèn. Tắt máy thì xám mờ, chạy thì sáng trắng
     const keys = paint(512, 52, (g, w, h) => {
       g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
       g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 3; g.lineCap = 'round';
@@ -1237,7 +1086,6 @@ function start(root, MODEL) {
     });
     const keyMat = new THREE.MeshBasicMaterial({ map: keys, color: '#505050', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
     lid.add(at(new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.04), keyMat), 0, -0.3, 0.0156));
-    // Khe hút sau kính: tấm lọc đen, nan thép ngang
     const grill = paint(256, 160, (g, w, h) => {
       g.fillStyle = '#0b0b0b'; g.fillRect(0, 0, w, h);
       g.fillStyle = '#5a5a5a';
@@ -1274,7 +1122,6 @@ function start(root, MODEL) {
     });
   }
   {
-    // Giá gia vị nâng hạ (tủ trên bên phải bếp): cánh mở quanh bản lề trái; tầng dưới lọ gia vị, tầng trên hộp và chai
     const x = 0.6, w = 0.86, h = UP_TOP - UP_Y;
     kitchen.add(at(carcass(1.27, h, 0.34), 0.785, (UP_Y + UP_TOP) / 2, 0));
     kitchen.add(at(rbox(0.018, h - 0.03, 0.32, M.body, 0.002), x + w / 2 + 0.012, (UP_Y + UP_TOP) / 2, 0.17));   // vách ngăn với ô tủ cố định bên phải
@@ -1301,16 +1148,11 @@ function start(root, MODEL) {
     });
   }
   {
-    /* Bản lề (21/12): cánh tủ trên cạnh giá gia vị mở quanh mép phải. Mở ra thấy hai bản lề bật màu đen như hàng thật:
-       đế bắt vào hông tủ, tay đòn, khớp, đĩa cốc khoét vào lưng cánh. Làm to gấp rưỡi cho nhìn rõ. Trong tủ: một tầng cốc bát. */
     const x = 1.225, w = 0.39, h = UP_TOP - UP_Y, cy = (UP_Y + UP_TOP) / 2, S = 1.5, PX = x + w / 2;
     const door = at(new THREE.Group(), PX, cy, UP_Z);
     const f = at(front(w, h, false), -w / 2, 0, 0);
     door.add(f);
     kitchen.add(door);
-    /* 28/12: bản lề ra dáng hàng thật thay cho mấy khối hộp. Đế chữ thập bắt hai vít vào hông tủ; tay đòn tròn cạnh,
-       trên lưng hai vít chỉnh; khớp trục đứng ở mép tủ; cốc tròn có vành, hai tai bắt vít vào lưng cánh, lòng cốc tối.
-       Thân sơn đen mờ (bớt kim loại để không ánh nâu dưới đèn ấm), vít mạ niken. */
     const black = new THREE.MeshStandardMaterial({ color: '#17171a', roughness: 0.38, metalness: 0.55 });
     const disc = new THREE.CylinderGeometry(1, 1, 1, 28), fixed = [], moving = [], screws = [], hollow = [], doorScrews = [];
     const screw = (list, x, y, z, ax) => list.push(part(disc, x, y, z, { [ax]: HALF, s: [0.0052, 0.002, 0.0052] }));
@@ -1343,8 +1185,6 @@ function start(root, MODEL) {
     });
   }
   {
-    /* Giá treo ly (21/12): treo dưới đáy kệ mở. Lưới nan inox áp đáy kệ, ba cặp ray giữ chân sáu ly vang úp ngược, hai
-       hàng vòng treo cốc. Mở: cả giá trượt ra trước một chút cho ly bắt ánh đèn led dưới tủ. */
     const x0 = 1.5, x1 = 2.22, gy = UP_Y - 0.012, rack = new THREE.Group(), wires = [];
     for (let i = 0; i <= 12; i++) wires.push(rodZ(0.28, x0 + (x1 - x0) * i / 12, gy, 0.18));
     wires.push(rodX(x1 - x0, (x0 + x1) / 2, gy, 0.04), rodX(x1 - x0, (x0 + x1) / 2, gy, 0.32));
@@ -1372,21 +1212,12 @@ function start(root, MODEL) {
   }
 
   }   // hết if (!WARD): các món trong bếp
-  /* ── Tủ áo 3D (21/12, xem WARD) ──
-     Tủ áo mở (không cánh) kiểu dòng Lumiere của Eurogold: khung đen, lưng gỗ óc chó, phụ kiện khung nhôm xám đậm lót da
-     màu bò. Cao 2.4 m, sâu 0.56 m. Bố cục theo ảnh sản phẩm thật (chủ shop 21/12: nguyên lý và chỗ đặt nhiều món bị sai):
-     Trái (1 m): giá treo nâng hạ trên cao, dưới là bộ khay trang sức nằm ngay trên giá vắt quần (như bộ "vắt quần kết hợp
-     trang sức"), đáy là giỏ đồ gấp. Giữa (1 m): thanh treo áo dài, cầu là gấp ngang âm tủ ở tầm hông, kệ dưới.
-     Phải: tháp giày xoay 360° cao từ sàn tới nóc (0.6 m), cạnh đó một cột kệ đồ gấp (0.4 m). */
   if (WARD) {
     kitchen.visible = false;
     zones.clear(); hits.length = 0; dimmers.length = 0;     // đèn tủ áo bật lần lượt từ trái sang như đèn bếp
     const ward = new THREE.Group();
     scene.add(ward);
     const WD = 0.56, WH = 2.4, FZ = WD + 0.02;
-    /* Chất liệu (22/12, chủ shop: đồ họa thật hơn): gỗ óc chó có thớ nổi nhẹ; nhôm xám xước theo một chiều (anisotropy:
-       vệt sáng kéo dài như nhôm anode thật); da có hạt và ánh mờ; vải có sợi dệt nổi và ánh tuyết (sheen) ở mép áo như
-       vải thật dưới đèn. Vân vẽ bằng canvas như các vật liệu khác, không tải ảnh. */
     const walnutTex = paint(512, 1024, wood);
     const walnut = new THREE.MeshStandardMaterial({ color: '#6a4732', map: walnutTex, bumpMap: walnutTex, bumpScale: 0.6, roughness: 0.55 });
     const anth = new THREE.MeshPhysicalMaterial({ color: '#3c3c3c', roughness: 0.4, metalness: 0.7, anisotropy: 0.4 });
@@ -1413,12 +1244,10 @@ function start(root, MODEL) {
       return clothes2.get(c);
     };
     const gold = new THREE.MeshStandardMaterial({ color: '#d8b56a', roughness: 0.22, metalness: 1 });
-    // Khung tủ
     for (const x of [-1.5, -0.5, 0.5, 1.5]) ward.add(at(rbox(0.025, WH - 0.08, WD, M.front, 0.003), x, 0.08 + (WH - 0.08) / 2, WD / 2));
     ward.add(at(rbox(3.025, 0.04, WD, M.front, 0.003), 0, WH - 0.02, WD / 2));
     ward.add(at(rbox(3.0, 0.08, WD - 0.05, M.body, 0.002), 0, 0.04, (WD - 0.05) / 2));
     ward.add(at(rbox(3.0, 0.02, WD, M.front, 0.002), 0, 0.09, WD / 2));
-    // Led chân tủ như gian bếp: dải sáng dưới chân tủ, vệt sáng hắt ra sàn
     for (const [o, w] of toe.parts) { ward.add(o); o.position.x = 0; o.position.z += WD - 0.045 - 0.53; o.scale.x = (w - 1.65) / w; }
     dimmers.push(toe.dim);
     const WASH = paint(32, 128, (g, w, h) => {                      // trên sáng, dưới tối; hai mép mờ
@@ -1436,7 +1265,6 @@ function start(root, MODEL) {
       const mat = M.led.clone(), lit = mat.color.clone();
       const strip = at(new THREE.Mesh(new THREE.BoxGeometry(0.93, 0.006, 0.012), mat), cx, WH - 0.046, WD - 0.06);
       const glow = at(halo(1.0, 0.3, '#ffd9a0', 0.5), cx, WH - 0.05, WD - 0.03);
-      // Vệt sáng led hắt xuống lưng gỗ: sáng ở sát nóc, tắt dần xuống dưới, như đèn thật quét lên mặt gỗ
       const wash = at(new THREE.Mesh(new THREE.PlaneGeometry(0.97, 1.5), new THREE.MeshBasicMaterial({ map: WASH, color: '#ffcf96',
         opacity: 0.16, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })), cx, WH - 0.06 - 0.75, 0.0165);
       ward.add(wash);
@@ -1445,9 +1273,6 @@ function start(root, MODEL) {
       ward.add(strip, glow, spot, spot.target);
       dimmers.push(k => { mat.color.lerpColors(LED_OFF, lit, k); glow.material.opacity = 0.5 * k; wash.material.opacity = 0.16 * k; spot.intensity = 2.4 * k; });
     }
-    /* Bóng góc (22/12): chỗ hai mặt gỗ gặp nhau (mặt kệ với lưng tủ, kệ với vách) tối dần như ánh sáng thật khó lọt
-       vào góc; đồ đặt trên kệ có vệt bóng mềm sát chân. Không tính bóng thật cho mỗi góc (nặng trên điện thoại): một ảnh
-       dải tối mờ dần vẽ bằng canvas, dán lên các mặt ấy. */
     const AOT = paint(8, 64, (g, w, h) => {
       const v = g.createLinearGradient(0, 0, 0, h);
       v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(0.35, 'rgba(0,0,0,0.45)'); v.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1460,9 +1285,10 @@ function start(root, MODEL) {
       g.fillStyle = r; g.fillRect(0, 0, w, h);
     });
     const aoMat = op => new THREE.MeshBasicMaterial({ map: AOT, transparent: true, opacity: op, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-    const AO_FLOOR = aoMat(0.6), AO_WALL = aoMat(0.5), AO_BLOB = new THREE.MeshBasicMaterial({ map: BLOB, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    const shade = m => { m.userData.shade = true; return m; };
+    const AO_FLOOR = shade(aoMat(0.6)), AO_WALL = shade(aoMat(0.5)),
+      AO_BLOB = shade(new THREE.MeshBasicMaterial({ map: BLOB, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
     const BACK = 0.0162;                                                   // mặt trước của lưng gỗ
-    // rz: hướng tối của dải (0: tối ở cạnh trên của tấm, π: tối ở cạnh dưới)
     const aoPlane = (w, h, mat, x, y, z, rx = 0, rz = 0) => { const o = at(new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat), x, y, z); o.rotation.set(rx, 0, rz); o.renderOrder = 1; ward.add(o); return o; };
     const aoShelf = (cx, top, w) => {
       aoPlane(w, 0.2, AO_FLOOR, cx, top + 0.0008, BACK + 0.1, -HALF);                     // mặt kệ, tối sát lưng tủ
@@ -1477,8 +1303,6 @@ function start(root, MODEL) {
     }
     for (const s of [-1, 1]) aoPlane(WH - 0.17, 0.05, AO_WALL, SPLIT + s * 0.035, 0.1 + (WH - 0.17) / 2, BACK + 0.0008, 0, s * HALF);
     ward.add(at(rbox(0.02, WH - 0.17, WD - 0.03, M.front, 0.003), SPLIT, 0.1 + (WH - 0.17) / 2, (WD - 0.03) / 2));
-    // Chồng đồ gấp: mỗi lớp lệch nhau một chút như gấp tay
-    // Áo gấp Blender (tools/blender/wardrobe.py): mặt trên phồng, rãnh quanh thành thấy các lớp gập
     const folded = (c, w, h, d, key = 'fold_a') => {
       if (!MODEL) return rbox(w, h, d, cloth(c), 0.018);
       const m = new THREE.Mesh(MODEL[key], cloth(c)), [bw, bd] = key === 'fold_a' ? [0.32, 0.27] : [0.25, 0.3];
@@ -1490,10 +1314,6 @@ function start(root, MODEL) {
       b.rotation.y = ((i * 29) % 5 - 2) * 0.008;
       ward.add(b);
     });
-    /* Áo trên mắc (22/12, nâng cấp đồ họa): trước là tấm phẳng, giờ có dáng thật. Thân áo vẽ theo đường may: cổ, vai
-       xuôi, nách, vạt dưới cong; hai tay áo rời, buông dọc thân; cổ bẻ hai vạt nhọn, nẹp khuy và hàng khuy. Áo dài (long)
-       có ve áo rộng thay cho cổ sơ mi. Lưới thân và tay áo dựng một lần cho mỗi độ dài rồi dùng chung.
-       Gốc toạ độ: chỗ móc gác lên thanh treo; mắc gỗ cong theo vai áo. */
     const hangerMat = M.wood;
     const T = -0.078, SH = -0.118, NECK = 0.062, SHW = 0.2;                       // cổ, vai, nửa rộng cổ, nửa rộng vai
     const slab = (shape, d = 0.02) => new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: true, bevelThickness: 0.006,
@@ -1537,7 +1357,6 @@ function start(root, MODEL) {
         for (let i = 0; i < 2; i++) g.add(at(new THREE.Mesh(btnGeo, btnMat), 0.015, T - 0.27 - i * 0.12, 0.02));
       }
       }
-      // Mắc gỗ: hai nửa xuôi theo vai, móc thép ở giữa
       for (const s of [-1, 1]) {
         const w = MODEL ? 0.16 : 0.205;             // khớp tay móc làm vật cản khi mô phỏng vải (wardrobe.py HW)
         const arm = at(rbox(w, 0.016, 0.014, hangerMat, 0.006), s * w / 2, (T + SH) / 2 + 0.006 + (MODEL ? 0.004 : 0), 0);
@@ -1550,10 +1369,6 @@ function start(root, MODEL) {
     };
     function rodMesh(len) { return new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, len, 6), M.steel); }
 
-    /* 1. Giá treo nâng hạ (khoang trái, trên), theo cơ cấu thật: hai hộp giảm chấn gắn hai hông tủ ở lưng chừng, mỗi hộp
-          một tay đòn dựng đứng đỡ hai đầu thanh treo, giữa thanh có tay kéo thả xuống. Đóng: tay đòn đứng thẳng, thanh treo
-          sát nóc, áo treo trên kệ. Kéo tay kéo: tay đòn quay quanh trục ở hộp, thanh treo đi một vòng cung ra trước rồi hạ
-          xuống ngang tầm tay (chủ shop 21/12: trước đây tay đòn gắn trên nóc, lúc đóng nằm ngang, chạy sai). */
     {
       const cx = -1, P = new THREE.Vector3(0, 1.54, 0.28), L = 0.7, SWING = 1.75;      // trục quay, dài tay đòn, góc mở (rad)
       const lift = new THREE.Group(), arms = [];
@@ -1582,7 +1397,6 @@ function start(root, MODEL) {
         }
       };
       place(0);
-      // Kệ dưới khoang treo ở 1.2 m: thấp hơn đường tay đòn quét qua (tay đòn dừng ở 1.42 m), thanh treo kéo ra trước tủ và dừng ngang ngực (1.42 m)
       shelf(cx, 1.2);
       zone('hang', {
         hit: [cx - 0.5, 1.24, cx + 0.5, WH - 0.04, FZ],
@@ -1590,17 +1404,11 @@ function start(root, MODEL) {
         open: place,
       });
     }
-    /* 2. Giá để giày thông minh (khoang phải, danh mục "kệ để đồ tủ áo"): tháp xoay 360° cao từ sàn tới nóc. Trục giữa,
-          khay nghiêng lót da gắn hai phía trước sau so le nhau, mỗi khay hai đôi giày. Mở: cả tháp xoay nửa vòng, mặt sau
-          ra trước. */
     {
       const cx = 0.8, tower = new THREE.Group();
       tower.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, WH - 0.17, 16), anth), 0, (WH - 0.17) / 2, 0));
       tower.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.03, 24), anth), 0, 0.015, 0), at(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 24), anth), 0, WH - 0.185, 0));
       const soleM = cloth('#1b1b1d'), shoeCols = ['#1c1c1f', '#a65b32', '#efece6', '#6b4a34', '#26262a', '#c9a27c', '#8d3b2a', '#efece6'];
-      /* 28/12: giày có dáng thật thay cho hộp + nửa quả cầu. Đế cắt theo bàn chân nhìn từ trên (mũi tròn, eo thon, gót
-         hẹp); thân giày cắt theo dáng nhìn ngang (gót cao, cổ giày hạ dần, mũi thấp bo tròn) rồi đùn theo bề ngang, vát
-         mép dày như da; miệng giày là một lòng tối hình bầu dục ở cổ. */
       const SOLE = sheet(sym([[0, 0.125], [0.024, 0.12], [0.039, 0.096], [0.044, 0.05], [0.041, -0.02], [0.035, -0.09], [0.029, -0.117], [0.015, -0.125], [0, -0.125]]), 0.01, 0.003);
       const side = new THREE.Shape();
       side.moveTo(-0.112, 0); side.lineTo(-0.114, 0.066); side.quadraticCurveTo(-0.112, 0.08, -0.095, 0.078);
@@ -1653,7 +1461,6 @@ function start(root, MODEL) {
         dur: 2.0, open: t => { tower.rotation.y = Math.PI * ease(t); },
       });
     }
-    // Khoang giữa phía trên: thanh treo áo dài, kệ nóc có đồ gấp
     {
       shelf(0, 0.98); shelf(0, 2.08);
       ward.add(at(rbox(0.95, 0.02, 0.02, anth, 0.008), 0, 1.98, 0.28));
@@ -1664,7 +1471,6 @@ function start(root, MODEL) {
       stack(-0.25, 2.09, 0.28, ['#e9e4d8', '#c7c0b2', '#9b8f7d', '#2b2d33']);
       stack(0.15, 2.09, 0.28, ['#2b2d33', '#5a6170', '#e9e4d8']);
     }
-    // Ngăn kéo khoang trái: khung nhôm xám đậm, mặt trước là thanh mảnh, lòng lót da
     const tray = (w, d, h) => {
       const g = new THREE.Group();
       g.add(at(rbox(w, 0.012, d, anth, 0.003), 0, 0.006, 0), at(rbox(w - 0.02, 0.004, d - 0.02, leather, 0.002), 0, 0.014, 0));
@@ -1674,13 +1480,10 @@ function start(root, MODEL) {
       }
       return g;
     };
-    /* 3. Khay trang sức (khoang trái, trên giá vắt quần): khay chia mười lăm ô lót da, đồng hồ, nhẫn, vòng tay. */
     {
       const g = tray(0.9, 0.46, 0.065), golds = [], steels = [];
       for (let i = 1; i < 5; i++) g.add(at(rbox(0.008, 0.05, 0.44, anth, 0.002), -0.45 + i * 0.18, 0.04, 0));
       for (const z of [-0.075, 0.075]) g.add(at(rbox(0.88, 0.05, 0.008, anth, 0.002), 0, 0.04, z));
-      /* 28/12: đồng hồ có mặt số trắng, kim, núm vặn, dây da cuộn vòng; dây chuyền là sợi mảnh buông hình giọt nước
-         có mặt dây vàng, thay cho vòng thép dày. */
       const ring = new THREE.TorusGeometry(1, 0.22, 8, 24), disc = new THREE.CylinderGeometry(1, 1, 1, 24), straps = [], faces = [];
       const chain = new THREE.TorusGeometry(1, 0.045, 6, 48);
       for (let c = 0; c < 5; c++) for (let r = 0; r < 3; r++) {
@@ -1707,7 +1510,6 @@ function start(root, MODEL) {
         open: t => { g.position.z = 0.27 + 0.4 * ease(t); },
       });
     }
-    /* 4. Giá vắt quần âu (ngay dưới khay trang sức) (ngăn giữa): khung kéo, tám thanh bọc da chạy dọc, mỗi thanh vắt một chiếc quần. */
     {
       const g = new THREE.Group();
       for (const s of [-1, 1]) g.add(at(rbox(0.02, 0.03, 0.46, anth, 0.004), s * 0.44, 0, 0));
@@ -1715,7 +1517,6 @@ function start(root, MODEL) {
       ['#2a2c31', '#4b5262', '#8b7f6c', '#1d2230', '#6e6a63', '#2a2c31', '#a59a86'].forEach((c, i) => {
         const x = -0.36 + i * 0.12;
         g.add(at(rbox(0.016, 0.016, 0.44, leather, 0.007), x, 0.004, 0));
-        // Quần vắt qua thanh: vải ôm lấy thanh (nếp gập tròn), hai ống buông hai bên, hơi xoè ra như vải có độ dày
         const m = cloth(c);
         if (MODEL) {                                // quần Blender: vải vắt qua thanh, tự rủ có nếp; hai mẫu xen kẽ
           const q = at(new THREE.Mesh(MODEL[i % 2 ? 'trouser_b' : 'trouser_a'], m), x, 0, 0.02);
@@ -1735,12 +1536,9 @@ function start(root, MODEL) {
         open: t => { g.position.z = 0.27 + 0.42 * ease(t); },
       });
     }
-    /* 5. Giỏ đồ gấp (ngăn dưới): giỏ sâu khung xám đậm lót da, khăn sọc và áo len gấp. */
     {
       const g = tray(0.9, 0.46, 0.2);
       g.add(at(rbox(0.86, 0.18, 0.006, leather, 0.002), 0, 0.1, 0.215), at(rbox(0.86, 0.18, 0.006, leather, 0.002), 0, 0.1, -0.215));
-      /* 28/12: ba ô thay cho hai chồng: áo len gấp bên trái, khăn cuộn tròn ở giữa (hai tầng, sọc mảnh), áo thun gấp
-         bên phải; mỗi lớp gấp lệch nhau vài mm như gấp tay. */
       const k = [['#f1efe9', '#e7e2d8', '#d9d4c8'], ['#c7b9a3', '#8e8170', '#2c2e34']];
       k.forEach((cols, j) => cols.forEach((c, i) => {
         const f = at(folded(c, 0.25, 0.048, 0.3, 'fold_b'), (j ? 0.29 : -0.29) + (i % 2 ? 0.004 : -0.003), 0.045 + i * 0.048, (i - 1) * 0.004);
@@ -1761,7 +1559,6 @@ function start(root, MODEL) {
         open: t => { g.position.z = 0.27 + 0.42 * ease(t); },
       });
     }
-    // Cột kệ đồ gấp bên phải (1.1–1.5), và kệ dưới khoang giữa: túi, hộp, đồ gấp
     {
       const kx = (SPLIT + 1.5) / 2, kw = 1.5 - SPLIT - 0.025;
       [0.5, 0.98, 1.45, 1.8, 2.12].forEach(y => shelf(kx, y, kw));
@@ -1780,15 +1577,9 @@ function start(root, MODEL) {
       ward.add(at(rbox(0.26, 0.2, 0.12, cloth('#1b1b1d'), 0.03), -0.2, 0.51 + 0.1, 0.3), at(rbox(0.3, 0.18, 0.28, cloth('#1f2023'), 0.01), 0.2, 0.51 + 0.09, 0.28));
       stack(-0.22, 0.1, 0.28, ['#e9e4d8', '#c7c0b2', '#9b8f7d']); stack(0.2, 0.1, 0.28, ['#2b2d33', '#5a6170', '#e9e4d8']);
     }
-    /* 6. Cầu là gấp ngang âm tủ (khoang giữa, tầm hông, ngay dưới kệ 0.98 m), theo ảnh sản phẩm: một ngăn kéo hẹp bằng
-          mặt cầu, mặt cầu gấp đôi nằm trên. Mở: kéo ngăn ra, rồi nửa trên lật qua bản lề ở đầu ngăn, mở thành tấm dài
-          chìa ra trước. Mặt cầu nằm cao hơn mặt ngăn kéo nên khi mở đè lên trên, không xuyên qua (chủ shop 21/12: bản
-          trước mặt ngăn rộng cả khoang, nằm ngang dưới mặt cầu như một thanh cắt ngang, bàn là bị lật úp giữa hai nửa). */
     {
       const cx = 0, y = 0.84, W = 0.42, D = 0.5, Y = 0.07;                         // Y: mặt dưới tấm cầu, cao hơn mặt ngăn
       ward.add(at(rbox(0.975, 0.02, WD - 0.03, M.front, 0.003), cx, y - 0.01, (WD - 0.03) / 2));
-      /* 28/12: mặt cầu là tấm đệm thật: vải bọc chần trám (chỉ mảnh chéo hai chiều, phồng nhẹ), mép bo tròn, nửa trước
-         thon mũi như mặt cầu là. Nối hai nửa bằng hai bản lề thép. Bàn là: đế thép hình mũi, thân nhựa bóng, quai cầm. */
       const quilt = paint(128, 128, (g, w, h) => {
         g.fillStyle = '#ece6d9'; g.fillRect(0, 0, w, h);
         g.strokeStyle = 'rgba(110,96,78,0.3)'; g.lineWidth = 2;
@@ -1806,13 +1597,11 @@ function start(root, MODEL) {
         return p;
       };
       const slide = new THREE.Group();
-      // Ngăn kéo: đáy, hai thành, mặt trước có tay nắm (đầu ngăn ở z = 0)
       slide.add(at(rbox(W, 0.01, D, anth, 0.003), 0, 0.005, -D / 2));
       for (const s of [-1, 1]) slide.add(at(rbox(0.012, 0.05, D, anth, 0.003), s * (W / 2 - 0.006), 0.025, -D / 2));
       const face = at(rbox(W, 0.055, 0.018, M.front, 0.004), 0, 0.0275, -0.009);
       face.add(at(rbox(0.16, 0.006, 0.012, M.steel, 0.003), 0, 0.008, 0.013));
       slide.add(face);
-      // Nửa sau mặt cầu: nằm yên trên ngăn; nửa trước: bản lề ở đầu ngăn, gập úp lên nửa sau khi đóng
       slide.add(at(rbox(W - 0.06, 0.012, D - 0.02, anth, 0.004), 0, Y - 0.006, -D / 2),
         at(mesh(sheet(rrect(new THREE.Shape(), 0, -D / 2, W - 0.048, D - 0.008, 0.02), 0.012, 0.004, 12), cover), 0, Y, 0));
       const flap = at(new THREE.Group(), 0, Y + 0.02, 0);
@@ -1823,7 +1612,6 @@ function start(root, MODEL) {
       const Z0 = WD - 0.01, OUT = 0.42;
       slide.position.set(cx, y, Z0);
       ward.add(slide);
-      // Bàn là đặt trên kệ cạnh ngăn, không nằm trên mặt cầu (mặt cầu gập lại thì không có chỗ)
       const iron = at(new THREE.Group(), cx + 0.33, y, 0.3);
       const foot = [[0, 0.1], [0.012, 0.095], [0.035, 0.06], [0.052, 0], [0.056, -0.06], [0.055, -0.09], [0.048, -0.1], [0, -0.1]];
       const shell = new THREE.MeshPhysicalMaterial({ color: '#d9733a', roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.18 });
@@ -1833,7 +1621,6 @@ function start(root, MODEL) {
         at(mesh(new THREE.TorusGeometry(0.052, 0.009, 10, 28, Math.PI).rotateY(HALF), grip), 0, 0.058, -0.012));
       iron.rotation.y = -0.5;
       ward.add(iron);
-      // Hai nhịp: kéo ngăn ra, rồi lật mặt cầu; nhịp sau gối lên cuối nhịp trước
       const open = t => {
         const a = ease(clamp01(t / 0.5)), b = ease(clamp01((t - 0.38) / 0.62));
         slide.position.z = Z0 + OUT * a;
@@ -1848,7 +1635,62 @@ function start(root, MODEL) {
     }
   }
 
-  /* ── Ánh sáng: một nguồn chính đổ bóng mềm từ trên trái, ánh sáng nền rất nhẹ ── */
+  {
+    const top = WARD ? scene : kitchen;
+    const all = [], moved = new Set();
+    const pose = o => [o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w, o.scale.x, o.scale.y, o.scale.z, o.visible];
+    const same = (o, a) => o.position.x === a[0] && o.position.y === a[1] && o.position.z === a[2] && o.quaternion.x === a[3] && o.quaternion.y === a[4]
+      && o.quaternion.z === a[5] && o.quaternion.w === a[6] && o.scale.x === a[7] && o.scale.y === a[8] && o.scale.z === a[9] && o.visible === a[10];
+    for (const z of zones.values()) z.open(0);
+    top.traverseVisible(o => all.push([o, pose(o)]));
+    for (const z of zones.values()) {
+      for (const t of [0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1]) { z.open(t); for (const [o, a] of all) if (!same(o, a)) moved.add(o); }
+      z.open(0);
+    }
+    top.updateMatrixWorld(true);
+    const rootOf = o => { while (o !== top && !moved.has(o)) o = o.parent; return o; };
+    const plain = o => o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !moved.has(o) && !Array.isArray(o.material) && (!o.material.transparent || o.material.userData.shade)
+      && o.layers.mask === 1 && !o.morphTargetInfluences && o.geometry.drawRange.count === Infinity
+      && o.onBeforeRender === THREE.Object3D.prototype.onBeforeRender;
+    const keep = o => plain(o) && o.children.every(keep);                    // có con không gộp được thì để nguyên
+    const sets = new Map();
+    for (const [o] of all) {
+      if (!keep(o)) continue;
+      const r = rootOf(o), k = [r.id, o.material.id, o.castShadow, o.receiveShadow, o.renderOrder, Object.keys(o.geometry.attributes).sort()].join();
+      if (!sets.has(k)) sets.set(k, { r, list: [] });
+      sets.get(k).list.push(o);
+    }
+    const inv = new THREE.Matrix4(), rel = new THREE.Matrix4(), dead = [];
+    for (const { r, list } of sets.values()) {
+      if (list.length < 2) continue;
+      inv.copy(r.matrixWorld).invert();
+      let nv = 0, ni = 0;
+      for (const { geometry: g } of list) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+      const src = list[0].geometry.attributes, out = {}, idx = new (nv > 65535 ? Uint32Array : Uint16Array)(ni);
+      for (const k in src) out[k] = new Float32Array(nv * src[k].itemSize);
+      let v = 0, n = 0;
+      for (const o of list) {
+        const g = o.geometry.clone().applyMatrix4(rel.multiplyMatrices(inv, o.matrixWorld)), c = g.attributes.position.count;
+        for (const k in out) out[k].set(g.attributes[k].array, v * src[k].itemSize);
+        const a = g.index && g.index.array, m = a ? a.length : c, flip = rel.determinant() < 0;
+        for (let i = 0; i < m; i++) { const j = flip ? i - i % 3 + 2 - i % 3 : i; idx[n + i] = v + (a ? a[j] : j); }
+        v += c; n += m;
+      }
+      const geo = new THREE.BufferGeometry(), one = list[0];
+      for (const k in out) geo.setAttribute(k, new THREE.BufferAttribute(out[k], src[k].itemSize, src[k].normalized));
+      geo.setIndex(new THREE.BufferAttribute(idx, 1));
+      const m = new THREE.Mesh(geo, one.material);
+      m.castShadow = one.castShadow; m.receiveShadow = one.receiveShadow; m.renderOrder = one.renderOrder;
+      r.add(m); dead.push(...list);
+    }
+    const gone = new Set(dead);
+    for (const o of dead) {
+      const r = rootOf(o);
+      for (const c of [...o.children]) if (!gone.has(c)) r.attach(c);        // con còn vẽ riêng (chỉ có một mình): dời sang, giữ nguyên chỗ
+    }
+    for (const o of dead) o.removeFromParent();
+  }
+
   scene.add(new THREE.HemisphereLight('#ffffff', '#0b0b0c', 0.25));
   const key = new THREE.DirectionalLight('#ffffff', 2.1);
   key.position.set(-3.6, 3.8, 3.4);
@@ -1865,17 +1707,12 @@ function start(root, MODEL) {
   rim.position.set(3.5, 2.5, 3);
   scene.add(rim);
 
-  /* ── Nhãn món (HTML): hiện cạnh món đang chọn. Chủ shop bỏ thẻ ảnh sản phẩm bay ra (20/12), rồi báo nhãn nằm giữa
-     món thì che mất món: nhãn đứng ngoài khung của món. Thử lần lượt phía trên, bên phải, bên trái, phía dưới; phía nào
-     nằm trọn trong khung vẽ thì dùng. Món mở ra theo hướng xuống hoặc ra trước, nên phía trên là chỗ thoáng nhất.
-     Phía được chọn một lần lúc mở món (cardState.side), để nhãn không nhảy chỗ khi máy quay nhích. ── */
   const cardState = { t: 0, key: null, side: 0 };
   const TIP_GAP = 12, TIP_PAD = 10, TIP_TOP = 16;
   let tipW = 0, tipH = 0;
   const corner = new THREE.Vector3();
   const box = { x0: 0, y0: 0, x1: 0, y1: 0 };
   const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
-  // Khung bấm của món chiếu lên màn hình, tính bằng px trong khung vẽ
   const outline = (z, r) => {
     box.x0 = box.y0 = Infinity;
     box.x1 = box.y1 = -Infinity;
@@ -1888,7 +1725,6 @@ function start(root, MODEL) {
     }
     return box;
   };
-  // Góc trên trái của nhãn ở một phía của món: 0 trên, 1 phải, 2 trái, 3 dưới
   const spot = (side, b, r) => {
     const mid = clamp((b.x0 + b.x1) / 2 - tipW / 2, TIP_PAD, r.width - TIP_PAD - tipW);
     const level = clamp(b.y0, TIP_TOP, r.height - TIP_PAD - tipH);
@@ -1903,11 +1739,6 @@ function start(root, MODEL) {
     return 0;                                          // không phía nào vừa: nằm trên, ép vào trong khung vẽ
   };
 
-  /* ── Máy quay: đặt vừa khung theo tỉ lệ khung hình, gian bếp luôn hiện trọn chiều ngang.
-     Điện thoại (view.narrow): bếp nhỏ nên khi mở một món, máy quay tiến lại gần món đó và nhìn hơi chéo từ phía
-     giữa bếp (view.focus từ 0 tới 1). Máy tính: rê chuột thì máy quay đứng yên; bấm vào món (hoặc lúc bếp tự giới thiệu)
-     máy quay mới tiến tới món như điện thoại. Hàng nút tên món dưới bếp (.k3-zones) là chỗ chọn món, nút đang chọn kiêm
-     luôn nhãn món (CSS ẩn .k3-tip), nên không có gì đè lên món. ── */
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
   const LOOK = WARD ? new THREE.Vector3(0, 1.22, 0.3) : new THREE.Vector3(0.3, 1.08, 0.3);
   const view = { yaw: 0, pitch: 0, dist: 8, goalYaw: 0, goalPitch: 0, intro: reduce ? 1 : 0, scroll: 0, scrollGoal: 0, narrow: false, focus: 0 };
@@ -1915,12 +1746,6 @@ function start(root, MODEL) {
   const look = new THREE.Vector3(), focusAt = new THREE.Vector3(), focusGoal = new THREE.Vector3();
   const focusDist = { cur: 0, goal: 0 }, focusYaw = { cur: 0, goal: 0 }, focusTilt = { cur: 0, goal: 0 };
   const TAN = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  /* Độ nét. Đang chuyển động: tối đa 1.5 lần (2 lần trên màn Retina: có khung hình tới 27 ms khi rê chuột).
-     Đứng yên: vẽ lại đúng một khung hình nét hơn, tối đa 2 lần trên máy tính (màn thường cũng vẽ gấp đôi rồi thu lại,
-     nan rổ và tay nắm mảnh hết răng cưa), 3 lần trên điện thoại (khung vẽ nhỏ), có trần số điểm ảnh.
-     28/12 (chủ shop: không được chớp tắt): đổi độ nét giữa đứng yên và chuyển động làm cả khung hình nảy nét / mờ mỗi
-     lần món mở xong hay bắt đầu đóng, và khung vẽ, ảnh gương sàn phải cấp lại. Giờ trang thật giữ một độ nét cố định:
-     1.5 lần (máy tính màn thường cũng vẽ 1.5 rồi thu lại cho nan rổ mảnh đỡ răng cưa). Nét hơn chỉ dùng khi chụp ?render. */
   const size = { w: 0, h: 0, r: 0 };
   const ratioFor = sharp => {
     const moving = coarse ? Math.min(devicePixelRatio, 1.5) : 1.5;
@@ -1954,7 +1779,6 @@ function start(root, MODEL) {
     needs = true;
   };
 
-  /* ── Chọn món: chuột, chạm, bàn phím ── */
   const ray = new THREE.Raycaster();
   ray.layers.set(1);
   const ndc = new THREE.Vector2();
@@ -1967,8 +1791,6 @@ function start(root, MODEL) {
     const hit = ray.intersectObjects(hits, false)[0];
     return hit ? hit.object.userData.key : null;
   };
-  // Điện thoại: chỗ máy quay tiến tới khi mở món. Khung nhìn rộng gấp đôi món (món mở ra còn lớn hơn lúc đóng);
-  // món ở đầu bếp thì nhìn chéo nhiều hơn món ở giữa, để thấy bên trong phần kéo ra.
   const aim = z => {
     const w = z.frame ? z.frame[0] : THREE.MathUtils.clamp(z.w * 2.3, 1.9, 3.4), h = z.frame ? z.frame[1] : THREE.MathUtils.clamp(z.h * 1.7, 1.3, 2.6);
     focusDist.goal = Math.max(w / 2 / (TAN * camera.aspect), h / 2 / TAN);
@@ -1998,7 +1820,6 @@ function start(root, MODEL) {
     }
     links.forEach(l => l.classList.toggle('on', l.dataset.k === active));
     const on = view.narrow && active && linkOf(active), list = on && on.closest('.k3-zones');
-    // Đưa nút đang chọn ra giữa hàng, một lần (nút đổi cỡ ngay, không nở dần: kitchen.css)
     const center = () => { if (on.classList.contains('on')) list.scrollTo({ left: on.offsetLeft - (list.clientWidth - on.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); };
     if (list) center();
     canvas.style.cursor = active ? 'pointer' : '';
@@ -2007,11 +1828,6 @@ function start(root, MODEL) {
     kick();
   };
 
-  /* ── Tự giới thiệu (21/12): sau màn mở đầu, gian bếp tự mở lần lượt từng món, mỗi món vài giây, đi một vòng rồi nghỉ.
-     Rê chuột vào bếp thì nhường cho khách (rời chuột vài giây lại chạy tiếp); bấm, chạm, dùng phím hay cuộn trang là
-     dừng hẳn. Điện thoại: máy quay tiến tới từng món như khi khách chạm (chủ shop muốn thấy gần, 21/12), mỗi món lâu hơn
-     một chút vì máy quay mất gần một giây để tới.
-     Người bật "giảm chuyển động": không chạy. ── */
   const TOUR = (WARD ? ['hang', 'shoe', 'trouser', 'jewel', 'basket', 'iron']
     : ['pantry', 'bowl', 'hood', 'hob', 'cutlery', 'pots', 'dish', 'sink', 'bottle', 'spice-up', 'spice', 'hinge', 'glass', 'bin', 'rice', 'corner']).filter(k => zones.has(k) && linkOf(k));
   const tour = { on: false, i: 0, timer: 0, done: reduce || still || !TOUR.length, touched: false };
@@ -2033,14 +1849,8 @@ function start(root, MODEL) {
     tour.done = true;
     if (was) { if (close) setActive(null); needs = true; kick(); }
   };
-  // Chạm hay bấm ở đâu trong khối bếp cũng dừng. touched: lần chạm này rơi vào lúc bếp đang tự mở một món, nên chạm
-  // đúng món đó vẫn chỉ là lần chạm đầu (tiến lại gần), chưa phải lần thứ hai (đi tới danh mục).
   root.addEventListener('pointerdown', () => { tour.touched = tour.on; tourStop(false); }, true);
 
-  /* Rê chuột (máy tính, chủ shop 22/12): chọn món dưới chuột ngay, món mở tại chỗ, bếp đứng yên. Bấm một lần vào món
-     thì máy quay tiến tới món ("zoom là đi máy quay vô"; không có nút kính lúp, chủ shop bỏ); lúc đó rê chuột
-     không đổi món nữa, vì cảnh đã dịch. Bấm lần nữa vào món đó thì đi tới danh mục; bấm chỗ khác, Esc hay đưa chuột ra
-     khỏi bếp thì máy quay lùi về. Chuột nằm trên nhãn thì giữ món đang xem. */
   const zoomIn = () => { zoomed = true; needs = true; kick(); };
   const ours = el => el && (el === canvas || tip.contains(el));
   tip.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !ours(e.relatedTarget)) { setActive(null); tourWait(3500); } });
@@ -2055,7 +1865,6 @@ function start(root, MODEL) {
       needs = true;
       return;
     }
-    // Rê chuột chỉ chọn món, gian bếp đứng yên (chủ shop không muốn bếp nghiêng theo chuột)
     if (e.pointerType === 'mouse') hover(e);
   });
   canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag && !ours(e.relatedTarget)) { setActive(null); tourWait(3500); } });
@@ -2070,8 +1879,6 @@ function start(root, MODEL) {
     if (moved || e.type === 'pointercancel') return;
     const key = pick(e.clientX, e.clientY);
     if (!key) { setActive(null); return; }
-    // Chuột (máy tính): bấm lần đầu máy quay tiến tới món, bấm lại món đó mới đi. Chạm: lần đầu mở món, chạm lại đúng
-    // món đó mới đi.
     if (e.pointerType === 'mouse' && !view.narrow) { if (key === active && zoomed) location.href = linkOf(key).href; else { setActive(key); zoomIn(); } return; }
     if (e.pointerType === 'mouse' || (!toured && (key === active || key === was))) location.href = linkOf(key).href;
     else setActive(key);
@@ -2079,8 +1886,6 @@ function start(root, MODEL) {
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
   links.forEach(a => a.addEventListener('focus', () => { tourStop(false); setActive(a.dataset.k); }));
-  // Hàng nút tên món (điện thoại): chạm lần đầu mở món trong bếp, chạm lại nút đang chọn mới đi tới danh mục.
-  // Bàn phím (Enter, e.detail = 0) thì đi luôn, vì Tab tới nút là món đã mở.
   let armed = null;
   links.forEach(a => {
     a.addEventListener('pointerdown', () => { armed = !tour.touched && active === a.dataset.k ? active : null; });
@@ -2092,7 +1897,6 @@ function start(root, MODEL) {
   });
   root.addEventListener('focusout', e => { if (!root.contains(e.relatedTarget)) setActive(null); });
 
-  /* ── Vòng vẽ: chỉ chạy khi có gì đổi; ngoài màn hình hay tab ẩn thì dừng ── */
   let last = performance.now(), frame = 0, power = -1, shownOnce = false;
   const approach = (cur, goal, k, dt) => cur + (goal - cur) * (1 - Math.exp(-k * dt));
   const tick = now => {
@@ -2103,7 +1907,6 @@ function start(root, MODEL) {
 
     if (view.intro < 1) { view.intro = Math.min(1, view.intro + dt / 2.6); moving = true; }
     const intro = 1 - Math.pow(1 - view.intro, 4);
-    // Bật đèn: bếp hiện ra trong ánh sáng phòng, rồi dải led dưới tủ trên sáng từ trái sang phải, sau cùng là led chân tủ
     if (power !== view.intro) {
       power = view.intro;
       dimmers.forEach((set, i) => { const k = clamp01((power - 0.36 - i * 0.13) / 0.22); set(k * k * (3 - 2 * k)); });
@@ -2113,13 +1916,9 @@ function start(root, MODEL) {
       view[k] = approach(view[k], g, drag ? 14 : 5, dt);
       if (Math.abs(view[k] - g) > 1e-4) moving = true;
     }
-    // Cuộn trang xuống: máy quay tiến lại gần và cúi nhẹ, gian bếp như mở rộng ra (kiểu Framer)
-    // vị trí cuộn được làm mượt (đuổi theo thanh cuộn), không nhảy theo từng nấc con lăn
     if (Math.abs(view.scroll - view.scrollGoal) > 1e-4) { view.scroll = approach(view.scroll, view.scrollGoal, 7, dt); moving = true; }
     else view.scroll = view.scrollGoal;
     const sp = reduce || view.narrow ? 0 : view.scroll;       // điện thoại: không tiến theo cuộn, kẻo cắt mất hai đầu bếp
-    // Tiến tới món đang mở; đổi món thì đích trượt sang món mới, đóng món thì lùi về toàn cảnh
-    // Điện thoại: tiến tới món đang mở. Máy tính: máy quay đứng yên, món hiện gần trong kính lúp
     const fGoal = active && (view.narrow || zoomed || tour.on) ? 1 : 0;      // máy tính: chỉ khi khách bấm, hay bếp tự giới thiệu
     if (Math.abs(view.focus - fGoal) > 1e-3) { view.focus = reduce ? fGoal : approach(view.focus, fGoal, fGoal ? 4.5 : 7, dt); moving = true; }
     else view.focus = fGoal;
@@ -2148,13 +1947,11 @@ function start(root, MODEL) {
       z.open(z.t);
     }
 
-    // Nhãn món: nổi lên ở chỗ món đang mở, mờ đi khi không còn món nào
     const goalCard = active ? 1 : 0;
     if (Math.abs(cardState.t - goalCard) > 1e-3) { cardState.t = approach(cardState.t, goalCard, active ? 7 : 12, dt); moving = true; }
     else cardState.t = goalCard;
     const shown = cardState.t > 0.01 && cardState.key;
     if (shown) {
-      // Nhãn đứng cạnh món, không tràn ra ngoài khung vẽ; trượt lên 8px khi hiện
       const r = canvas.getBoundingClientRect();
       const [x, y] = spot(cardState.side, outline(zones.get(cardState.key), r), r);
       const px = clamp(x, TIP_PAD, r.width - TIP_PAD - tipW);
@@ -2164,10 +1961,7 @@ function start(root, MODEL) {
     }
     tip.style.visibility = shown ? 'visible' : 'hidden';
 
-    // Hết chuyển động: đổi sang độ nét cao và vẽ lại một lần. Không có gì đổi thì khỏi vẽ.
     if (setRatio(ratioFor(still && !moving)) || moving || needs) draw();
-    // Khung hình đầu nặng (gửi dữ liệu lên card đồ họa): cho bếp hiện dần từ hai khung hình sau đó, không thì vài khung
-    // đầu của hiệu ứng hiện dần bị khựng
     if (!shownOnce) { shownOnce = true; requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('k3-in'))); }
     needs = moving;
     if (needs && visible) frame = requestAnimationFrame(tick);
@@ -2192,10 +1986,7 @@ function start(root, MODEL) {
 
   root.classList.add('k3-on');
   fit();
-  /* Lần vẽ đầu phải biên dịch shader, trang đứng lại vài trăm ms (điện thoại lâu hơn). compileAsync cho trình duyệt
-     biên dịch song song ở nền; xong mới vẽ khung hình đầu và cho bếp hiện dần. */
   const want = still && new URLSearchParams(location.search).get('open');
-  // ?render&open=<món>&t=0.4: món dừng ở khung hình đó, để soát từng nhịp chuyển động (đồ có đâm xuyên nhau không)
   { const T = parseFloat(new URLSearchParams(location.search).get('t')), z = want && zones.get(want); if (z && T >= 0 && T < 1) { const o = z.open; z.open = tt => o(Math.min(tt, T)); } }
   const go = () => { live = true; kick(); tourWait(4200); if (want) setTimeout(() => { setActive(want); zoomIn(); }, 900); };   // ảnh soát: máy quay tiến tới món như khi bấm
   if (!view.narrow) mirror.warm();
