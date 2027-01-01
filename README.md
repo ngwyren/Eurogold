@@ -31,6 +31,7 @@ Viết bằng Python (Flask) với cơ sở dữ liệu SQLite, không cần má
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
+python3 tools/fetch_images.py         # tải ảnh sản phẩm (không có trong Git, khoảng 170 MB) và tạo ảnh thu nhỏ
 .venv/bin/flask --app app seed        # nạp data/catalog.json vào instance/store.db (chỉ cần chạy 1 lần)
 .venv/bin/flask --app app run --port 5050
 ```
@@ -105,6 +106,7 @@ Mã nguồn: https://github.com/ngwyren/Eurogold, nhánh `main` (kho công khai;
 - `instance/`: dữ liệu chạy thật, đơn hàng, mật khẩu quản trị, khoá ký phiên. Chỉ nằm trên máy chủ, sao lưu riêng.
 - `static/media/`, `static/thumbs/`: ảnh sản phẩm, ảnh thu nhỏ, catalogue PDF (~1,1 GB). Chép thẳng lên máy chủ:
   `rsync -a static/media static/thumbs <user>@<máy-chủ>:/srv/eurogold/static/`
+  Máy chưa có ảnh: `python3 tools/fetch_images.py` tải đúng những ảnh web đang dùng, không đụng tới danh mục, sản phẩm.
 - `data/raw/`: dữ liệu thô đã tải (`tools/import_comvn.py`, `tools/import_catalog.py` tạo lại được).
 
 Cập nhật mã: sửa ở máy, chạy kiểm thử, `git push`; trên máy chủ `git pull` rồi khởi động lại gunicorn.
@@ -200,7 +202,7 @@ static/                       file trình duyệt tải
   fonts/ media/ thumbs/       font, ảnh gốc và catalogue PDF, ảnh thu nhỏ 520px
 data/                         dữ liệu đã chuẩn hóa: catalog.json (eurogold.com.vn), pages.json, posts.json (eurogold.vn)
 tests/                        kiểm thử tự động
-tools/                        script lấy dữ liệu, tạo ảnh thu nhỏ, cập nhật link chính (publish_pages.sh), link tạm (share.sh)
+tools/                        script lấy dữ liệu, tải ảnh gốc (fetch_images.py), tạo ảnh thu nhỏ, cập nhật link chính (publish_pages.sh), link tạm (share.sh)
 index.html                    bản concept trang chủ (một file) làm ở bước trước
 ```
 
