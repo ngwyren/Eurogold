@@ -11,6 +11,7 @@ Cách làm việc:
 import hashlib
 import logging
 import os
+import re
 
 from flask import url_for
 
@@ -85,12 +86,20 @@ BUNDLES = {
 }
 
 COMMENT = {".css": ("/* ", " */"), ".js": ("/* ", " */")}
+# Chuỗi trong nháy đứng trước để "/*" nằm trong chuỗi không bị coi là chú thích
+CSS_NOTE = re.compile(r'''("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|/\*.*?\*/''', re.S)
 log = logging.getLogger(__name__)
 
 
 def _read(path):
     with open(path, encoding="utf-8") as f:
         return f.read()
+
+
+def slim_css(text):
+    """Bỏ chú thích và dòng trống trong CSS. CSS chặn trang hiện lên, mà gần nửa dung lượng nén là chú thích cho người sửa."""
+    text = CSS_NOTE.sub(lambda m: m.group(1) or " ", text)
+    return re.sub(r"[ \t]*\n\s*", "\n", text).strip()
 
 
 class Assets:
@@ -108,8 +117,9 @@ class Assets:
         open_c, close_c = COMMENT[os.path.splitext(name)[1]]
         sources = "/".join(sorted({os.path.dirname(p) for p in BUNDLES[name]}))
         text = f"{open_c}FILE TỰ SINH từ assets/{sources}. Đừng sửa file này: sửa file nguồn, tải lại trang.{close_c}\n"
+        slim = slim_css if name.endswith(".css") else str.rstrip
         for rel, path in zip(BUNDLES[name], paths):
-            text += f"\n{open_c}── assets/{rel} ──{close_c}\n" + _read(path).rstrip() + "\n"
+            text += f"\n{open_c}── assets/{rel} ──{close_c}\n" + slim(_read(path)) + "\n"
         out = os.path.join(self.static, name)
         if not os.path.exists(out) or _read(out) != text:
             try:

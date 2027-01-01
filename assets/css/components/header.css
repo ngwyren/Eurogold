@@ -5,7 +5,7 @@
 .hdr-in{position:relative;pointer-events:auto;display:flex;align-items:center;gap:4px;width:min(900px,calc(100% - 20px));height:52px;margin-inline:auto;padding:0 6px 0 22px;
   border-radius:999px;color:var(--island-fg)}           /* nền, bóng: kính lỏng (glass.css) */
 .brand{font:700 18px/1 var(--display);letter-spacing:.14em;flex:none}
-.hdr .brand{font-size:15px;margin-right:12px}
+.hdr .brand{font-size:15px;line-height:40px;margin-right:12px}   /* cao bằng các nút để dễ chạm */
 
 /* ── Nút "Sản phẩm" mở menu ── */
 .cat-btn{display:inline-flex;align-items:center;gap:11px;height:40px;padding:0 14px 0 11px;border-radius:999px;font-size:14px;font-weight:500;flex:none;transition:var(--tap)}
@@ -41,7 +41,7 @@
 
 /* ── Nút bên phải: gọi, tra cứu đơn, giỏ hàng ── */
 .hdr-actions{display:flex;align-items:center;gap:6px;flex:none}
-.hdr .icon-btn{width:40px;height:40px}
+.hdr .icon-btn{width:40px;height:40px;flex:none}
 .hdr .icon-btn svg{width:20px;height:20px}
 .badge{position:absolute;top:1px;right:-1px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--accent);color:var(--on-accent);
   font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;display:grid;place-items:center;box-shadow:0 0 0 2px var(--surface);transition:opacity var(--t-fade) var(--ease-out),transform var(--t-move) var(--ease-out)}
@@ -56,7 +56,10 @@
   .cat-btn{display:none}
   .menu-btn{display:grid}
   .hdr .brand{margin-right:auto;font-size:14px}
-  .search:focus-within,.search:has(input:not(:placeholder-shown)){flex:1 1 auto}
+  .search:focus-within{flex:1 1 auto}
+  /* Có chữ mà không gõ (trang kết quả): thu về kính lúp. Viên thuốc không đủ chỗ, chữ bị cắt cụt và nút ☰ bị bóp; tiêu đề trang đã ghi từ khoá */
+  .search:has(input:not(:placeholder-shown)):not(:focus-within){flex-basis:40px}
+  .search:has(input:not(:placeholder-shown)):not(:focus-within) input{padding-right:0;background:transparent;cursor:pointer}
   .hdr-in:has(.search:focus-within) .brand,.hdr-in:has(.search:focus-within) .hdr-actions{display:none}
 }
 

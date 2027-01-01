@@ -11,11 +11,12 @@
   "address": {"@type": "PostalAddress", "streetAddress": b.address, "addressRegion": b.city, "addressCountry": "VN"}}) %}{% endfor %}
 <script type="application/ld+json">{{ {"@context": "https://schema.org", "@graph": graph}|tojson }}</script>
 {# Gian bếp 3D: nạp trước Three.js và kitchen3d.js ngay từ đầu trang, cùng lúc (không chờ file này tải xong mới biết cần
-   file kia); cũng để bản xuất tĩnh chép kèm các file này. RoomEnvironment đã bỏ (21/12: ánh sáng studio tự dựng). #}
-<link rel="modulepreload" href="{{ asset('js/kitchen3d.js') }}">
-<link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/three.core.js') }}">
-<link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/three.module.js') }}">
-<link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/addons/RoundedBoxGeometry.js') }}">
+   file kia); cũng để bản xuất tĩnh chép kèm các file này. RoomEnvironment đã bỏ (21/12: ánh sáng studio tự dựng).
+   fetchpriority="low": hơn 300 KB này không được tranh đường truyền với CSS và font, nếu không chữ đầu trang hiện chậm. #}
+<link rel="modulepreload" fetchpriority="low" href="{{ asset('js/kitchen3d.js') }}">
+<link rel="modulepreload" fetchpriority="low" href="{{ url_for('static', filename='vendor/three/three.core.js') }}">
+<link rel="modulepreload" fetchpriority="low" href="{{ url_for('static', filename='vendor/three/three.module.js') }}">
+<link rel="modulepreload" fetchpriority="low" href="{{ url_for('static', filename='vendor/three/addons/RoundedBoxGeometry.js') }}">
 {% endblock %}
 {% block main %}
 {# 1. Mở đầu nền đen: chỉ tiêu đề lớn lệch trái và gian bếp 3D trải hết chiều ngang (chủ shop bỏ các dòng chữ nhỏ 20/12) #}

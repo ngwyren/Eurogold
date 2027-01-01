@@ -26,3 +26,4 @@
 .legal .langs a{transition:color var(--t-hover)}
 .legal .langs a:hover,.legal .langs a[aria-current]{color:var(--fg)}
 .legal .langs a[aria-current]{font-weight:600}
+@media (pointer:coarse){.legal .langs{gap:0 18px}.legal .langs a{display:inline-block;padding-block:11px}.ftr .brand{padding-block:11px;margin-block:-11px 1px}}

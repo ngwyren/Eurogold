@@ -4,7 +4,7 @@ import os
 import re
 import tempfile
 
-from store.assets import BUNDLES, SRC, Assets
+from store.assets import BUNDLES, SRC, Assets, slim_css
 from store.config import ROOT
 
 from .base import StoreTest
@@ -92,6 +92,35 @@ class AssetsTest(StoreTest):
             return re.search(r"(?m)^" + re.escape(selector) + r"\{([^}]*)\}", css).group(1)
         self.assertIn(";color:var(--fg);", rule("header.css", ".suggest"))
         self.assertNotIn("--muted:", rule("glass.css", ".hdr.on-dark .hdr-in.glass"))
+
+    def test_css_bundle_drops_comments(self):
+        """CSS chặn trang hiện lên: gói gửi cho khách chỉ giữ dòng ghi tên file nguồn. Dấu /* trong chuỗi không phải chú thích."""
+        self.assertEqual(slim_css('/* đầu\n dài */\na{content:"/* x */";color:red}  /* cuối */\n\n\n.b{margin:0/* y */auto}\n'),
+                         'a{content:"/* x */";color:red}\n.b{margin:0 auto}')
+        with open(os.path.join(self.app.static_folder, "css", "site.css"), encoding="utf-8") as fh:
+            notes = re.findall(r"/\*.*?\*/", fh.read(), flags=re.S)
+        self.assertEqual(len(notes), len(BUNDLES["css/site.css"]) + 1, notes[:3])
+
+    def test_3d_library_yields_to_css(self):
+        """Nạp trước Three.js (hơn 300 KB) ở mức ưu tiên thấp, để CSS và font về trước và chữ đầu trang hiện sớm."""
+        for url in ["/", "/danh-muc/phu-kien-tu-ao"]:
+            links = re.findall(r'<link rel="modulepreload"[^>]*>', self.client.get(url).get_data(as_text=True))
+            self.assertEqual(len(links), 4, url)
+            for link in links:
+                self.assertIn('fetchpriority="low"', link)
+
+    def test_listing_first_row_images(self):
+        """Hàng ảnh đầu của danh mục: điện thoại (2 cột) tải ngay 2 ảnh; màn rộng hơn (4 cột) nạp trước thêm đúng ảnh 3 và 4."""
+        html = self.client.get("/danh-muc/phu-kien-tu-bep").get_data(as_text=True)
+        cards = re.findall(r'<img src="([^"]+)"([^>]*)>', html[html.index('<div class="grid">'):])
+        self.assertEqual(["lazy" in rest for _, rest in cards[:5]], [False, False, True, True, True])
+        preloads = re.findall(r'<link rel="preload" as="image" href="([^"]+)" media="\(min-width:701px\)">', html)
+        self.assertEqual(preloads, [src for src, _ in cards[2:4]])
+
+    def test_header_buttons_keep_size(self):
+        """Nút đầu trang không bị ô tìm kiếm ép hẹp: ở trang kết quả trên điện thoại, nút menu từng chỉ còn 20px (02/01/2027)."""
+        with open(os.path.join(SRC, "css", "components", "header.css"), encoding="utf-8") as fh:
+            self.assertRegex(fh.read(), r"\.hdr \.icon-btn\{[^}]*flex:none")
 
     def test_hidden_cards_are_never_reverted(self):
         """Phần tử ẩn theo cỡ màn hình không được bật lại bằng display:revert: giá trị đó trả thẻ <article> về

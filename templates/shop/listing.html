@@ -6,11 +6,15 @@
 {% block canonical_href %}{{ abs_url(request.path) }}{% if page > 1 %}?trang={{ page }}{% endif %}{% endblock %}
 {% block head %}
 {% if cat %}<script type="application/ld+json">{{ breadcrumb_ld([parent] if parent else [], title)|tojson }}</script>{% endif %}
+{# Hàng đầu: điện thoại 2 cột tải ngay 2 ảnh (eager bên dưới), màn rộng hơn 4 cột nạp trước thêm ảnh 3 và 4. Tải ngay cả 4 ảnh
+   trên điện thoại thì ảnh đầu bị chia đường truyền, về chậm khoảng 1 giây trên 4G chậm. Mốc 700px theo .grid trong card.css. #}
+{% for p in products[2:4] if p.image %}<link rel="preload" as="image" href="{{ thumb(p.image) }}" media="(min-width:701px)">
+{% endfor %}
 {% if ward %}
-<link rel="modulepreload" href="{{ asset('js/kitchen3d.js') }}">
-<link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/three.core.js') }}">
-<link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/three.module.js') }}">
-<link rel="modulepreload" href="{{ url_for('static', filename='vendor/three/addons/RoundedBoxGeometry.js') }}">
+<link rel="modulepreload" fetchpriority="low" href="{{ asset('js/kitchen3d.js') }}">
+<link rel="modulepreload" fetchpriority="low" href="{{ url_for('static', filename='vendor/three/three.core.js') }}">
+<link rel="modulepreload" fetchpriority="low" href="{{ url_for('static', filename='vendor/three/three.module.js') }}">
+<link rel="modulepreload" fetchpriority="low" href="{{ url_for('static', filename='vendor/three/addons/RoundedBoxGeometry.js') }}">
 {% endif %}
 {% endblock %}
 {% block main %}
@@ -81,7 +85,7 @@
     </div>
 
     {% if products %}
-      <div class="grid">{% for p in products %}{{ card(p, loop.index0, eager=loop.index <= 4) }}{% endfor %}</div>
+      <div class="grid">{% for p in products %}{{ card(p, loop.index0, eager=loop.index <= 2) }}{% endfor %}</div>
       {{ pager(page, pages) }}
     {% else %}
       <div class="empty">

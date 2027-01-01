@@ -2,7 +2,7 @@
 <article class="card rv">
   <a class="plate" href="{{ url_for('shop.product', slug=p.slug) }}" tabindex="-1" aria-hidden="true">
     {% if p.discount %}<span class="off">−{{ p.discount }}%</span>{% endif %}
-    {% if p.image %}<img src="{{ thumb(p.image) }}" alt="" {% if eager %}{% if i == 0 %}fetchpriority="high"{% endif %}{% else %}loading="lazy" {% endif %}decoding="async" width="520" height="520"{% if fill(p.image) %} style="{{ fill(p.image) }}"{% endif %}>{% endif %}
+    {% if p.image %}<img src="{{ thumb(p.image) }}" alt="" {% if eager %}{% if i == 0 %}fetchpriority="high" {% endif %}{% else %}loading="lazy" {% endif %}decoding="async" width="520" height="520"{% if fill(p.image) %} style="{{ fill(p.image) }}"{% endif %}>{% endif %}
   </a>
   {# macro nạp không kèm context: dùng config (biến chung của Flask), không có cfg #}
   {% if p.price and p.in_stock and p.type == 'simple' and not config.STATIC_SITE %}
