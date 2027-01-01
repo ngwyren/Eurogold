@@ -6,8 +6,8 @@ S = bpy.context.scene; S.render.engine = 'BLENDER_WORKBENCH'; S.render.resolutio
 S.display.shading.light = 'STUDIO'; S.display.shading.color_type = 'SINGLE'; S.display.shading.single_color = (0.8, 0.78, 0.74)
 S.display.shading.show_cavity = True; S.display.shading.show_shadows = True
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); S.collection.objects.link(cam); S.camera = cam
-groups = {'shirt': ['shirt_cloth', 'shirt_btn'], 'coat': ['coat_cloth', 'coat_btn'], 'shoe': ['shoe_upper', 'shoe_sole', 'shoe_lace']}
-views = {'shirt': [((0.25, -1.3, -0.35), (0, 0, -0.4)), ((1.1, -0.8, -0.3), (0, 0, -0.4))],
+groups = {'shirt': ['SM_shirt_cloth', 'SM_shirt_btn'], 'coat': ['SM_coat_cloth', 'SM_coat_btn'], 'shoe': ['SM_shoe_upper', 'SM_shoe_sole', 'SM_shoe_lace']}
+views = {'shirt': [((0.25, -1.3, -0.35), (0, 0, -0.4)), ((1.1, -0.8, -0.3), (0, 0, -0.4)), ((0.35, -0.45, 0.05), (0, 0, -0.1))],
          'coat': [((0.3, -1.6, -0.45), (0, 0, -0.5)), ((1.3, -0.9, -0.4), (0, 0, -0.5))],
          'shoe': [((0.3, -0.35, 0.22), (0, 0, 0.03)), ((0.35, 0.2, 0.25), (0, 0, 0.03))]}
 for g, names in groups.items():

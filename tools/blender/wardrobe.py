@@ -59,14 +59,14 @@ def weld(o, dist=1e-5):
     bm.to_mesh(o.data); bm.free(); o.data.update()
 
 
-def cloth_sim(o, pins, frames, bend=0.6, mass=0.15, self_dist=0.004):
+def cloth_sim(o, pins, frames, bend=0.6, mass=0.15, self_dist=0.004, collide=False):
     g = o.vertex_groups.new(name='pin')
     for i, w in pins.items(): g.add([i], w, 'REPLACE')
     md = o.modifiers.new('Cloth', 'CLOTH'); s = md.settings
     s.quality = 10; s.mass = mass; s.air_damping = 2
     s.tension_stiffness = s.compression_stiffness = 20; s.shear_stiffness = 8; s.bending_stiffness = bend
     s.vertex_group_mass = 'pin'; s.pin_stiffness = 1
-    c = md.collision_settings; c.use_collision = False; c.use_self_collision = True
+    c = md.collision_settings; c.use_collision = collide; c.distance_min = 0.003; c.use_self_collision = True
     c.self_distance_min = self_dist; c.self_friction = 6
     md.point_cache.frame_start, md.point_cache.frame_end = 1, frames + 2
     S.frame_start, S.frame_end = 1, frames + 2
@@ -82,6 +82,28 @@ def cloth_sim(o, pins, frames, bend=0.6, mass=0.15, self_dist=0.004):
 NECK = 0.062
 def ztop(x): return -0.061 - 0.229 * min(abs(x), 0.2)          # mặt trên tay móc gỗ (như kitchen3d.js: T, SH, NECK)
 def smoothstep(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
+HW, HH, HD = 0.16, 0.016, 0.014                                 # tay móc gỗ: dài, cao, dày (kitchen3d.js: rbox(0.16, 0.016, 0.014))
+HA = math.atan2(-0.04, 0.138) * 0.8                             # độ dốc vai móc, như kitchen3d.js
+HY = (-0.078 - 0.118) / 2 + 0.010                               # tâm tay móc theo chiều cao
+
+
+def hanger_collider():
+    """Hai tay móc gỗ đúng chỗ của kitchen3d.js, làm vật cản cho vải (không xuất ra): vai áo nằm vắt lên móc."""
+    out = []
+    for sd in (-1, 1):
+        a, cx = sd * HA, sd * HW / 2
+        vs = []
+        for x in (-HW / 2, HW / 2):
+            for y in (-HH / 2, HH / 2):
+                for z in (-HD / 2, HD / 2):
+                    vs.append((cx + x * math.cos(a) - y * math.sin(a), HY + x * math.sin(a) + y * math.cos(a), z))
+        f = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+        o = obj('UCX_hanger', vs, f)
+        b = o.modifiers.new('Bevel', 'BEVEL'); b.width = 0.005; b.segments = 3
+        bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='Bevel')
+        m = o.modifiers.new('Collision', 'COLLISION'); o.collision.thickness_outer = 0.003; o.collision.cloth_friction = 20
+        out.append(o)
+    return out
 
 
 def superellipse(n, a, b, e=2.6):
@@ -107,18 +129,23 @@ def garment(name, L, W, D, tail, sleeve_len, frames, bend=0.6):
             b = smoothstep(1 - (top - y) / 0.07)                    # gần vai: thân dẹt lại ôm tay móc
             dtop = 0.045 * math.sqrt(max(0, 1 - (x / NECK) ** 2)) if abs(x) < NECK else 0.0
             d = D + (dtop - D) * b
+            if j < R and NECK * 0.8 < abs(x) < HW + 0.008:
+                d = max(d, HD / 2 + 0.005)                          # bọc kín tay móc: không mỏng hơn bề dày gỗ
+            if j == R: y += 0.0075                                  # đường vai nằm trên mặt gỗ, không cắt qua
             r.append((x, y, d * uz))
         rings.append(r)
     verts, faces = tube(rings)
     body = obj(name, verts, faces)
     weld(body)
-    pins = {}
+    pins = {}                                                       # ghim vai giảm dần (cloth-sim: ghim cứng một nấc làm gãy nếp)
     for i, p in enumerate(body.data.vertices):
-        q = T(p.co); gap = ztop(q[0]) - q[1]
-        if gap < 0.004: pins[i] = 1.0
-        elif gap < 0.02: pins[i] = 0.6
+        q = T(p.co); gap = ztop(q[0]) + 0.0075 - q[1]
+        w = 1.0 if gap < 0.004 else 0.75 if gap < 0.016 else 0.35 if gap < 0.034 else 0
+        if w: pins[i] = w
     smooth(body)
-    cloth_sim(body, pins, frames, bend=bend)
+    cols = hanger_collider()
+    cloth_sim(body, pins, frames, bend=bend, collide=True)
+    for o in cols: bpy.data.objects.remove(o, do_unlink=True)
 
     parts = [body]
     for s in (-1, 1):                                               # tay áo: ống elip dẹt treo sát hông, đầu tròn khuất dưới vai
@@ -144,18 +171,23 @@ def garment(name, L, W, D, tail, sleeve_len, frames, bend=0.6):
 
 
 def collar(name, coat):
-    """Cổ áo: chân cổ đứng quanh lỗ cổ, lá cổ bẻ xuống và loe ra, hở ở giữa phía trước."""
-    y0 = ztop(0) - 0.006
-    gapa = 0.62 if coat else 0.32                                   # nửa góc hở phía trước (rad)
-    n, rings = 40, []
-    spec = ([(0.064, 0.05, y0), (0.066, 0.052, y0 + 0.03), (0.075, 0.062, y0 + 0.034),
-             (0.095, 0.085, y0 - 0.004), (0.11, 0.1, y0 - 0.05)] if coat else
-            [(0.063, 0.048, y0), (0.064, 0.049, y0 + 0.028), (0.07, 0.055, y0 + 0.032), (0.082, 0.068, y0 + 0.002)])
-    for a, b, y in spec:
+    """Cổ áo: chân cổ ôm cổ, sau cao trước thấp (theo độ dốc cổ); lá cổ bẻ xuống, hai đầu nhọn dài ra ở phía trước.
+    Áo khoác: lá cổ to, loe thành ve áo."""
+    gapa = 0.5 if coat else 0.2                                      # nửa góc hở phía trước (rad)
+    # (nới rộng a, nới sâu b, cao so với chân cổ) theo f = 1 ở giữa phía trước, 0 ở sau gáy
+    spec = ([lambda f: (0, 0, 0), lambda f: (0.002, 0.002, 0.032 - 0.01 * f), lambda f: (0.012, 0.012, 0.036 - 0.01 * f),
+             lambda f: (0.032, 0.03, -0.012 - 0.02 * f), lambda f: (0.05 + 0.02 * f ** 3, 0.045, -0.06 - 0.06 * f ** 3)] if coat else
+            [lambda f: (0, 0, 0), lambda f: (0.001, 0.001, 0.029 - 0.008 * f), lambda f: (0.006, 0.006, 0.033 - 0.008 * f),
+             lambda f: (0.02 + 0.014 * f ** 6, 0.02, -0.004 - 0.024 * f ** 6)])
+    n, rings = 48, []
+    for g in spec:
         r = []
         for k in range(n + 1):
-            t = gapa + (2 * math.pi - 2 * gapa) * k / n + math.pi / 2   # bắt đầu ở phía trước (+z), đi vòng ra sau
-            r.append((a * math.cos(t), y, b * math.sin(t) - 0.006))
+            ph = gapa + (2 * math.pi - 2 * gapa) * k / n                 # 0 = giữa phía trước (+z)
+            f = (1 + math.cos(ph)) / 2
+            da, db, dy = g(f)
+            y = ztop(0) + 0.004 - 0.016 * f + dy
+            r.append(((0.064 + da) * -math.sin(ph), y, (0.05 + db) * math.cos(ph) - 0.006))
         rings.append(r)
     verts, faces = [], []
     m = n + 1
@@ -163,7 +195,7 @@ def collar(name, coat):
     for j in range(len(rings) - 1):
         for k in range(n):
             a = j * m + k
-            faces.append((a, a + m, a + m + 1, a + 1))
+            faces.append((a, a + 1, a + m + 1, a + m))
     o = obj(name, verts, faces)
     sd = o.modifiers.new('S', 'SOLIDIFY'); sd.thickness = 0.003
     sb = o.modifiers.new('Sub', 'SUBSURF'); sb.levels = 1
@@ -201,12 +233,12 @@ def join(objs, name):
 
 
 shirt = garment('shirt', 0.62, 0.17, 0.085, 0.05, 0.48, 110)
-shirt_btn = buttons('shirt_btn', shirt[0], [(0, -0.15 - i * 0.092) for i in range(6)])
-shirt_c = join(shirt + [collar('shirt_collar', False)], 'shirt_cloth')
+shirt_btn = buttons('SM_shirt_btn', shirt[0], [(0, -0.15 - i * 0.092) for i in range(6)])
+shirt_c = join(shirt + [collar('shirt_collar', False)], 'SM_shirt_cloth')
 
 coat = garment('coat', 0.88, 0.185, 0.095, 0.012, 0.62, 120, bend=1.4)   # dạ áo khoác cứng hơn vải sơ mi
-coat_btn = buttons('coat_btn', coat[0], [(0.016, -0.35 - i * 0.12) for i in range(3)])
-coat_c = join(coat + [collar('coat_collar', True)], 'coat_cloth')
+coat_btn = buttons('SM_coat_btn', coat[0], [(0.016, -0.35 - i * 0.12) for i in range(3)])
+coat_c = join(coat + [collar('coat_collar', True)], 'SM_coat_cloth')
 
 
 # ───────────────────────────────── giày ─────────────────────────────────
@@ -252,7 +284,7 @@ def shoe():
             r.append((x * 1.0, y, z))
         rings.append(r)
     verts, faces = tube(rings)
-    up = obj('shoe_upper', verts, faces)
+    up = obj('SM_shoe_upper', verts, faces)
     weld(up, 1e-4)
     sb = up.modifiers.new('Sub', 'SUBSURF'); sb.levels = 1
     bpy.context.view_layer.objects.active = up; bpy.ops.object.modifier_apply(modifier='Sub')
@@ -292,7 +324,7 @@ def shoe():
     top = [e for e in r['geom'] if isinstance(e, bmesh.types.BMVert)]
     bmesh.ops.translate(bm, verts=top, vec=V((0, 0, 0.013)))
     bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.0022, segments=2, affect='EDGES')
-    me = bpy.data.meshes.new('shoe_sole'); bm.to_mesh(me); bm.free()
+    me = bpy.data.meshes.new('SM_shoe_sole'); bm.to_mesh(me); bm.free()
     sole = bpy.data.objects.new('shoe_sole', me); S.collection.objects.link(sole)
 
     # dây giày: năm đoạn vắt ngang mu, nằm trên mặt giày
@@ -315,7 +347,7 @@ def shoe():
         bpy.context.view_layer.objects.active = lo
         for o in bpy.context.selected_objects: o.select_set(False)
         lo.select_set(True); bpy.ops.object.convert(target='MESH')
-    lace = join(laces, 'shoe_lace')
+    lace = join(laces, 'SM_shoe_lace')
     return up, sole, lace
 
 

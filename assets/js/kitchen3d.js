@@ -1528,7 +1528,7 @@ function start(root, MODEL) {
       }
       // Mắc gỗ: hai nửa xuôi theo vai, móc thép ở giữa
       for (const s of [-1, 1]) {
-        const w = MODEL ? 0.17 : 0.205;             // áo Blender vai hẹp hơn: tay móc không lòi ra khỏi vai áo
+        const w = MODEL ? 0.16 : 0.205;             // khớp tay móc làm vật cản khi mô phỏng vải (wardrobe.py HW)
         const arm = at(rbox(w, 0.016, 0.014, hangerMat, 0.006), s * w / 2, (T + SH) / 2 + 0.006 + (MODEL ? 0.004 : 0), 0);
         arm.rotation.z = s * Math.atan2(SH - T, SHW - NECK) * 0.8; g.add(arm);
       }
