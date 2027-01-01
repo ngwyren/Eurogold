@@ -18,9 +18,11 @@
 
 /* Đầu trang nằm trên phần nền đen (tone.js gắn .on-dark): kính tối, chữ trắng, viền sáng mờ hơn */
 .hdr-in.glass{transition:background .35s var(--ease-out),color .35s var(--ease-out),box-shadow .35s var(--ease-out)}
-.hdr.on-dark .hdr-in.glass{--island-fg:var(--white);--island-soft:rgba(255,255,255,.1);--muted:var(--on-dark-muted);color:var(--white);
+.hdr.on-dark .hdr-in.glass{--island-fg:var(--white);--island-soft:rgba(255,255,255,.1);color:var(--white);
   background:rgba(26,26,28,.56);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),0 10px 30px -10px rgba(0,0,0,.55)}
+/* Đổi màu chữ gợi ý riêng cho ô nhập, không đổi --muted của cả thanh: hộp gợi ý nằm trong thanh nhưng nền vẫn trắng */
+.hdr.on-dark .search:focus-within input::placeholder{color:var(--on-dark-muted)}
 .hdr.on-dark .badge{background:var(--white);color:var(--night);box-shadow:0 0 0 2px var(--night-ring)}
 
 /* Trình duyệt không làm mờ được, hoặc người dùng tắt hiệu ứng trong suốt / cần tương phản cao: nền trắng đặc */

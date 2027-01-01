@@ -25,7 +25,7 @@
 .search .ico{position:absolute;left:11.5px;top:50%;width:17px;height:17px;transform:translateY(-50%);pointer-events:none}
 
 /* ── Hộp gợi ý dưới ô tìm kiếm ── */
-.suggest{position:absolute;right:-6px;top:calc(100% + 14px);width:min(440px,calc(100vw - 24px));background:var(--surface);
+.suggest{position:absolute;right:-6px;top:calc(100% + 14px);width:min(440px,calc(100vw - 24px));background:var(--surface);color:var(--fg);
   border-radius:calc(var(--r-sm) + 6px);corner-shape:var(--smooth);box-shadow:0 20px 50px rgba(0,0,0,.14);padding:6px;display:grid;gap:2px;max-height:70vh;overflow:auto;transform-origin:100% 0}
 .suggest.fx-out{transform:translateY(-6px) scale(.98)}             /* vào: rơi nhẹ từ ô tìm kiếm; ra: thu về */
 .suggest a{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px;border-radius:var(--r-sm);corner-shape:var(--smooth);font-size:14px}

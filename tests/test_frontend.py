@@ -83,6 +83,16 @@ class AssetsTest(StoreTest):
                 css = re.sub(r"(-webkit-)?mask(-image)?:[^;}]*", "", css)
                 self.assertEqual(re.findall(r"#[0-9a-fA-F]{3,8}\b", css), [], rel)
 
+    def test_suggestions_readable_on_dark_header(self):
+        """Hộp gợi ý tìm kiếm nền trắng nằm trong đầu trang; đầu trang đổi sang chữ trắng khi ở trên phần đen
+        (.on-dark) thì chữ trong hộp vẫn phải tối (lỗi chữ trắng trên nền trắng ở trang chủ, 01/01/2027)."""
+        def rule(name, selector):
+            with open(os.path.join(SRC, "css", "components", name), encoding="utf-8") as fh:
+                css = re.sub(r"/\*.*?\*/", "", fh.read(), flags=re.S)
+            return re.search(r"(?m)^" + re.escape(selector) + r"\{([^}]*)\}", css).group(1)
+        self.assertIn(";color:var(--fg);", rule("header.css", ".suggest"))
+        self.assertNotIn("--muted:", rule("glass.css", ".hdr.on-dark .hdr-in.glass"))
+
     def test_hidden_cards_are_never_reverted(self):
         """Phần tử ẩn theo cỡ màn hình không được bật lại bằng display:revert: giá trị đó trả thẻ <article> về
         display:block, thẻ mất lưới bên trong và ảnh hết vuông (lỗi ở lưới 3 cột, 20/12). Chia các khoảng bề rộng
