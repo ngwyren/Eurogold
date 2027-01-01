@@ -5,14 +5,19 @@ import { RoundedBoxGeometry } from '../vendor/three/addons/RoundedBoxGeometry.js
 const root = document.querySelector('[data-kitchen]');
 if (root) root.dataset.k3 = 'building';     // báo cho features/kitchen-wait.js: đang dựng, máy chậm cũng đừng hiện lưới ô thay thế
 const wardScene = root && (root.dataset.kitchen === 'tu-ao' || (/[?&]render\b/.test(location.search) && /[?&]scene=tu-ao\b/.test(location.search)));
-const modelsP = wardScene ? fetch(root.dataset.models || new URL('../models/tu-ao.bin', import.meta.url))
-  .then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null) : null;
-function models(buf) {                       // "EGM1", đầu JSON, rồi vị trí Int16 / pháp tuyến Int8 / chỉ số Uint16 (xem wardrobe.py)
-  if (!buf || new TextDecoder().decode(new Uint8Array(buf, 0, 4)) !== 'EGM1') return null;
+const modelsP = root ? Promise.race([
+  fetch((/[?&]scene=tu-ao\b/.test(location.search) ? null : root.dataset.models) || new URL(`../models/${wardScene ? 'tu-ao' : 'bep'}.bin`, import.meta.url))
+    .then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null),
+  new Promise(r => setTimeout(r, 6000, null)),
+]) : null;
+function models(buf) {                       // "EGM2", đầu JSON, rồi vị trí Int16 / pháp tuyến Int8 / chỉ số Uint16, ghi theo độ lệch (xem tools/blender/egm.py)
+  if (!buf || new TextDecoder().decode(new Uint8Array(buf, 0, 4)) !== 'EGM2') return null;
   const n = new DataView(buf).getUint32(4, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n)));
   const out = {};
   for (const [k, p] of Object.entries(head.parts)) {
-    const q = new Int16Array(buf, p.pos, p.v * 3), nn = new Int8Array(buf, p.nor, p.v * 4);
+    const q = new Int16Array(buf, p.pos, p.v * 3), nn = new Int8Array(buf, p.nor, p.v * 4), ix = new Uint16Array(buf, p.idx, p.i).slice();
+    for (let i = 3; i < q.length; i++) q[i] += q[i - 3];            // cộng dồn độ lệch, tự quay vòng 16 bit
+    for (let i = 1; i < ix.length; i++) ix[i] += ix[i - 1];
     const P = new Float32Array(p.v * 3), N = new Float32Array(p.v * 3);
     for (let i = 0; i < p.v; i++) for (let a = 0; a < 3; a++) {
       P[i * 3 + a] = p.min[a] + (q[i * 3 + a] + 32767) / 65534 * (p.max[a] - p.min[a]);
@@ -21,14 +26,14 @@ function models(buf) {                       // "EGM1", đầu JSON, rồi vị 
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(P, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
-    g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, p.idx, p.i).slice(), 1));
+    g.setIndex(new THREE.BufferAttribute(ix, 1));
     g.computeBoundingSphere();
     out[k] = g;
   }
   return out;
 }
 if (root) requestAnimationFrame(() => setTimeout(async () => {
-  try { await start(root, wardScene ? models(await modelsP) : null); } catch (e) { root.classList.remove('k3-on'); root.classList.add('k3-off'); throw e; }   // dựng hỏng giữa chừng: hiện lưới ô món
+  try { await start(root, models(await modelsP)); } catch (e) { root.classList.remove('k3-on'); root.classList.add('k3-off'); throw e; }   // dựng hỏng giữa chừng: hiện lưới ô món
 }, 0));
 
 let since = 0;
@@ -270,19 +275,48 @@ async function start(root, MODEL) {
     potLid: lathe([[0, 0.028], [0.03, 0.026], [0.07, 0.016], [0.099, 0.003], [0.102, 0], [0, 0]], 28),                                                   // nắp nồi: r 0.1
     bin: flat(new THREE.CylinderGeometry(Math.SQRT1_2, Math.SQRT1_2 * 0.86, 1, 4, 1, true).rotateY(Math.PI / 4)).translate(0, 0.5, 0),                   // thùng thuôn đáy, miệng 1 × 1, cao 1
   };
+  const BEP = WARD ? null : MODEL;                     // đồ bếp dựng trong Blender (kitchen.py), cùng cỡ gốc với các mẫu trên
   const C = { amber: '#b0742a', soy: '#2a211c', olive: '#77793f', red: '#8e3226', mustard: '#c59a33', cream: '#ece7da', kraft: '#b79a72', char: '#34363b',
-    sage: '#8fa58b', white: '#f1f0ec', pepper: '#40372f', pasta: '#d8bd80', blue: '#8a9fb3', anth: '#3d4046', tray: '#d0d3d8', black: '#1d1e21', lidRed: '#b23a2e' };
+    sage: '#8fa58b', white: '#f1f0ec', pepper: '#40372f', pasta: '#d8bd80', blue: '#8a9fb3', anth: '#3d4046', tray: '#d0d3d8', black: '#1d1e21', label: '#eceae4', lidRed: '#b23a2e' };
+  const PLASTIC = new Set([C.white, C.sage, C.blue, C.cream]);
+  const clear = (c, k) => (PLASTIC.has(c) ? c : `#${_c.set(c).lerp(new THREE.Color('#aab2ae'), k).getHexString()}`);
   const kit = () => {
     const gloss = [], matte = [], ware = [], china = [];
     const k = {
       jar(x, y, z, r, h, c, lid = C.white) {
         const s = r / 0.03;
+        if (BEP) {
+          const o = { s: [s, h / 0.1, s] };
+          gloss.push(part(BEP.jar_fill, x, y, z, { ...o, c }), part(BEP.jar_neck, x, y, z, { ...o, c: clear(c, 0.6) }), part(BEP.jar_lid, x, y + h * 0.925, z, { s: [s, 1, s], c: lid }));
+          if (c !== C.white) matte.push(part(BEP.jar_label, x, y, z, { ...o, c: C.label }), part(BEP.jar_line, x, y, z, { ...o, c: C.black }));
+          return k;
+        }
         gloss.push(part(G.jar, x, y, z, { s: [s, h / 0.1, s], c }), part(G.lid, x, y + h - 0.004, z, { s: [s, 1, s], c: lid }));
         return k;
       },
       bottle(x, y, z, r, h, c, cap = C.black) {
         const s = r / 0.03;
+        if (BEP) {
+          const o = { s: [s, h / 0.236, s] };
+          gloss.push(part(BEP.bottle_fill, x, y, z, { ...o, c }), part(BEP.bottle_neck, x, y, z, { ...o, c: clear(c, 0.35) }), part(BEP.bottle_cap, x, y + h * 0.926, z, { s: [s, 1, s], c: cap }));
+          matte.push(part(BEP.bottle_label, x, y, z, { ...o, c: C.label }), part(BEP.bottle_line, x, y, z, { ...o, c: C.black }));
+          return k;
+        }
         gloss.push(part(G.bottle, x, y, z, { s: [s, h / 0.236, s], c }), part(G.cap, x, y + h - 0.004, z, { s: [s, 1, s], c: cap }));
+        return k;
+      },
+      spray(x, y, z, h, c, head = C.white, ry = 0) {
+        if (!BEP) return k.bottle(x, y, z, 0.036, h, c, head);
+        const o = { s: h / 0.25, ry };
+        gloss.push(part(BEP.spray_body, x, y, z, { ...o, c }), part(BEP.spray_head, x, y, z, { ...o, c: head }));
+        matte.push(part(BEP.spray_label, x, y, z, { ...o, c: c === C.white ? C.black : C.label }));
+        return k;
+      },
+      pump(x, y, z, h, c, head = C.white, ry = 0) {
+        if (!BEP) return k.bottle(x, y, z, 0.036, h, c, head);
+        const o = { s: h / 0.19, ry };
+        gloss.push(part(BEP.pump_body, x, y, z, { ...o, c }), part(BEP.pump_head, x, y, z, { ...o, c: head }));
+        matte.push(part(BEP.pump_label, x, y, z, { ...o, c: c === C.white ? C.black : C.label }));
         return k;
       },
       box(x, y, z, w, h, d, c, ry = 0) { matte.push(part(G.box, x, y, z, { s: [w, h, d], c, ry })); return k; },
@@ -295,9 +329,18 @@ async function start(root, MODEL) {
       },
       plate(x, y, z, r, rot = {}) { china.push(part(G.plate, x, y, z, { s: r / 0.1, ...rot })); return k; },
       bowl(x, y, z, r, rot = {}) { china.push(part(G.bowl, x, y, z, { s: r / 0.075, ...rot })); return k; },
-      cup(x, y, z, rot = {}) { china.push(part(G.cup, x, y, z, rot)); return k; },
+      cup(x, y, z, rot = {}) { china.push(part(BEP ? BEP.cup : G.cup, x, y, z, { ry: -0.7, ...rot })); return k; },   // ry: hướng quai
       pot(x, y, z, r, h, lid = true) {
         const s = r / 0.1;
+        if (BEP) {                                     // đáy ba lớp, miệng loe, quai thép uốn, nắp vòm
+          ware.push(part(BEP.pot, x, y, z, { s: [s, h / 0.1, s] }));
+          for (const side of [0, Math.PI]) ware.push(part(BEP.pot_ear, x + (side ? -1 : 1) * r * 0.995, y + h - 0.024, z, { ry: side }));
+          if (lid) {
+            ware.push(part(BEP.pot_lid, x, y + h + 0.0005, z, { s }));
+            matte.push(part(BEP.pot_knob, x, y + h + 0.0005 + 0.0266 * s, z, { c: C.black }));
+          }
+          return k;
+        }
         ware.push(part(G.pot, x, y, z, { s: [s, h / 0.1, s] }));
         for (const side of [-1, 1]) matte.push(part(G.box, x + side * (r + 0.014), y + h - 0.03, z, { s: [0.03, 0.01, 0.055], c: C.black }));
         if (lid) {
@@ -308,6 +351,12 @@ async function start(root, MODEL) {
       },
       pan(x, y, z, r) {
         const s = r / 0.1;
+        if (BEP) {                                     // thành xoè, lòng chống dính đen, cán cong vươn qua miệng
+          const gy = y + 0.0458 * (s - 1), gz = z - r * 0.965;
+          ware.push(part(BEP.pan, x, y, z, { s }), part(BEP.pan_arm, x, gy, gz));
+          matte.push(part(BEP.pan_in, x, y, z, { s, c: C.black }), part(BEP.pan_grip, x, gy, gz, { c: C.black }));
+          return k;
+        }
         ware.push(part(G.pot, x, y, z, { s: [s, 0.45, s] }));
         matte.push(part(G.box, x, y + 0.03, z - r - 0.075, { s: [0.024, 0.012, 0.15], c: C.black }));
         return k;
@@ -457,29 +506,48 @@ async function start(root, MODEL) {
       strip(0.84, 0.08, shelfAO, 1.85, y + 0.04, 0.0208, 0, Math.PI);
     }
   }
-  const jar = at(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.18, 24), M.steelDark), 2.1, 2.05, 0.2);
+  const jar = at(new THREE.Mesh(BEP ? BEP.canister : new THREE.CylinderGeometry(0.045, 0.045, 0.18, 24).translate(0, 0.09, 0), M.steelDark), 2.13, 1.96, 0.19);
   jar.castShadow = true; kitchen.add(jar);
 
   await rest();
   {
-    const board = at(rbox(0.32, 0.42, 0.022, M.wood, 0.02), 1.62, BASE_TOP + 0.04 + 0.21, 0.05);
+    const slab = (key, w, h, d) => {
+      if (!BEP) return rbox(w, h, d, M.wood, 0.02);
+      const g = BEP[key], q = g.attributes.position, uv = new Float32Array(q.count * 2);
+      for (let i = 0; i < q.count; i++) { uv[i * 2] = q.getX(i) / w + 0.5; uv[i * 2 + 1] = q.getY(i) / h + 0.5; }
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      return new THREE.Mesh(g, M.wood);
+    };
+    const board = at(slab('board_a', 0.32, 0.42, 0.022), 1.62, BASE_TOP + 0.04 + 0.21, 0.05);
     board.rotation.x = -0.12;
-    const board2 = at(rbox(0.24, 0.32, 0.02, M.wood, 0.02), 1.84, BASE_TOP + 0.04 + 0.16, 0.06);
+    const board2 = at(slab('board_b', 0.24, 0.32, 0.02), 1.84, BASE_TOP + 0.04 + 0.16, 0.06);
     board2.rotation.x = -0.1;
     const kettle = new THREE.Group();
-    kettle.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.16, 32), M.steel), 0, 0.08, 0));
-    kettle.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.075, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.steel), 0, 0.16, 0));
-    kettle.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.008, 8, 24, Math.PI), M.front), 0, 0.2, 0));
+    if (BEP) {                                         // ấm cổ ngỗng: thân thép, quai và đế đen
+      kettle.add(new THREE.Mesh(BEP.kettle_steel, M.steel), new THREE.Mesh(BEP.kettle_black, M.front));
+      kettle.rotation.y = 2.55;
+    } else {
+      kettle.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.16, 32), M.steel), 0, 0.08, 0));
+      kettle.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.075, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.steel), 0, 0.16, 0));
+      kettle.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.008, 8, 24, Math.PI), M.front), 0, 0.2, 0));
+    }
     kettle.position.set(1.95, BASE_TOP + 0.04, 0.3);
     const plant = new THREE.Group();
-    plant.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.055, 0.13, 28), M.pot), 0, 0.065, 0));
-    for (let i = 0; i < 7; i++) {
-      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), M.leaf);
-      const a = i / 7 * Math.PI * 2;
-      leaf.scale.set(0.55, 1.5, 0.35);
-      leaf.position.set(Math.cos(a) * 0.04, 0.2 + (i % 3) * 0.025, Math.sin(a) * 0.04);
-      leaf.rotation.set(Math.sin(a) * 0.5, a, Math.cos(a) * 0.5);
-      plant.add(leaf);
+    if (BEP) {                                         // cây đa búp đỏ: chậu sứ, đất, ba thân, lá dày bóng; lá non sáng hơn
+      const leaf = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.45, clearcoat: 0.3, clearcoatRoughness: 0.35, side: THREE.DoubleSide });
+      plant.add(new THREE.Mesh(BEP.plant_pot, M.china), new THREE.Mesh(BEP.plant_soil, new THREE.MeshStandardMaterial({ color: '#2a211b', roughness: 1 })),
+        new THREE.Mesh(BEP.plant_stem, new THREE.MeshStandardMaterial({ color: '#5a4a38', roughness: 0.8 })),
+        new THREE.Mesh(BEP.plant_leaf_a, leaf('#1f4a2b')), new THREE.Mesh(BEP.plant_leaf_b, leaf('#4f7a35')));
+    } else {
+      plant.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.055, 0.13, 28), M.pot), 0, 0.065, 0));
+      for (let i = 0; i < 7; i++) {
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), M.leaf);
+        const a = i / 7 * Math.PI * 2;
+        leaf.scale.set(0.55, 1.5, 0.35);
+        leaf.position.set(Math.cos(a) * 0.04, 0.2 + (i % 3) * 0.025, Math.sin(a) * 0.04);
+        leaf.rotation.set(Math.sin(a) * 0.5, a, Math.cos(a) * 0.5);
+        plant.add(leaf);
+      }
     }
     plant.position.set(2.72, BASE_TOP + 0.04, 0.2);
     [board, board2, kettle, plant].forEach(o => { o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); kitchen.add(o); });
@@ -825,7 +893,7 @@ async function start(root, MODEL) {
     const hinge = at(new THREE.Group(), x, BASE_Y, FRONT_Z);
     const f = at(front(w, h), 0, h / 2, 0);
     hinge.add(f, at(rbox(w - 0.07, h - 0.09, 0.008, tubMat, 0.002), 0, h / 2, -0.014));   // lòng cánh bằng thép
-    kitchen.add(hinge);
+    kitchen.add(hinge, at(rbox(w, 0.026, 0.012, M.body, 0.002), x, BASE_TOP - 0.013, 0.578));   // thanh giằng: che thân máy sáng màu lộ qua khe dưới mặt đá
     const lower = at(new THREE.Group(), x, BASE_Y + 0.12, 0.3);
     const kl = kit();
     [-0.2, -0.12, -0.04, 0.04, 0.12, 0.2].forEach(dx => kl.plate(dx, 0.105, 0.02, 0.1, { rx: HALF, ry: 0.95, order: 'YXZ' }));   // đĩa dựng, xoay nghiêng để thấy mặt đĩa
@@ -866,17 +934,23 @@ async function start(root, MODEL) {
     const grate = at(new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.004, 8, 40), M.steel), x, FLOOR_Y + 0.001, SINK.z - 0.02);
     grate.rotation.x = HALF;
     kitchen.add(hole, grate);
-    const spout = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.26, 0), new THREE.Vector3(0, 0.36, 0.06),
-      new THREE.Vector3(0, 0.34, 0.16), new THREE.Vector3(0, 0.27, 0.19),
-    ]);
-    const faucet = at(new THREE.Mesh(new THREE.TubeGeometry(spout, 40, 0.012, 12), M.steel), x, BASE_TOP + 0.04, 0.1);
-    faucet.castShadow = true;
-    kitchen.add(faucet);
-    kitchen.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.03, 24), M.steel), x, BASE_TOP + 0.055, 0.1));
-    const lever = at(new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.07, 10), M.steel), x + 0.045, BASE_TOP + 0.12, 0.1);   // cần gạt nước
-    lever.rotation.z = -1.1;
-    kitchen.add(lever);
+    if (BEP) {                                         // vòi cổ ngỗng: chân đế, thân dày, cần gạt, đầu phun (miệng nước cùng chỗ với vòi cũ)
+      const faucet = at(new THREE.Mesh(BEP.faucet, M.steel), x, BASE_TOP + 0.04, 0.1);
+      faucet.castShadow = faucet.receiveShadow = true;
+      kitchen.add(faucet);
+    } else {
+      const spout = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.26, 0), new THREE.Vector3(0, 0.36, 0.06),
+        new THREE.Vector3(0, 0.34, 0.16), new THREE.Vector3(0, 0.27, 0.19),
+      ]);
+      const faucet = at(new THREE.Mesh(new THREE.TubeGeometry(spout, 40, 0.012, 12), M.steel), x, BASE_TOP + 0.04, 0.1);
+      faucet.castShadow = true;
+      kitchen.add(faucet);
+      kitchen.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.03, 24), M.steel), x, BASE_TOP + 0.055, 0.1));
+      const lever = at(new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.07, 10), M.steel), x + 0.045, BASE_TOP + 0.12, 0.1);   // cần gạt nước
+      lever.rotation.z = -1.1;
+      kitchen.add(lever);
+    }
     const SPOUT_Y = BASE_TOP + 0.04 + 0.27 - 0.012, FALL = SPOUT_Y - FLOOR_Y;
     const waterMat = new THREE.MeshPhysicalMaterial({ color: '#dcebff', roughness: 0.04, transparent: true, opacity: 0, depthWrite: false });
     const waterGeo = new THREE.CylinderGeometry(0.0075, 0.005, FALL, 14, 1, true);
@@ -908,18 +982,19 @@ async function start(root, MODEL) {
     const left = at(new THREE.Group(), x - w / 2, BASE_Y + h / 2, FRONT_Z);
     const right = at(new THREE.Group(), x + w / 2, BASE_Y + h / 2, FRONT_Z);
     const fl = at(front(w / 2, h), w / 4, 0, 0), fr = at(front(w / 2, h), -w / 4, 0, 0);
-    left.add(fl); right.add(fr);
+    left.add(fl, at(rbox(0.016, h - 0.01, 0.005, M.body, 0.001), w / 2 - 0.001, 0, -0.0135)); right.add(fr);   // nẹp sau mép cánh trái: che khe giữa hai cánh
+    kitchen.add(at(rbox(w, 0.026, 0.012, M.body, 0.002), x, BASE_TOP - 0.013, 0.578));                       // thanh giằng trước chậu
     kitchen.add(left, right);
     const RW = 0.28, RD = 0.42, rack = at(new THREE.Group(), x - 0.2, BASE_Y + 0.03, 0.3), k = kit(), frame = [];
     for (const px of [-RW / 2, RW / 2]) for (const pz of [-RD / 2, RD / 2]) frame.push(rodY(0.4, px, 0, pz, 0.005));
     frame.push(rodX(RW, 0, 0.4, RD / 2, 0.005), rodX(RW, 0, 0.4, -RD / 2, 0.005));                           // tay kéo trên cùng
     rack.add(merged(frame, M.steel), basket(RW, RD, 0.085, { tray: C.white, lip: 0.04 }), at(basket(RW, RD, 0.085, { tray: C.white, lip: 0.04 }), 0, 0.27, 0));
-    k.bottle(-0.075, 0.006, 0.12, 0.04, 0.24, C.sage, C.white).bottle(0.07, 0.006, 0.12, 0.04, 0.22, C.white, C.blue)
-      .bottle(-0.075, 0.006, -0.02, 0.036, 0.25, C.blue, C.white).jar(0.07, 0.006, -0.03, 0.05, 0.16, C.white, C.blue)
-      .bottle(-0.07, 0.006, -0.14, 0.04, 0.23, C.white, C.sage).bottle(0.07, 0.006, -0.15, 0.036, 0.24, C.mustard, C.black)
-      .bottle(-0.075, 0.276, 0.12, 0.034, 0.2, C.white, C.sage).jar(0.065, 0.276, 0.12, 0.04, 0.12, C.sage, C.white)
+    k.spray(-0.075, 0.006, 0.12, 0.245, C.sage, C.white, 0.35).pump(0.07, 0.006, 0.12, 0.215, C.white, C.black, -0.3)
+      .spray(-0.075, 0.006, -0.02, 0.25, C.blue, C.white, 0.2).jar(0.07, 0.006, -0.03, 0.05, 0.16, C.white, C.blue)
+      .bottle(-0.07, 0.006, -0.14, 0.04, 0.23, C.white, C.sage).bottle(0.07, 0.006, -0.15, 0.036, 0.24, C.sage, C.black)
+      .spray(-0.075, 0.276, 0.12, 0.215, C.white, C.black, 0.3).pump(0.065, 0.276, 0.12, 0.17, C.sage, C.white, -0.35)
       .box(-0.07, 0.276, -0.02, 0.1, 0.035, 0.07, C.mustard).box(-0.07, 0.311, -0.02, 0.1, 0.03, 0.07, C.sage)
-      .bottle(0.07, 0.276, -0.03, 0.034, 0.21, C.blue, C.black).jar(-0.07, 0.276, -0.15, 0.04, 0.13, C.white, C.tray).bottle(0.07, 0.276, -0.15, 0.032, 0.19, C.cream, C.white);
+      .spray(0.07, 0.276, -0.03, 0.21, C.blue, C.white, -0.2).jar(-0.07, 0.276, -0.15, 0.04, 0.13, C.white, C.tray).bottle(0.07, 0.276, -0.15, 0.032, 0.19, C.cream, C.white);
     rack.add(k.build());
     kitchen.add(rack);
     zone('bottle', {
@@ -1012,7 +1087,7 @@ async function start(root, MODEL) {
     [-0.3, 0.03].forEach((y, tier) => {
       rack.add(at(basket(RW, RD, 0.08, { tray: C.anth, lip: 0.035 }), 0, y, 0));
       const py = y + 0.006;
-      if (tier === 0) k.pot(-0.11, py, 0.04, 0.1, 0.12).pot(0.13, py, 0.07, 0.08, 0.09).pot(0.12, py, -0.11, 0.075, 0.07, false).pan(-0.1, py, -0.12, 0.08);
+      if (tier === 0) k.pot(-0.11, py, 0.065, 0.1, 0.12).pot(0.13, py, 0.07, 0.08, 0.09).pot(0.12, py, -0.11, 0.075, 0.07, false).pot(-0.1, py, -0.12, 0.065, 0.075);
       else {
         [C.pasta, C.red, C.mustard].forEach((c, i) => k.jar(-0.17 + i * 0.085, py, 0.1, 0.04, 0.16, c, C.black));
         [C.kraft, C.cream, C.char].forEach((c, i) => k.box(-0.16 + i * 0.1, py, -0.08, 0.085, 0.2 - i * 0.025, 0.14, c));
@@ -1088,7 +1163,7 @@ async function start(root, MODEL) {
     mech(0);
     for (let i = 0; i < 13; i++) k.plate(-0.3 + i * 0.05, 0.33 + 0.076, 0, 0.068, { rx: HALF, ry: 1.1, order: 'YXZ' });
     [-0.3, -0.15, 0, 0.15].forEach(dx => k.bowl(dx, 0.03 + 0.058, 0.01, 0.07, { rx: Math.PI }));
-    [0.27, 0.34].forEach(dx => k.cup(dx, 0.03 + 0.088, 0.02, { rx: Math.PI }));
+    [0.262, 0.35].forEach(dx => k.cup(dx, 0.03 + 0.088, 0.01, { rx: Math.PI, ry: HALF }));       // quai chĩa ra trước
     rack.add(k.build());
     kitchen.add(rack);
     zone('bowl', {
@@ -1211,7 +1286,7 @@ async function start(root, MODEL) {
     door.add(merged(moving, black), merged(hollow, M.matte), merged(doorScrews, M.steel));
     kitchen.add(at(rbox(w - 0.03, 0.016, 0.3, M.body, 0.002), x, cy - 0.04, 0.17));
     const k = kit();
-    k.cup(x - 0.1, cy - 0.032, 0.17).cup(x - 0.02, cy - 0.032, 0.2).cup(x + 0.08, cy - 0.032, 0.16).bowl(x - 0.06, UP_Y + 0.02, 0.17, 0.07).bowl(x - 0.06, UP_Y + 0.038, 0.17, 0.07);
+    k.cup(x - 0.115, cy - 0.032, 0.17, { ry: -0.95 }).cup(x - 0.015, cy - 0.032, 0.2, { ry: -0.8 }).cup(x + 0.085, cy - 0.032, 0.16, { ry: -1.05 }).bowl(x - 0.06, UP_Y + 0.02, 0.17, 0.07).bowl(x - 0.06, UP_Y + 0.038, 0.17, 0.07);
     kitchen.add(k.build());
     zone('hinge', {
       hit: [x - w / 2, UP_Y, x + w / 2, UP_TOP, UP_Z + 0.02],
@@ -1229,14 +1304,20 @@ async function start(root, MODEL) {
       wires.push(rodZ(0.28, rx + d, ry, 0.18));
       for (const z of [0.05, 0.31]) wires.push(rodY(0.03, rx + d, ry, z));
     }
-    const glass = lathe([[0, 0], [0.034, 0], [0.034, 0.003], [0.005, 0.007], [0.004, 0.085], [0.022, 0.096], [0.04, 0.13], [0.042, 0.168], [0.037, 0.2], [0, 0.2]], 24);
+    const glass = BEP ? BEP.wine : lathe([[0, 0], [0.034, 0], [0.034, 0.003], [0.005, 0.007], [0.004, 0.085], [0.022, 0.096], [0.04, 0.13], [0.042, 0.168], [0.037, 0.2], [0, 0.2]], 24);
     for (const rx of rails) for (const z of [0.14, 0.26]) glasses.push(part(glass, rx, ry - 0.004, z, { rx: Math.PI }));
     const ring = new THREE.TorusGeometry(0.036, 0.003, 6, 28);
     for (const rx of [2.06, 2.15]) for (const z of [0.12, 0.24]) {
       wires.push(part(ring, rx, gy - 0.07, z, { rx: HALF }), rodY(0.07, rx + 0.036, gy - 0.07, z));
-      cups.push(part(lathe([[0, 0], [0.03, 0], [0.033, 0.1], [0, 0.1]], 20), rx, gy - 0.02, z, { rx: Math.PI }));
+      cups.push(part(BEP ? BEP.tumbler : lathe([[0, 0], [0.03, 0], [0.033, 0.1], [0, 0.1]], 20), rx, gy - 0.02, z, { rx: Math.PI }));
     }
     const glassMat = new THREE.MeshPhysicalMaterial({ color: '#e6edf3', roughness: 0.04, clearcoat: 1, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide });
+    if (BEP) glassMat.onBeforeCompile = sh => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
+        float edge = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));
+        diffuseColor.a = clamp(0.07 + 0.55 * edge * edge * edge + 0.7 * max(totalSpecular.r, max(totalSpecular.g, totalSpecular.b)), 0.0, 0.9);
+        #include <opaque_fragment>`);
+    };
     rack.add(merged(wires, M.steel), merged(glasses.concat(cups), glassMat));
     rack.children[1].castShadow = false;
     kitchen.add(rack);
@@ -1680,6 +1761,7 @@ async function start(root, MODEL) {
   }
 
   await rest();
+  const inside = [];                                   // đồ nằm trong tủ kín: [{ of: các món mà mở ra thì thấy chúng, list: lưới }], xem tick()
   {
     const top = WARD ? scene : kitchen;
     const all = [], moved = new Set();
@@ -1690,7 +1772,8 @@ async function start(root, MODEL) {
     top.traverseVisible(o => all.push([o, pose(o)]));
     for (const z of zones.values()) {
       await rest();
-      for (const t of [0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1]) { z.open(t); for (const [o, a] of all) if (!same(o, a)) moved.add(o); }
+      z.movers = new Set();
+      for (const t of [0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1]) { z.open(t); for (const [o, a] of all) if (!same(o, a)) { moved.add(o); z.movers.add(o); } }
       z.open(0);
     }
     top.updateMatrixWorld(true);
@@ -1737,6 +1820,14 @@ async function start(root, MODEL) {
     }
     await rest();
     for (const o of dead) o.removeFromParent();
+    if (!WARD) {
+      const goods = new Set([M.gloss, M.matte, M.ware, M.china]), pair = { cutlery: 'pots', pots: 'cutlery' };
+      for (const z of zones.values()) {
+        const list = new Set();
+        for (const m of z.movers) m.traverse(o => { if (o.isMesh && goods.has(o.material)) list.add(o); });
+        if (list.size) inside.push({ of: [z, zones.get(pair[z.key])].filter(Boolean), list: [...list] });
+      }
+    }
   }
 
   await rest();
@@ -1995,6 +2086,7 @@ async function start(root, MODEL) {
       } else z.t = z.goal;
       z.open(z.t);
     }
+    for (const g of inside) { const on = !shownOnce || g.of.some(z => z.t > 0); for (const m of g.list) m.visible = on; }
 
     const goalCard = active ? 1 : 0;
     if (Math.abs(cardState.t - goalCard) > 1e-3) { cardState.t = approach(cardState.t, goalCard, active ? 7 : 12, dt); moving = true; }
