@@ -118,6 +118,17 @@
   };
 })();
 
+EG.feature("first-row", function () {
+  var grid = EG.$(".grid.hold");
+  if (!grid) return;
+  var release = function () { grid.classList.remove("hold"); removeEventListener("scroll", release); };
+  var wait = EG.$$("img:not([loading])", grid).filter(function (im) { return !im.complete; }), left = wait.length;
+  if (!left) return release();
+  var done = function () { if (!--left) release(); };
+  wait.forEach(function (im) { im.addEventListener("load", done, { once: true }); im.addEventListener("error", done, { once: true }); });
+  addEventListener("scroll", release, { passive: true });
+});
+
 EG.feature("menu", function () {
   var btn = EG.$("#megaBtn"), menu = EG.$("#mega");
   if (!btn || !menu) return;
