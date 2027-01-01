@@ -9,14 +9,16 @@ lót trong, đế và dây buộc.
 
 Toạ độ trong file này là toạ độ three.js (y lên trên, mặt trước áo / mũi giày quay về +z), mét. Hàm B() đổi sang Blender.
 
-File .bin: "EGM1", uint32 độ dài đầu, đầu JSON {parts: {tên: {v, i, min, max, pos, nor, idx}}}, rồi từng khối:
+File .bin (ghi bằng egm.py): "EGM2", uint32 độ dài đầu, đầu JSON {parts: {tên: {v, i, min, max, pos, nor, idx}}}, rồi từng khối:
 vị trí Int16 (chuẩn hoá theo hộp min..max), pháp tuyến Int8 x4, chỉ số tam giác Uint16. Mọi khối căn theo 4 byte.
 """
 import array, hashlib, subprocess, tempfile
-import bpy, bmesh, json, math, os, struct, sys
+import bpy, bmesh, math, os, struct, sys
 from mathutils import Vector as V, noise
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import barycentric_transform
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from egm import B, T, tris, write
 
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = ARGS[0] if ARGS else 'static/models/tu-ao.bin'
@@ -25,10 +27,6 @@ BLEND = ARGS[1] if len(ARGS) > 1 else None
 bpy.ops.wm.read_homefile(use_empty=True)
 S = bpy.context.scene
 S.gravity = (0, 0, -9.81)
-
-
-def B(p): return (p[0], -p[2], p[1])                 # three.js -> Blender
-def T(p): return (p[0], p[2], -p[1])                 # Blender -> three.js
 
 
 def obj(name, verts, faces):
@@ -663,25 +661,6 @@ for o in (fold_a, fold_b): retopo(o, 380)
 retopo(bag_body, 560)
 
 
-def tris(o, sharp=None, mat=None):
-    """Tam giác của o (toạ độ three.js); sharp: góc (độ) tách cạnh cứng; mat: chỉ lấy mặt có vật liệu này."""
-    bm = bmesh.new(); bm.from_mesh(o.data)
-    bm.transform(o.matrix_world)
-    if mat is not None:
-        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index != mat], context='FACES')
-    if sharp:
-        bmesh.ops.split_edges(bm, edges=[e for e in bm.edges if e.is_manifold and e.calc_face_angle(0) > math.radians(sharp)])
-    bmesh.ops.triangulate(bm, faces=bm.faces)
-    bm.normal_update()
-    bm.verts.index_update()
-    P = [T(v.co) for v in bm.verts]
-    lay = bm.verts.layers.float_vector.get('nrm')                       # pháp tuyến của lưới dày (retopo); miếng may đắp: của chính nó
-    N = [T(v[lay]) if lay and v[lay].length > 0.5 else T(v.normal) for v in bm.verts]
-    I = [v.index for f in bm.faces for v in f.verts]
-    bm.free()
-    return P, N, I
-
-
 parts = {
     'shirt': tris(shirt_c), 'shirt_btn': tris(shirt_btn, 50),
     'coat': tris(coat_c), 'coat_btn': tris(coat_btn, 50),
@@ -692,31 +671,7 @@ parts = {
     'bag_body': tris(bag_body), 'bag_trim': tris(bag_trim), 'bag_handle': tris(bag_handle), 'bag_metal': tris(bag_metal, 50),
 }
 
-head, blocks, off = {'parts': {}}, [], 0
-for name, (P, N, I) in parts.items():
-    assert len(P) < 65536, name
-    lo = [min(p[a] for p in P) for a in range(3)]; hi = [max(p[a] for p in P) for a in range(3)]
-    q = b''.join(struct.pack('<3h', *[round(((p[a] - lo[a]) / ((hi[a] - lo[a]) or 1)) * 65534 - 32767) for a in range(3)]) for p in P)
-    n = b''.join(struct.pack('<4b', *[max(-127, min(127, round(c * 127))) for c in nn], 0) for nn in N)
-    ix = struct.pack('<%dH' % len(I), *I)
-    ent = {'v': len(P), 'i': len(I), 'min': [round(c, 6) for c in lo], 'max': [round(c, 6) for c in hi]}
-    for key, data in (('pos', q), ('nor', n), ('idx', ix)):
-        data += b'\0' * (-len(data) % 4)
-        ent[key] = off; blocks.append(data); off += len(data)
-    head['parts'][name] = ent
-
-size = len(json.dumps(head, separators=(',', ':'))) + 96                # chừa chỗ: số offset dài thêm khi cộng base
-size += -(8 + size) % 4
-base = 8 + size
-for e in head['parts'].values():
-    for key in ('pos', 'nor', 'idx'): e[key] += base
-hj = json.dumps(head, separators=(',', ':')).encode()
-assert len(hj) <= size
-hj += b' ' * (size - len(hj))
-os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
-with open(OUT, 'wb') as f:
-    f.write(b'EGM1' + struct.pack('<I', len(hj)) + hj + b''.join(blocks))
-print('ghi', OUT, os.path.getsize(OUT), 'byte;', {k: v['v'] for k, v in head['parts'].items()})
+write(OUT, parts)
 if BLEND:
     os.makedirs(os.path.dirname(os.path.abspath(BLEND)), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(BLEND))

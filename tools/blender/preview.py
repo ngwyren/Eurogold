@@ -1,4 +1,5 @@
-"""Render nhanh (Workbench) các món trong blender/tu-ao.blend để soát dáng: ... -b blender/tu-ao.blend -P tools/blender/preview.py -- renders/bl"""
+"""Render nhanh (Workbench) các món trong blender/tu-ao.blend hoặc blender/bep.blend để soát dáng:
+... -b blender/tu-ao.blend -P tools/blender/preview.py -- renders/bl [món…]"""
 import bpy, sys, math, os
 from mathutils import Vector as V
 out = sys.argv[sys.argv.index('--') + 1]; os.makedirs(out, exist_ok=True)
@@ -12,6 +13,20 @@ views = {'shirt': [((0.25, -1.3, -0.35), (0, 0, -0.4)), ((1.1, -0.8, -0.3), (0, 
          'shoe': [((0.3, -0.35, 0.22), (0, 0, 0.03)), ((0.35, 0.2, 0.25), (0, 0, 0.03))],
          'trouser': [((0.45, -0.55, 0.1), (0, 0, -0.1))], 'fold': [((0.3, -0.45, 0.3), (0, 0, 0))], 'bag': [((0.4, -0.6, 0.35), (0, 0, 0.13))]}
 only = sys.argv[sys.argv.index('--') + 2:]                       # vd: -- renders/bl shirt coat
+kit = {}                                                          # bep.blend (kitchen.py): mỗi nhóm tự canh khung theo cỡ món
+for o in S.objects:
+    if o.get('nhom'): kit.setdefault(o['nhom'], []).append(o)
+if kit: groups = {}
+for g, os_ in kit.items():
+    if only and g not in only: continue
+    for o in S.objects:
+        if o.type == 'MESH': o.hide_render = o not in os_
+    P = [o.matrix_world @ v.co for o in os_ for v in o.data.vertices]
+    lo, hi = [V([f(p[a] for p in P) for a in range(3)]) for f in (min, max)]
+    c, r = (lo + hi) / 2, (hi - lo).length / 2
+    d = V((0.45, -1, 0.5)).normalized(); cam.location = c + d * r * 3.1; cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = 50; cam.data.clip_start = 0.005
+    S.render.resolution_x = S.render.resolution_y = 600
+    S.render.filepath = os.path.join(out, f'{g}.png'); bpy.ops.render.render(write_still=True)
 for g, names in groups.items():
     if only and g not in only: continue
     for o in S.objects:

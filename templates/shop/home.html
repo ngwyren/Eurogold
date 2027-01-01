@@ -27,7 +27,7 @@
       <span class="ln">{% for w in line.split() %}<span class="wd" style="--i:{{ n.i }}">{{ w }}</span>{% set n.i = n.i + 1 %}{{ " " if not loop.last }}{% endfor %}</span>{% endfor %}
     </h1>
   </div>
-  <div class="k3" data-kitchen>
+  <div class="k3" data-kitchen data-models="{{ asset('models/bep.bin') }}">
     <canvas class="k3-canvas" aria-hidden="true"></canvas>
     <a class="k3-tip" href="#" tabindex="-1" aria-hidden="true"><b></b><small></small></a>
     <ol class="k3-zones" aria-label="{{ _("Các món trong gian bếp") }}">
