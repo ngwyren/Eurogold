@@ -13,7 +13,7 @@ File .bin: "EGM1", uint32 độ dài đầu, đầu JSON {parts: {tên: {v, i, m
 vị trí Int16 (chuẩn hoá theo hộp min..max), pháp tuyến Int8 x4, chỉ số tam giác Uint16. Mọi khối căn theo 4 byte.
 """
 import bpy, bmesh, json, math, os, struct, sys
-from mathutils import Vector as V
+from mathutils import Vector as V, noise
 from mathutils.bvhtree import BVHTree
 
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -354,7 +354,160 @@ def shoe():
 shoe_up, shoe_sole, shoe_lace = shoe()
 
 
+# ───────────────────────────── quần vắt thanh ─────────────────────────────
+def rounded_box(name, hx, hy, hz, r, cuts=14, shape=None):
+    """Hộp bo tròn đều (đỉnh chia lưới đủ mịn để uốn, khoét rãnh). shape(p, n) -> dịch chuyển thêm (toạ độ three.js)."""
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=2.0)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=cuts, use_grid_fill=True)
+    h = (hx, hy, hz)
+    for v in bm.verts:
+        p = T(v.co)
+        q = [p[a] * h[a] for a in range(3)]
+        inner = [max(-(h[a] - r), min(h[a] - r, q[a])) for a in range(3)]
+        d = V([q[a] - inner[a] for a in range(3)])
+        n = d.normalized() if d.length > 1e-9 else V((0, 1, 0))
+        pos = V(inner) + n * r
+        if shape: pos = pos + V(shape(pos, n))
+        v.co = V(B(pos))
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me); S.collection.objects.link(o); smooth(o)
+    return o
+
+
+def trouser(name, seed):
+    """Quần gấp đôi theo đường ly, vắt qua thanh bọc da tại đầu gối: hai nửa buông hai bên, vải tự rủ có nếp."""
+    W0, W1, LA, LB, r = 0.30, 0.2, 0.25, 0.2, 0.0115                   # rộng phía cạp / phía gấu, hai bên dài, bán kính vắt
+    L = LA + LB; nu, nv = 24, int(L / 0.009)
+    verts, faces = [], []
+    for j in range(nv + 1):
+        sarc = j / nv * L - LA                                          # < 0: bên cạp (x âm), > 0: bên gấu (x dương)
+        w = W0 + (W1 - W0) * (j / nv)
+        for i in range(nu + 1):
+            u = i / nu
+            t = sarc / r
+            if abs(t) <= math.pi / 2:
+                x, y = r * math.sin(t), 0.004 + r * math.cos(t)
+            else:
+                far = abs(sarc) - r * math.pi / 2; sd = 1 if sarc > 0 else -1
+                x, y = sd * (r + far * 0.05), 0.004 - far
+                x += 0.004 * noise.noise(V((u * 4, far * 9, seed)))
+            verts.append((x, y, (u - 0.5) * w))
+    for j in range(nv):
+        for i in range(nu):
+            a = j * (nu + 1) + i
+            faces.append((a, a + 1, a + nu + 2, a + nu + 1))
+    o = obj(name, verts, faces); smooth(o)
+    pins = {}
+    for j in range(nv + 1):
+        sarc = abs(j / nv * L - LA)
+        w = 0.5 if sarc < r * 0.8 else 0.2 if sarc < r * 1.6 else 0
+        if w:
+            for i in range(nu + 1): pins[j * (nu + 1) + i] = w
+    bar = rounded_box('UCX_bar', 0.008, 0.008, 0.25, 0.006, 6)
+    bar.location = V(B((0, 0.004, 0)))
+    bar.modifiers.new('Collision', 'COLLISION'); bar.collision.thickness_outer = 0.002; bar.collision.cloth_friction = 30
+    cloth_sim(o, pins, 90, bend=1.2, mass=0.2, collide=True)
+    bpy.data.objects.remove(bar, do_unlink=True)
+    sd = o.modifiers.new('S', 'SOLIDIFY'); sd.thickness = 0.005; sd.offset = 0
+    bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='S')
+    return o
+
+
+trouser_a, trouser_b = trouser('SM_trouser_a', 1.7), trouser('SM_trouser_b', 5.3)
+
+
+# ───────────────────────────── đồ gấp ─────────────────────────────
+def folded(name, w, h, d, seed):
+    """Áo gấp: mặt trên phồng nhẹ, hai rãnh ngang quanh thành cho thấy các lớp gấp, mép trước tròn như nếp gập."""
+    hy = h / 2
+    def shape(p, n):
+        dy = 0.0
+        if n.y > 0.5:                                                     # mặt trên phồng, hơi gợn
+            dy += 0.0045 * (1 - (p.x / (w / 2)) ** 2) * (1 - (p.z / (d / 2)) ** 2) + 0.0012 * noise.noise(V((p.x * 14, p.z * 14, seed)))
+        side = math.hypot(n.x, n.z)
+        g = sum(math.exp(-((p.y - k) / 0.0022) ** 2) for k in (-hy * 0.35, hy * 0.3))
+        return (-n.x * side * 0.0032 * g, dy, -n.z * side * 0.0032 * g)
+    return rounded_box(name, w / 2, hy, d / 2, 0.014, 10, shape)
+
+
+fold_a = folded('SM_fold_a', 0.32, 0.05, 0.27, 2.1)
+fold_b = folded('SM_fold_b', 0.25, 0.048, 0.3, 7.7)
+
+
+# ───────────────────────────── túi xách ─────────────────────────────
+def handbag():
+    """Túi da: đáy 0.3 x 0.14, miệng hẹp hơn, thân hơi phồng; viền chỉ nổi ở miệng và đáy, khoá kéo trên miệng, hai quai
+    cong gắn khoen kim loại."""
+    def rrect(hw, hd, rr, n=12):
+        pts = []
+        for cx, cz, a0 in ((hw - rr, hd - rr, 0), (-(hw - rr), hd - rr, 90), (-(hw - rr), -(hd - rr), 180), (hw - rr, -(hd - rr), 270)):
+            for k in range(n + 1):
+                a = math.radians(a0 + 90 * k / n)
+                pts.append((cx + rr * math.cos(a), cz + rr * math.sin(a)))
+        return pts
+    rings, H = [], 0.22
+    for j in range(13):
+        v = j / 12
+        hw, hd = 0.15 - 0.018 * v, 0.07 - 0.016 * v
+        bul = 0.007 * math.sin(math.pi * v)
+        rings.append([(x * (1 + bul / hw), H * v, z * (1 + bul / hd)) for x, z in reversed(rrect(hw, hd, 0.03))])
+    verts, faces = tube(rings)
+    n = len(rings[0])
+    verts += [(0, 0, 0), (0, H, 0)]; cb, ct = len(verts) - 2, len(verts) - 1
+    faces += [(cb, (k + 1) % n, k) for k in range(n)]
+    top0 = 12 * n
+    faces += [(ct, top0 + k, top0 + (k + 1) % n) for k in range(n)]
+    body = obj('SM_bag_body', verts, faces); smooth(body)
+    b = body.modifiers.new('Sub', 'SUBSURF'); b.levels = 1
+    bpy.context.view_layer.objects.active = body; bpy.ops.object.modifier_apply(modifier='Sub')
+
+    def pipe(name, pts, rad, closed=True, res=2):
+        cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'
+        sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
+        for pt, p in zip(sp.points, pts): pt.co = (*B(p), 1)
+        sp.use_cyclic_u = closed
+        cu.bevel_depth = rad; cu.bevel_resolution = res; cu.use_fill_caps = True
+        o = bpy.data.objects.new(name, cu); S.collection.objects.link(o)
+        for q in bpy.context.selected_objects: q.select_set(False)
+        o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.convert(target='MESH')
+        return bpy.context.object
+    trims = [pipe('trim_top', [(x * 1.006, H - 0.002, z * 1.006) for x, z in rrect(0.132, 0.054, 0.03)], 0.0035),
+             pipe('trim_bot', [(x * 1.004, 0.003, z * 1.004) for x, z in rrect(0.15, 0.07, 0.03)], 0.0035)]
+    trim = join(trims, 'SM_bag_trim')
+    handles, metal = [], []
+    for zs in (-0.03, 0.03):
+        pts = [(0.075 * math.cos(math.pi * k / 24) * -1, H + 0.012 + 0.1 * math.sin(math.pi * k / 24), zs) for k in range(25)]
+        handles.append(pipe('handle', pts, 0.0065, False, 3))
+        for xe in (-0.075, 0.075):
+            bpy.ops.mesh.primitive_torus_add(major_radius=0.011, minor_radius=0.0025, major_segments=20, minor_segments=8,
+                                             location=B((xe, H + 0.006, zs)), rotation=(math.pi / 2, 0, 0))
+            metal.append(bpy.context.object)
+    handle = join(handles, 'SM_bag_handle')
+    bpy.ops.mesh.primitive_cube_add(size=1, location=B((0, H + 0.0015, 0)))
+    z = bpy.context.object; z.scale = (0.2, 0.012, 0.003)                 # đường khoá kéo (Blender: x, y sâu, z cao)
+    bpy.ops.mesh.primitive_cube_add(size=1, location=B((0.1, H + 0.004, 0.006)))
+    tab = bpy.context.object; tab.scale = (0.012, 0.004, 0.018); tab.rotation_euler = (0.3, 0, 0)
+    metal += [z, tab]
+    met = join(metal, 'SM_bag_metal')
+    return body, trim, handle, met
+
+
+bag_body, bag_trim, bag_handle, bag_metal = handbag()
+
+
 # ───────────────────────────────── xuất ─────────────────────────────────
+def decimate(o, ratio):
+    """asset-optimization: vải là mặt hữu cơ, giảm tam giác kiểu Collapse, giữ dáng (đã soát bằng hình)."""
+    m = o.modifiers.new('Dec', 'DECIMATE'); m.decimate_type = 'COLLAPSE'; m.ratio = ratio
+    bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='Dec')
+    smooth(o)
+
+
+for o in (shirt_c, coat_c): decimate(o, 0.5)
+for o in (trouser_a, trouser_b): decimate(o, 0.6)
+
+
 def tris(o, sharp=None, mat=None):
     """Tam giác của o (toạ độ three.js); sharp: góc (độ) tách cạnh cứng; mat: chỉ lấy mặt có vật liệu này."""
     bm = bmesh.new(); bm.from_mesh(o.data)
@@ -378,6 +531,9 @@ parts = {
     'coat': tris(coat_c), 'coat_btn': tris(coat_btn, 50),
     'shoe_upper': tris(shoe_up, None, 0), 'shoe_lining': tris(shoe_up, None, 1),
     'shoe_sole': tris(shoe_sole, 50), 'shoe_lace': tris(shoe_lace),
+    'trouser_a': tris(trouser_a), 'trouser_b': tris(trouser_b),
+    'fold_a': tris(fold_a), 'fold_b': tris(fold_b),
+    'bag_body': tris(bag_body), 'bag_trim': tris(bag_trim), 'bag_handle': tris(bag_handle), 'bag_metal': tris(bag_metal, 50),
 }
 
 head, blocks, off = {'parts': {}}, [], 0
