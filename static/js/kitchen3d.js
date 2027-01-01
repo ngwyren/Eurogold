@@ -1478,8 +1478,16 @@ function start(root, MODEL) {
     for (const s of [-1, 1]) aoPlane(WH - 0.17, 0.05, AO_WALL, SPLIT + s * 0.035, 0.1 + (WH - 0.17) / 2, BACK + 0.0008, 0, s * HALF);
     ward.add(at(rbox(0.02, WH - 0.17, WD - 0.03, M.front, 0.003), SPLIT, 0.1 + (WH - 0.17) / 2, (WD - 0.03) / 2));
     // Chồng đồ gấp: mỗi lớp lệch nhau một chút như gấp tay
+    // Áo gấp Blender (tools/blender/wardrobe.py): mặt trên phồng, rãnh quanh thành thấy các lớp gập
+    const folded = (c, w, h, d, key = 'fold_a') => {
+      if (!MODEL) return rbox(w, h, d, cloth(c), 0.018);
+      const m = new THREE.Mesh(MODEL[key], cloth(c)), [bw, bd] = key === 'fold_a' ? [0.32, 0.27] : [0.25, 0.3];
+      m.scale.set(w / bw, h / (key === 'fold_a' ? 0.05 : 0.048), d / bd); m.castShadow = m.receiveShadow = true;
+      return m;
+    };
     const stack = (x, y, z, cols, w = 0.32, d = 0.27) => (blob(x, y, z, w, d), cols).forEach((c, i) => {
-      const b = at(rbox(w, 0.05, d, cloth(c), 0.018), x + ((i * 37) % 5 - 2) * 0.004, y + 0.025 + i * 0.05, z + ((i * 23) % 3 - 1) * 0.005);
+      const b = at(folded(c, w, 0.05, d), x + ((i * 37) % 5 - 2) * 0.004, y + 0.025 + i * 0.05, z + ((i * 23) % 3 - 1) * 0.005);
+      b.rotation.y = ((i * 29) % 5 - 2) * 0.008;
       ward.add(b);
     });
     /* Áo trên mắc (22/12, nâng cấp đồ họa): trước là tấm phẳng, giờ có dáng thật. Thân áo vẽ theo đường may: cổ, vai
@@ -1708,7 +1716,13 @@ function start(root, MODEL) {
         const x = -0.36 + i * 0.12;
         g.add(at(rbox(0.016, 0.016, 0.44, leather, 0.007), x, 0.004, 0));
         // Quần vắt qua thanh: vải ôm lấy thanh (nếp gập tròn), hai ống buông hai bên, hơi xoè ra như vải có độ dày
-        const m = cloth(c), fold = at(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.3, 12, 1, false, HALF, Math.PI), m), x, 0.004, 0.02);
+        const m = cloth(c);
+        if (MODEL) {                                // quần Blender: vải vắt qua thanh, tự rủ có nếp; hai mẫu xen kẽ
+          const q = at(new THREE.Mesh(MODEL[i % 2 ? 'trouser_b' : 'trouser_a'], m), x, 0, 0.02);
+          q.castShadow = q.receiveShadow = true; g.add(q);
+          return;
+        }
+        const fold = at(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.3, 12, 1, false, HALF, Math.PI), m), x, 0.004, 0.02);
         fold.rotation.set(HALF, 0, 0); fold.castShadow = true; g.add(fold);
         const a = at(rbox(0.01, 0.25, 0.3, m, 0.004), x - 0.012, -0.12, 0.02), b = at(rbox(0.01, 0.2, 0.3, m, 0.004), x + 0.012, -0.096, 0.02);
         a.rotation.z = -0.07; b.rotation.z = 0.06; g.add(a, b);
@@ -1729,7 +1743,7 @@ function start(root, MODEL) {
          bên phải; mỗi lớp gấp lệch nhau vài mm như gấp tay. */
       const k = [['#f1efe9', '#e7e2d8', '#d9d4c8'], ['#c7b9a3', '#8e8170', '#2c2e34']];
       k.forEach((cols, j) => cols.forEach((c, i) => {
-        const f = at(rbox(0.25, 0.048, 0.3, cloth(c), 0.018), (j ? 0.29 : -0.29) + (i % 2 ? 0.004 : -0.003), 0.045 + i * 0.048, (i - 1) * 0.004);
+        const f = at(folded(c, 0.25, 0.048, 0.3, 'fold_b'), (j ? 0.29 : -0.29) + (i % 2 ? 0.004 : -0.003), 0.045 + i * 0.048, (i - 1) * 0.004);
         f.rotation.y = (i - 1) * 0.02; g.add(f);
       }));
       const stripe = paint(64, 64, (c, w, h) => { c.fillStyle = '#ece8df'; c.fillRect(0, 0, w, h); c.fillStyle = '#9c9284'; c.fillRect(0, 26, w, 5); c.fillRect(0, 36, w, 2); });
@@ -1756,7 +1770,12 @@ function start(root, MODEL) {
       stack(kx, 1.46, 0.28, ['#e9e4d8', '#d1c7b5', '#f3f1ec', '#b4a58e'], 0.3);
       stack(kx, 1.81, 0.28, ['#f1efe9', '#dcd5c7', '#f1efe9', '#dcd5c7'], 0.3);
       ward.add(at(rbox(0.3, 0.18, 0.28, cloth('#e7e2d8'), 0.01), kx, 2.14 + 0.09, 0.28));
-      ward.add(at(rbox(0.3, 0.22, 0.14, leather, 0.03), kx, 0.99 + 0.11, 0.3), at(new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.008, 8, 24, Math.PI), anth), kx, 1.21, 0.3));
+      if (MODEL) {                                  // túi da Blender: thân loe, viền chỉ nổi, quai cong gắn khoen, khoá kéo
+        const trimM = leather.clone(); trimM.color.multiplyScalar(0.55);
+        for (const [k, m] of [['bag_body', leather], ['bag_trim', trimM], ['bag_handle', leather], ['bag_metal', M.steel]]) {
+          const o = at(new THREE.Mesh(MODEL[k], m), kx, 0.99, 0.3); o.castShadow = o.receiveShadow = true; ward.add(o);
+        }
+      } else ward.add(at(rbox(0.3, 0.22, 0.14, leather, 0.03), kx, 0.99 + 0.11, 0.3), at(new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.008, 8, 24, Math.PI), anth), kx, 1.21, 0.3));
       shelf(0, 0.5);
       ward.add(at(rbox(0.26, 0.2, 0.12, cloth('#1b1b1d'), 0.03), -0.2, 0.51 + 0.1, 0.3), at(rbox(0.3, 0.18, 0.28, cloth('#1f2023'), 0.01), 0.2, 0.51 + 0.09, 0.28));
       stack(-0.22, 0.1, 0.28, ['#e9e4d8', '#c7c0b2', '#9b8f7d']); stack(0.2, 0.1, 0.28, ['#2b2d33', '#5a6170', '#e9e4d8']);
