@@ -68,7 +68,15 @@ class AssetsTest(StoreTest):
                     if dep not in seen:
                         seen.add(dep)
                         todo.append(dep)
-        self.assertIn("/static/vendor/three/addons/RoundedBoxGeometry.js", seen)
+        self.assertEqual(len([s for s in seen if s.startswith("/static/vendor/three/three.min.")]), 1, seen)
+
+    def test_three_bundle_has_every_name_used(self):
+        """Three.js gói riêng (tools/vendor_three.sh) phải có đủ mọi THREE.Tên mà kitchen3d.js dùng, thiếu là 3D hỏng."""
+        with open(os.path.join(SRC, "js", "kitchen3d.js"), encoding="utf-8") as fh:
+            js = fh.read()
+        with open(os.path.join(self.app.static_folder, "js", re.search(r"from '(\S+three\.min\.\w+\.js)'", js).group(1)), encoding="utf-8") as fh:
+            exported = set(re.findall(r" as (\w+)", re.findall(r"export\{([^}]*)\}", fh.read())[-1]))
+        self.assertEqual(set(re.findall(r"THREE\.(\w+)", js)) - exported, set(), "chạy tools/vendor_three.sh")
 
     def test_colours_come_from_tokens(self):
         """Ngoài tokens.css, CSS không viết mã màu hex trực tiếp.
@@ -102,23 +110,34 @@ class AssetsTest(StoreTest):
         self.assertEqual(len(notes), len(BUNDLES["css/site.css"]) + 1, notes[:3])
 
     def test_3d_library_yields_to_css(self):
-        """Nạp trước Three.js (hơn 300 KB) ở mức ưu tiên thấp, để CSS và font về trước và chữ đầu trang hiện sớm."""
+        """Nạp trước Three.js và file mẫu ở mức ưu tiên thấp, để CSS và font về trước và chữ đầu trang hiện sớm.
+        File mẫu phải trùng đường dẫn với data-models, không thì trình duyệt tải hai lần."""
         for url in ["/", "/danh-muc/phu-kien-tu-ao"]:
-            links = re.findall(r'<link rel="modulepreload"[^>]*>', self.client.get(url).get_data(as_text=True))
-            self.assertEqual(len(links), 4, url)
+            html = self.client.get(url).get_data(as_text=True)
+            links = re.findall(r'<link rel="(?:modulepreload|preload" as="fetch)"[^>]*>', html)
+            self.assertEqual(len(links), 3, url)
+            model = re.search(r'data-models="([^"]+)"', html).group(1)
+            self.assertIn(f'href="{model}"', links[2])
             for link in links:
                 self.assertIn('fetchpriority="low"', link)
 
     def test_listing_first_images_load_first(self):
-        """Danh mục: bốn ảnh đầu tải ngay (điện thoại thấy cả 2 hàng), ảnh sau là lazy và chờ bốn ảnh này (first-row.js).
+        """Danh mục: bốn ảnh đầu tải ngay (điện thoại thấy cả 2 hàng), ảnh sau là lazy và chờ bốn ảnh này (image-hold.js).
         Chỉ tải ngay 2 ảnh thì ảnh 3 và 4 về sau hơn 5 giây trên 4G chậm (đo trên link chính 02/01/2027)."""
         html = self.client.get("/danh-muc/phu-kien-tu-bep").get_data(as_text=True)
         cards = re.findall(r'<img src="[^"]+"([^>]*)>', html[html.index('<div class="grid hold">'):])
         self.assertEqual(['loading="lazy"' in rest for rest in cards[:6]], [False] * 4 + [True] * 2)
         with open(os.path.join(self.app.static_folder, "css", "site.css"), encoding="utf-8") as fh:
             css = fh.read()
-        self.assertIn(".grid.hold{animation:first-row 3s}", css)   # có hạn: JS hỏng thì ảnh vẫn hiện
-        self.assertIn('.grid.hold img[loading="lazy"]{display:var(--lazy,block)}', css)
+        self.assertIn(".hold{animation:hold 3s}", css)   # có hạn: JS hỏng thì ảnh vẫn hiện
+        self.assertIn('.hold img[loading="lazy"]{display:var(--lazy,block)}', css)
+
+    def test_home_images_wait_for_kitchen(self):
+        """Trang chủ: ảnh danh mục và hàng bán chạy (dưới màn hình đầu) chờ mã bếp 3D; kitchen3d.js chạy thì báo bằng data-k3."""
+        html = self.client.get("/").get_data(as_text=True)
+        self.assertEqual(re.findall(r'class="([^"]*\bhold)"', html), ["cats hold", "grid rows hold"])
+        with open(os.path.join(SRC, "js", "kitchen3d.js"), encoding="utf-8") as fh:
+            self.assertIn("root.dataset.k3 =", fh.read())
 
     def test_header_buttons_keep_size(self):
         """Nút đầu trang không bị ô tìm kiếm ép hẹp: ở trang kết quả trên điện thoại, nút menu từng chỉ còn 20px (02/01/2027)."""

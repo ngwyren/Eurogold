@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import card, pager %}
+{% from "macros.html" import card, kitchen_preload, pager %}
 {% block title %}{{ title }}{% if page > 1 %} · {{ _("Trang %(n)s", n=page) }}{% endif %} {{ _("· Eurogold Việt Nam") }}{% endblock %}
 {% block description %}{% if q is defined %}{{ super() }}{% else %}{% if page > 1 %}{{ _("Trang %(n)s", n=page) }}. {% endif %}{{ _("%(name)s Eurogold chính hãng: %(n)s sản phẩm. Miễn phí vận chuyển cho đơn từ %(amount)s.", name=title, n=total, amount=cfg.FREE_SHIPPING_FROM|vnd) }}{% endif %}{% endblock %}
 {% block robots %}{% if q is defined or not products %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
@@ -7,10 +7,7 @@
 {% block head %}
 {% if cat %}<script type="application/ld+json">{{ breadcrumb_ld([parent] if parent else [], title)|tojson }}</script>{% endif %}
 {% if ward %}
-<link rel="modulepreload" fetchpriority="low" href="{{ asset('js/kitchen3d.js') }}">
-<link rel="modulepreload" fetchpriority="low" href="{{ url_for('static', filename='vendor/three/three.core.js') }}">
-<link rel="modulepreload" fetchpriority="low" href="{{ url_for('static', filename='vendor/three/three.module.js') }}">
-<link rel="modulepreload" fetchpriority="low" href="{{ url_for('static', filename='vendor/three/addons/RoundedBoxGeometry.js') }}">
+{{ kitchen_preload('models/tu-ao.bin') }}
 {% endif %}
 {% endblock %}
 {% block main %}

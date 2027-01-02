@@ -22,8 +22,9 @@
    thấy các tấm đèn mềm; (2) sàn bóng soi hình gian bếp, tan dần vào nền đen (xem "Sàn bóng"); (3) lúc bếp đứng yên thì
    vẽ lại một khung hình nét hơn, lúc đang chuyển động thì giữ độ nét thấp cho mượt (xem ratioFor; 28/12: bỏ, chỉ còn
    khi chụp ?render, vì đổi độ nét làm hình chớp). */
-import * as THREE from '../vendor/three/three.module.js';
-import { RoundedBoxGeometry } from '../vendor/three/addons/RoundedBoxGeometry.js';
+// Bản gói riêng, chỉ có những thành phần THREE dùng trong file này. Dùng thêm tên mới thì chạy tools/vendor_three.sh
+import * as THREE from '../vendor/three/three.min.404ef0df.js';
+import { RoundedBoxGeometry } from '../vendor/three/three.min.404ef0df.js';
 
 const root = document.querySelector('[data-kitchen]');
 if (root) root.dataset.k3 = 'building';     // báo cho features/kitchen-wait.js: đang dựng, máy chậm cũng đừng hiện lưới ô thay thế

@@ -65,6 +65,7 @@
    Khung vẽ trống (nền đen của trang), cao đúng như lúc có bếp; danh sách món ẩn khỏi mắt (máy tính) hoặc giữ chỗ bằng
    hàng nút (điện thoại: 14 + 44 + 4 px). Bếp dựng xong thì hiện dần tại chỗ, không có gì bị đẩy xuống. */
 @media (scripting:enabled){
+  .k3:not(.k3-off) .k3-zones img{display:none}        /* ảnh ô món chỉ hiện ở lưới dự phòng: ẩn hẳn thì không tải phí (khung .im giữ chỗ) */
   .k3:not(.k3-on,.k3-off) .k3-canvas{display:block;opacity:0}
   .k3:not(.k3-on,.k3-off) .k3-zones{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
   @media (max-width:809px){

@@ -60,3 +60,9 @@
 .quick:hover{background:var(--accent)}
 .quick:active{transform:scale(.96)}
 @media (hover:none){.quick{opacity:1;translate:none}}                 /* giữ 40px: đủ chỗ cho ngón tay */
+
+/* Ảnh lazy trong khối .hold chờ thứ thấy trước tải xong (ẩn thì chưa tải; khung ảnh vẫn giữ chỗ). Biến --lazy chỉ có giá trị
+   trong lúc animation chạy, nên hết 3 giây ảnh tự hiện dù JS hỏng. Thả sớm hơn: assets/js/features/image-hold.js */
+.hold{animation:hold 3s}
+.hold img[loading="lazy"]{display:var(--lazy,block)}
+@keyframes hold{from,to{--lazy:none}}

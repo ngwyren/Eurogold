@@ -51,3 +51,12 @@
 {% macro mark(text, cls='') -%}
 <span class="mark{% if cls %} {{ cls }}{% endif %}"><span class="sr">{{ text }}</span><span aria-hidden="true">{% for ch in text %}{% if ch == ' ' %} {% else %}<i style="--k:{{ loop.index0 }}">{{ ch }}</i>{% endif %}{% endfor %}</span></span>
 {%- endmacro %}
+
+{# Gian bếp, tủ áo 3D: nạp trước mã, Three.js và file mẫu ngay từ đầu trang, cùng lúc (không chờ file này tải xong mới biết cần
+   file kia); cũng để bản xuất tĩnh chép kèm các file này. fetchpriority="low": hơn 200 KB này không được tranh đường truyền
+   với CSS và font, nếu không chữ đầu trang hiện chậm. Tên file Three.js do tools/vendor_three.sh ghi. #}
+{% macro kitchen_preload(model) -%}
+<link rel="modulepreload" fetchpriority="low" href="{{ asset('js/kitchen3d.js') }}">
+<link rel="modulepreload" fetchpriority="low" href="{{ url_for('static', filename='vendor/three/three.min.404ef0df.js') }}">
+<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="{{ asset(model) }}">
+{%- endmacro %}
