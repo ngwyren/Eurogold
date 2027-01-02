@@ -16,6 +16,8 @@
 }
 
 /* Nút "Xem thêm" ở trang tìm kiếm của bản xem thử tĩnh (assets/js/features/search.js) */
+/* Kết quả vẽ sau khi tải danh sách: giữ sẵn một màn hình, chân trang không hiện ra rồi bị đẩy xuống */
+.sr-page{min-height:100vh}
 .sr-more{display:flex;justify-content:center;padding-block:40px 8px}
 
 /* ── Thanh tab danh mục ──

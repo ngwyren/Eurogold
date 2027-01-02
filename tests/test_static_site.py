@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from urllib.parse import unquote
 
 from store import create_app
 
@@ -50,6 +51,16 @@ class StaticSiteTest(StoreTest):
         self.assertIn('id="stickyCall"', product)                 # có giá nhưng không mua được: thanh gọi, Zalo
         self.assertNotIn('id="sort"', self.get("/danh-muc/phu-kien-tu-bep"))
         self.assertIn('id="srGrid"', self.get("/tim-kiem"))
+
+    def test_search_page_loads_list_early_and_keeps_footer_still(self):
+        """Trang tìm kiếm tĩnh: danh sách sản phẩm nạp trước từ <head>, khung giữ sẵn một màn hình để chân trang không nhảy."""
+        for path, url in (("/tim-kiem", "/search.json"), ("/en/tim-kiem", "/en/search.json")):
+            html = self.get(path)
+            self.assertIn(f'<link rel="preload" as="fetch" crossorigin href="{url}">', html)
+            self.assertIn('class="wrap sr-page"', html)
+        for html in (self.get("/danh-muc/phu-kien-tu-bep"), self.client.get("/tim-kiem?q=gia").get_data(as_text=True)):
+            self.assertNotIn("search.json", html)
+            self.assertNotIn("sr-page", html)
 
     def test_pager_links_to_separate_files(self):
         html = self.get("/danh-muc/phu-kien-tu-bep?trang=2")
@@ -114,3 +125,8 @@ class ExportTest(unittest.TestCase):
             for it in index[:50]:
                 if "i" in it:
                     self.assertTrue(os.path.isfile(os.path.join(out, it["i"][len("/x/"):])), it["i"])
+            # bản AVIF mà search.js tự ghép tên (thẻ kết quả, ảnh gợi ý) phải có thật
+            light = [it["i"] + ext for it in index if it.get("a") for ext in (".avif", ".xs.avif")]
+            self.assertEqual([p for p in light if not os.path.isfile(os.path.join(out, unquote(p[len("/x/"):])))], [])
+            if os.path.isdir(os.path.join(ROOT, "static", "thumbs")):
+                self.assertTrue(light)

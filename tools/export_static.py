@@ -34,7 +34,7 @@ from store.format import vnd  # noqa: E402
 
 # Phần web cần máy chủ, hoặc chỉ là đường chuyển hướng từ web cũ: không xuất
 SKIP = ("/gio-hang", "/thanh-toan", "/tra-cuu-don", "/don-hang", "/quan-tri", "/api/", "/static/", "/category/",
-        "/pc/", "/.well-known", "/sitemap.xml", "/robots.txt", "/speculation-rules.json", "/favicon.ico")
+        "/pc/", "/.well-known", "/sitemap.xml", "/robots.txt", "/speculation-rules.json", "/favicon.ico", "/search.json")
 PAGED = re.compile(r"^(/.+)-trang-(\d+)$")          # trang 2 trở đi, xem page_href trong templates/macros.html
 HREF = re.compile(r'\shref="(/[^"#]*)')
 # Chú thích đứng riêng dòng trong file JS (Three.js gốc có gần nửa là tài liệu): bản đưa lên link bỏ đi, giữ dòng giấy phép
@@ -129,6 +129,8 @@ def search_index(app, prefix=""):
             it["s"] = js_fold(p["name"]) + " " + p["search"]
         if p["image"]:
             it["i"] = catalog.thumb(p["image"])
+            if catalog.avif(p["image"]) == it["i"] + ".avif" and catalog.avif(p["image"], "xs") == it["i"] + ".xs.avif":
+                it["a"] = 1           # có bản AVIF cạnh ảnh JPEG: trình duyệt tự ghép tên
             if fill(p["image"]):
                 it["f"] = fill(p["image"])
         if p["price"]:
@@ -194,6 +196,7 @@ def main():
     # File tĩnh trang có dùng: CSS (kèm font trong CSS), JS, ảnh; thêm ảnh của search.json
     refs = {r for html in pages.values() for r in STATIC_REF.findall(html)}
     refs.update(it["i"] for it in index if "i" in it)
+    refs.update(it["i"] + ext for it in index if "a" in it for ext in (".avif", ".xs.avif"))
     css = {}
     for ref in sorted(r for r in refs if r.endswith(".css")):
         with open(os.path.join(ROOT, ref.lstrip("/")), encoding="utf-8") as f:

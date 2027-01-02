@@ -45,6 +45,8 @@ class PagesTest(StoreTest):
         d = self.client.get("/api/goi-y?q=gia bat").get_json()
         self.assertGreater(d["total"], 0)
         self.assertTrue(d["items"][0]["url"].startswith("/sp/"))
+        for it in d["items"]:                                   # ảnh gợi ý 48px: dùng bản nhỏ 216px nếu có
+            self.assertTrue(it["light"] in ("", it["image"] + ".xs.avif"), it)
 
     def test_legacy_links_redirect(self):
         self.assertEqual(self.client.get("/pc/thung-rac").status_code, 301)

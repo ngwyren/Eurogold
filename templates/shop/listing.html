@@ -5,6 +5,8 @@
 {% block robots %}{% if q is defined or not products %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
 {% block canonical_href %}{{ abs_url(request.path) }}{% if page > 1 %}?trang={{ page }}{% endif %}{% endblock %}
 {% block head %}
+{# Bản tĩnh: kết quả vẽ từ search.json, nạp trước ngay từ đầu trang thay vì chờ JS chạy rồi mới tải #}
+{% if cfg.STATIC_SITE and q is defined %}<link rel="preload" as="fetch" crossorigin href="{{ url_for('shop.search')|replace('/tim-kiem', '/search.json') }}">{% endif %}
 {% if cat %}<script type="application/ld+json">{{ breadcrumb_ld([parent] if parent else [], title)|tojson }}</script>{% endif %}
 {% if ward %}
 {{ kitchen_preload('models/tu-ao.bin') }}
@@ -31,7 +33,7 @@
   </div>
 </section>
 {% endif %}
-<div class="wrap">
+<div class="wrap{% if cfg.STATIC_SITE and q is defined %} sr-page{% endif %}">
   {% if not (ward and page == 1) %}
   <header class="list-head">
     <h1 id="srTitle">{{ title }}</h1>

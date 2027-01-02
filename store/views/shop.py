@@ -136,7 +136,8 @@ def suggest():
     items, total = catalog.list_products(q=q, per_page=6)
     return jsonify({"total": total, "items": [
         {"name": p["name"], "url": url_for("shop.product", slug=p["slug"]),
-         "price": vnd(p["price"]) if p["price"] else tr("Liên hệ"), "image": catalog.thumb(p["image"])} for p in items]})
+         "price": vnd(p["price"]) if p["price"] else tr("Liên hệ"), "image": catalog.thumb(p["image"]),
+         "light": catalog.avif(p["image"], "xs")} for p in items]})
 
 
 @bp.route("/sp/<slug>")

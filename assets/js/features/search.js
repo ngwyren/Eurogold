@@ -6,12 +6,12 @@
    gõ không dấu thì so bỏ dấu; mỗi từ gõ phải là đầu một từ trong tên danh mục.
    Yêu cầu cũ bị huỷ khi gõ tiếp hoặc xoá ô, nên gợi ý không bao giờ thuộc về chữ đã xoá.
    Hộp hiện ra và thu lại có hiệu ứng (EG.show). Bàn phím: ↑ ↓ chọn, Enter mở, Esc đóng. Theo mẫu combobox của WAI-ARIA (aria-expanded, aria-activedescendant).
-   Bản xem thử tĩnh (EG.isStatic): không có /api/goi-y, nên đọc search.json (tools/export_static.py) một lần
-   và lọc ngay trên trình duyệt, bỏ dấu giống fold() ở store/db.py; trang /tim-kiem cũng vẽ kết quả từ đó.
+   Bản xem thử tĩnh (EG.isStatic): không có /api/goi-y, nên đọc search.json (tools/export_static.py) một lần,
+   ngay khi khách bấm vào ô tìm kiếm, và lọc ngay trên trình duyệt, bỏ dấu giống fold() ở store/db.py; trang /tim-kiem cũng vẽ kết quả từ đó.
    HTML: templates/partials/header.html (#q, #suggest), templates/shop/listing.html (#srGrid).
    CSS: assets/css/components/header.css. */
 (function () {
-  var index;   // Promise<[{n tên, u link, i ảnh, f style ảnh, p giá, r giá gốc, d % giảm, v có phân loại, c mã, m số mẫu, s chữ tìm}]>
+  var index;   // Promise<[{n tên, u link, i ảnh, a có bản AVIF (i + ".avif" cỡ thẻ, i + ".xs.avif" ảnh nhỏ), f style ảnh, p giá, r giá gốc, d % giảm, v có phân loại, c mã, m số mẫu, s chữ tìm}]>
   function load() {
     if (!index) {
       index = fetch(EG.root + "/search.json").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
@@ -19,6 +19,7 @@
     }
     return index;
   }
+  EG.loadProducts = load;
   function fold(text) {
     return String(text || "").replace(/[đĐ]/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .toLowerCase().replace(/\s+/g, " ").trim();
@@ -57,6 +58,11 @@
     });
   };
 })();
+
+/* Như macro pic (templates/macros.html): trình duyệt đọc được AVIF thì tải bản nhẹ, không thì dùng <img> JPEG. */
+EG.pic = function (light, img) {
+  return light ? '<picture><source type="image/avif" srcset="' + EG.esc(light) + '">' + img + "</picture>" : img;
+};
 
 EG.feature("search", function () {
   var input = EG.$("#q"), box = EG.$("#suggest");
@@ -106,7 +112,7 @@ EG.feature("search", function () {
     }).join("");
     html += items.map(function (it, k) {
       return '<a id="sg-' + k + '" role="option" aria-selected="false" href="' + EG.esc(it.url) + '">' +
-        '<img src="' + EG.esc(it.image) + '" alt=""><span class="nm">' + EG.esc(it.name) + "</span>" +
+        EG.pic(it.light, '<img src="' + EG.esc(it.image) + '" alt="">') + '<span class="nm">' + EG.esc(it.name) + "</span>" +
         '<span class="pr">' + EG.esc(it.price) + "</span></a>";
     }).join("");
     if (d.total > d.items.length) {
@@ -120,7 +126,7 @@ EG.feature("search", function () {
       EG.findProducts(q).then(function (list) {
         if (input.value.trim() !== q) return;
         render({ total: list.length, items: list.slice(0, 6).map(function (it) {
-          return { name: it.n, url: it.u, image: it.i, price: it.p || EG.t("Liên hệ") };
+          return { name: it.n, url: it.u, image: it.i, light: it.a ? it.i + ".xs.avif" : "", price: it.p || EG.t("Liên hệ") };
         }) }, q);
       }, hide);
       return;
@@ -133,6 +139,8 @@ EG.feature("search", function () {
       .catch(function (err) { if (err.name !== "AbortError") hide(); });
   }
 
+  /* Bản tĩnh: bấm vào ô là tải danh sách luôn, gõ xong 2 chữ thì thường đã có sẵn */
+  if (EG.isStatic) input.addEventListener("focus", function () { EG.loadProducts().catch(function () {}); });
   input.addEventListener("input", function () {
     clearTimeout(timer);
     var q = input.value.trim();
@@ -180,7 +188,8 @@ EG.feature("search-categories", function () {
 });
 
 /* Trang /tim-kiem của bản xem thử tĩnh: đọc ?q=, vẽ thẻ sản phẩm giống macro card (templates/macros.html),
-   mỗi lần 40 thẻ (đủ hàng 5, 4, 2 cột), nút "Xem thêm" vẽ tiếp. */
+   mỗi lần 40 thẻ (đủ hàng 5, 4, 2 cột), nút "Xem thêm" vẽ tiếp. Như trang danh mục: bốn ảnh đầu tải ngay,
+   các ảnh còn lại chờ bốn ảnh đó (image-hold.js). search.json được nạp trước từ đầu trang (listing.html). */
 EG.feature("search-page", function () {
   var grid = EG.$("#srGrid");
   if (!grid || !EG.findProducts) return;
@@ -194,11 +203,12 @@ EG.feature("search-page", function () {
     document.title = title.textContent + " " + EG.t("· Eurogold Việt Nam");
   }
   EG.searchCategories(q);
-  function card(it) {
+  function card(it, k) {
     var plate = '<a class="plate" href="' + esc(it.u) + '" tabindex="-1" aria-hidden="true">' +
       (it.d ? '<span class="off">−' + it.d + "%</span>" : "") +
-      (it.i ? '<img src="' + esc(it.i) + '" alt="" loading="lazy" decoding="async" width="520" height="520"' +
-              (it.f ? ' style="' + esc(it.f) + '"' : "") + ">" : "") + "</a>";
+      (it.i ? EG.pic(it.a && it.i + ".avif", '<img src="' + esc(it.i) + '" alt="" ' +
+              (shown + k >= 4 ? 'loading="lazy" ' : shown + k === 0 ? 'fetchpriority="high" ' : "") +
+              'decoding="async" width="520" height="520"' + (it.f ? ' style="' + esc(it.f) + '"' : "") + ">") : "") + "</a>";
     var code = esc(it.c || "") + (it.c && it.m ? " · " : "") + (it.m ? '<span class="fam-n">' + esc(EG.t("%(n)s mẫu", { n: it.m })) + "</span>" : "");
     var price = it.p ? (it.v ? '<span class="from">' + esc(EG.t("Từ")) + '</span>' : "") + "<b>" + esc(it.p) + "</b>" + (it.r ? "<s>" + esc(it.r) + "</s>" : "")
                      : "<b>" + esc(EG.t("Liên hệ")) + "</b>";
@@ -217,7 +227,9 @@ EG.feature("search-page", function () {
     list = found;
     count.textContent = EG.t("%(n)s sản phẩm", { n: list.length });
     EG.show(empty, !list.length);
+    grid.classList.add("hold");
     next();
+    EG.holdImages([grid]);
   }, function () {
     count.textContent = EG.t("Chưa tải được danh sách sản phẩm. Vui lòng tải lại trang.");
   });

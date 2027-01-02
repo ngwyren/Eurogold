@@ -630,6 +630,7 @@ transition:background-color var(--t-hover) ease-out,box-shadow var(--t-hover) ea
 .chip-pill{display:block;position:absolute;position-anchor:--chip-on;top:anchor(top);bottom:anchor(bottom);left:anchor(left);right:anchor(right);
 border-radius:999px;background:var(--fg);pointer-events:none}
 }
+.sr-page{min-height:100vh}
 .sr-more{display:flex;justify-content:center;padding-block:40px 8px}
 .tabbar{border-bottom:1px solid var(--line)}
 .tabbar .chips{gap:clamp(22px,3vw,36px);padding:0;justify-content:safe center}
