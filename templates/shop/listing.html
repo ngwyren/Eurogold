@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import card, kitchen_preload, pager %}
+{% from "macros.html" import card, kitchen_preload, pager, pic %}
 {% block title %}{{ title }}{% if page > 1 %} · {{ _("Trang %(n)s", n=page) }}{% endif %} {{ _("· Eurogold Việt Nam") }}{% endblock %}
 {% block description %}{% if q is defined %}{{ super() }}{% else %}{% if page > 1 %}{{ _("Trang %(n)s", n=page) }}. {% endif %}{{ _("%(name)s Eurogold chính hãng: %(n)s sản phẩm. Miễn phí vận chuyển cho đơn từ %(amount)s.", name=title, n=total, amount=cfg.FREE_SHIPPING_FROM|vnd) }}{% endif %}{% endblock %}
 {% block robots %}{% if q is defined or not products %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
@@ -23,7 +23,7 @@
     <ol class="k3-zones" aria-label="{{ _("Các món trong tủ áo") }}">
       {% for z in ward %}
       <li><a data-k="{{ z.key }}" href="{{ url_for('shop.category', slug=z.slug) }}" aria-label="{{ z.label }}, {{ _("%(n)s sản phẩm", n=z.count) }}">
-        <span class="im"><img src="{{ thumb(z.image) }}" alt="" loading="lazy" decoding="async"></span>
+        <span class="im">{% call pic(z.image) %}<img src="{{ thumb(z.image) }}" alt="" loading="lazy" decoding="async">{% endcall %}</span>
         <b>{{ z.label }}</b><small>{{ z.count }}+</small>
       </a></li>
       {% endfor %}

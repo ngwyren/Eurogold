@@ -3,7 +3,9 @@ import json
 import os
 import re
 import tempfile
+from unittest import mock
 
+from store import catalog
 from store.assets import BUNDLES, SRC, Assets, slim_css
 from store.config import ROOT
 
@@ -131,6 +133,23 @@ class AssetsTest(StoreTest):
             css = fh.read()
         self.assertIn(".hold{animation:hold 3s}", css)   # có hạn: JS hỏng thì ảnh vẫn hiện
         self.assertIn('.hold img[loading="lazy"]{display:var(--lazy,block)}', css)
+
+    def test_cards_offer_avif_with_jpeg_fallback(self):
+        """Ảnh có bản AVIF thì nằm trong <picture>, <img> JPEG giữ nguyên bên trong; không có bản AVIF thì chỉ còn <img>."""
+        with mock.patch.object(catalog, "_avif", return_value="/static/thumbs/a.jpg.avif"):
+            html = self.client.get("/danh-muc/phu-kien-tu-bep").get_data(as_text=True)
+        grid = html[html.index('<div class="grid hold">'):]
+        pictures = re.findall(r'<picture><source type="image/avif" srcset="/static/thumbs/a\.jpg\.avif"><img src="[^"]+"[^>]*></picture>', grid)
+        self.assertEqual(len(pictures), grid.count('<article class="card'))
+        with mock.patch.object(catalog, "_avif", return_value=""):
+            self.assertNotIn("<picture>", self.client.get("/danh-muc/phu-kien-tu-bep").get_data(as_text=True))
+
+    def test_avif_only_when_file_exists(self):
+        with tempfile.TemporaryDirectory() as static:
+            os.makedirs(os.path.join(static, "thumbs", "x"))
+            open(os.path.join(static, "thumbs", "x", "co.png.avif"), "w").close()
+            self.assertEqual(catalog._avif(static, "/static/media/x/co.png"), "/static/thumbs/x/co.png.avif")
+            self.assertEqual(catalog._avif(static, "/static/media/x/khong.png"), "")
 
     def test_home_images_wait_for_kitchen(self):
         """Trang chủ: ảnh danh mục và hàng bán chạy (dưới màn hình đầu) chờ mã bếp 3D; kitchen3d.js chạy thì báo bằng data-k3."""

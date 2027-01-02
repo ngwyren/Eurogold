@@ -16,6 +16,7 @@ Bản đồ mã nguồn (sửa gì thì mở file nào):
   admin.py       trang quản trị /quan-tri
 """
 import logging
+import mimetypes
 
 import click
 
@@ -26,6 +27,7 @@ from .config import ROOT
 from .db import get_db, init_app as init_db, seed
 
 log = logging.getLogger(__name__)
+mimetypes.add_type("image/avif", ".avif")   # Python cũ chưa biết đuôi này, sẽ gửi ảnh như file tải về
 
 
 def create_app(overrides=None):

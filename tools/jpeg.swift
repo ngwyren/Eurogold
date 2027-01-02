@@ -1,4 +1,5 @@
-// Đổi ảnh sang JPEG cho bản xem thử tĩnh (tools/export_static.py gọi): thu nhỏ cạnh dài còn tối đa MAX
+// Đổi ảnh sang JPEG cho bản web tĩnh (tools/export_static.py gọi), sang AVIF cho ảnh thu nhỏ (tools/make_thumbs.py gọi):
+// đuôi file đích quyết định định dạng. Thu nhỏ cạnh dài còn tối đa MAX
 // (không phóng to ảnh nhỏ), lót nền trắng dưới phần trong suốt của PNG (khung ảnh trên web có nền --plate:#fff,
 // nên ảnh trông y như cũ), nén với chất lượng QUALITY (0 đến 1). Chỉ dùng thư viện có sẵn của macOS.
 //
@@ -36,7 +37,7 @@ func convert(_ src: String, _ dst: String) -> Bool {
     let url = URL(fileURLWithPath: dst)
     try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
     guard let flat = ctx.makeImage(),
-          let out = CGImageDestinationCreateWithURL(url as CFURL, UTType.jpeg.identifier as CFString, 1, nil) else { return false }
+          let out = CGImageDestinationCreateWithURL(url as CFURL, (dst.hasSuffix(".avif") ? "public.avif" : UTType.jpeg.identifier) as CFString, 1, nil) else { return false }
     CGImageDestinationAddImage(out, flat, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
     return CGImageDestinationFinalize(out)
 }

@@ -72,6 +72,19 @@ def _thumb(static_folder, src):
     return "/static/thumbs/" + rel if os.path.exists(os.path.join(static_folder, "thumbs", rel)) else src
 
 
+def avif(src):
+    """Bản AVIF của ảnh thu nhỏ (tools/make_thumbs.py), nhẹ bằng nửa JPEG. Không có thì trả về chuỗi rỗng."""
+    if src and src.startswith("/static/media/"):
+        return _avif(current_app.static_folder, src)
+    return ""
+
+
+@lru_cache(maxsize=8192)
+def _avif(static_folder, src):
+    rel = src[len("/static/media/"):] + ".avif"
+    return "/static/thumbs/" + rel if os.path.exists(os.path.join(static_folder, "thumbs", rel)) else ""
+
+
 CODE_RE = re.compile(r"\b[A-Z]+[A-Z0-9.\-]*\d[A-Z0-9.\-]*\b")
 
 

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import card, kitchen_preload, mark %}
+{% from "macros.html" import card, kitchen_preload, mark, pic %}
 {% block head %}
 {% set graph = [
   {"@type": "Organization", "@id": abs_url("/#org"), "name": "Eurogold Việt Nam", "legalName": cfg.COMPANY, "url": abs_url("/"),
@@ -28,7 +28,7 @@
     <ol class="k3-zones" aria-label="{{ _("Các món trong gian bếp") }}">
       {% for z in zones %}
       <li><a data-k="{{ z.key }}" href="{{ url_for('shop.category', slug=z.slug) }}" aria-label="{{ z.label }}, {{ _("%(n)s sản phẩm", n=z.count) }}">
-        <span class="im"><img src="{{ thumb(z.image) }}" alt="" loading="lazy" decoding="async"></span>
+        <span class="im">{% call pic(z.image) %}<img src="{{ thumb(z.image) }}" alt="" loading="lazy" decoding="async">{% endcall %}</span>
         <b>{{ z.label }}</b><small>{{ z.count }}+</small>
       </a></li>
       {% endfor %}
@@ -57,7 +57,7 @@
     <div class="cats hold">
       {% for t in tiles %}
       <a class="cat-tile rv" href="{{ url_for('shop.category', slug=t.slug) }}">
-        <span class="im">{% if t.image %}<img src="{{ thumb(t.image) }}" alt="" loading="lazy" decoding="async">{% endif %}</span>
+        <span class="im">{% if t.image %}{% call pic(t.image) %}<img src="{{ thumb(t.image) }}" alt="" loading="lazy" decoding="async">{% endcall %}{% endif %}</span>
         <span class="cat-label"><b>{{ t.label }}</b><small>{{ _("%(n)s sản phẩm", n=t.count) }}</small></span>
         <span class="cat-go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span>
       </a>
@@ -81,7 +81,7 @@
 <section class="sec flush-top">
   <div class="wrap wide">
     <a class="spot rv" href="{{ url_for('shop.product', slug=spotlight.slug) }}">
-      <span class="spot-im"><img src="{{ thumb(spotlight.image) }}" alt="" loading="lazy" decoding="async"{% if fill(spotlight.image) %} style="{{ fill(spotlight.image) }}"{% endif %}></span>
+      <span class="spot-im">{% call pic(spotlight.image) %}<img src="{{ thumb(spotlight.image) }}" alt="" loading="lazy" decoding="async"{% if fill(spotlight.image) %} style="{{ fill(spotlight.image) }}"{% endif %}>{% endcall %}</span>
       <span class="spot-body">
         <span class="spot-name">{{ spotlight.name }}</span>
         {% if spotlight.code %}<span class="spot-code">{{ spotlight.code }}</span>{% endif %}
@@ -118,7 +118,7 @@
     <div class="sec-head"><h2 class="h2 rv">{{ _("Mẹo cho căn bếp") }}</h2><a class="bracket" href="{{ url_for('content.news') }}">{{ _("Tất cả") }}</a></div>
     <div class="posts">{% for x in posts %}
       <a class="post-card rv" href="{{ url_for('content.post', slug=x.slug) }}">
-        <span class="post-im"><img src="{{ thumb(x.image) }}" alt="" loading="lazy" decoding="async"></span>
+        <span class="post-im">{% call pic(x.image) %}<img src="{{ thumb(x.image) }}" alt="" loading="lazy" decoding="async">{% endcall %}</span>
         <time datetime="{{ x.date }}">{{ x.date|vndate }}</time><h2>{{ x.title }}</h2>
       </a>{% endfor %}</div>
   </div>

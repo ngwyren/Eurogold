@@ -9,6 +9,7 @@
 html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--nav-h) + 16px);interpolate-size:allow-keywords}   /* cho phép chuyển mượt tới height:auto */
 body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}
 img{max-width:100%;display:block}
+picture{display:contents}   /* chỉ để chọn bản AVIF hay JPEG: ảnh bên trong dàn trang như khi đứng một mình */
 ::selection{background:var(--fg);color:var(--on-dark)}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}   /* bấm link neo (#danh-muc): cuộn êm tới nơi */
 a{color:inherit;text-decoration:none}

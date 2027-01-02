@@ -1,6 +1,6 @@
 """Bộ lọc và hàm dùng trong template (Jinja).
 
-Trong template:  {{ p.price|vnd }}  {{ o.created_at|vndate }}  {{ html|rich }}  {{ thumb(src) }}  {{ fill(src) }}  {{ loose(src) }}
+Trong template:  {{ p.price|vnd }}  {{ o.created_at|vndate }}  {{ html|rich }}  {{ thumb(src) }}  {{ avif(src) }}  {{ fill(src) }}  {{ loose(src) }}
                  {{ abs_url(path) }}  {{ qs(trang=2) }}  {{ asset('css/site.css') }}
 """
 import html
@@ -178,7 +178,7 @@ def init_app(app):
                        tel=shopinfo.tel_href)   # |tel: '1900 0125' -> 'tel:19000125'
     env.globals.update(
         qs=qs, abs_url=abs_url, breadcrumb_ld=breadcrumb_ld, product_description=product_description,
-        thumb=catalog.thumb, fill=ImageFill(os.path.join(app.config["DATA_DIR"], "img_bars.json")),
+        thumb=catalog.thumb, avif=catalog.avif, fill=ImageFill(os.path.join(app.config["DATA_DIR"], "img_bars.json")),
         loose=ImageShape(app.static_folder),
         ORDER_STATUS=orders.ORDER_STATUS, PAYMENTS=orders.PAYMENTS, ORDER_FLOW=orders.FLOW,
         shipping_text=orders.shipping_text, shipping_label=shipping_label,
