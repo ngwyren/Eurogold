@@ -67,7 +67,8 @@ Lần chạy đầu, mật khẩu quản trị được tạo ngẫu nhiên và 
 - Link "bỏ qua đến nội dung", menu điện thoại giữ và trả con trỏ bàn phím đúng chỗ, nút bấm đủ cỡ 24px, độ tương phản chữ đạt 4,5:1
 
 Tin tức: cả 15 bài của web cũ ở `/tin-tuc`, kèm ảnh. Link cũ `eurogold.vn/<tên-bài>/` và `/category/tin-tuc/` chuyển hướng 301 sang trang mới.
-Mỗi bài có dữ liệu cấu trúc BlogPosting và có trong sitemap. Dữ liệu nằm ở `data/posts.json`, lấy lại bằng `tools/import_catalog.py`.
+Mỗi bài có dữ liệu cấu trúc BlogPosting và có trong sitemap. Dữ liệu nằm ở `data/posts.json`, lấy lại bằng `tools/import_catalog.py`
+(lấy lại sẽ ghi đè các lỗi chữ đã sửa tay trong file này: xem `git diff` trước khi giữ).
 
 Giới hạn số lần thử được đếm riêng trong từng tiến trình. Chạy 3 tiến trình gunicorn thì con số thực tế cao hơn tối đa 3 lần.
 Nếu cần chặt hơn, đặt thêm `limit_req` ở Nginx.

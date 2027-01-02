@@ -105,3 +105,20 @@ class LanguageTest(StoreTest):
         html = self.html("/sp/khong-co-san-pham-nay", 404)
         self.assertIn('href="/en/"', html)
         self.assertNotIn("/en/sp/khong-co-san-pham-nay", html)
+
+    def test_news_intros_are_whole_sentences(self):
+        """Web cũ cắt đoạn giới thiệu theo số chữ: ở mọi ngôn ngữ phải là câu trọn vẹn, không dài tới mức bị rút gọn."""
+        with open(os.path.join(ROOT, "data", "posts.json"), encoding="utf-8") as f:
+            posts = {p["slug"]: p for p in json.load(f)}
+        intros = {("vi", slug): p["excerpt"] for slug, p in posts.items()}
+        for lang in ("en", "zh", "ko", "ja"):
+            with open(os.path.join(ROOT, "data", "i18n", f"catalog.{lang}.json"), encoding="utf-8") as f:
+                translated = json.load(f)["posts"]
+            self.assertEqual(set(translated), set(posts), lang)
+            intros.update({(lang, slug): p["excerpt"] for slug, p in translated.items()})
+        for key, text in intros.items():
+            self.assertRegex(text, r"[.!?。！？]$", key)
+            self.assertLessEqual(len(text), 260, key)
+        newest = next(iter(posts))                     # bài đầu trang tin tức chỉ hiện 200 chữ cái
+        for lang in ("vi", "en", "zh", "ko", "ja"):
+            self.assertLessEqual(len(intros[lang, newest]), 200, lang)

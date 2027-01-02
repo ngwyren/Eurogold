@@ -300,6 +300,7 @@ def fetch_posts(skip_images=False):
         rel = local_path(fm) if fm else None
         excerpt = html.unescape(re.sub(r"<[^>]+>", "", p["excerpt"]["rendered"])).strip()
         excerpt = re.sub(r"\s*(\[(…|&hellip;|\.\.\.)\]|\[…\])\s*$", "", excerpt).strip()
+        excerpt = re.sub(r"(?s)(.*[.!?])\s.*", r"\1", excerpt)        # web cũ cắt theo số chữ: bỏ câu cuối dở dang
         posts.append({
             "slug": p["slug"], "title": html.unescape(p["title"]["rendered"]).strip(),
             "date": p["date"][:10], "modified": p["modified"][:10], "excerpt": excerpt,
