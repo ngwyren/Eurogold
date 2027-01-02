@@ -174,7 +174,7 @@ class ImageShape:
 def init_app(app):
     env = app.jinja_env
     # |rich: in HTML của mô tả, trang, bài viết sau khi lọc (không dùng |safe cho nội dung)
-    env.filters.update(vnd=vnd, vndate=vndate, abs_url=abs_url, rich=lambda s: Markup(richtext.clean(s)),
+    env.filters.update(vnd=vnd, vndate=vndate, abs_url=abs_url, rich=lambda s: Markup(catalog.light_images(richtext.clean(s))),
                        tel=shopinfo.tel_href)   # |tel: '1900 0125' -> 'tel:19000125'
     env.globals.update(
         qs=qs, abs_url=abs_url, breadcrumb_ld=breadcrumb_ld, product_description=product_description,

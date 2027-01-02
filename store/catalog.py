@@ -1,4 +1,5 @@
 """Danh mục và sản phẩm: menu, danh sách, tìm kiếm, trang chi tiết, sản phẩm cùng dòng. Chỉ đọc dữ liệu."""
+import html
 import json
 import os
 import re
@@ -72,17 +73,29 @@ def _thumb(static_folder, src):
     return "/static/thumbs/" + rel if os.path.exists(os.path.join(static_folder, "thumbs", rel)) else src
 
 
-def avif(src):
-    """Bản AVIF của ảnh thu nhỏ (tools/make_thumbs.py), nhẹ bằng nửa JPEG. Không có thì trả về chuỗi rỗng."""
+def avif(src, size=""):
+    """Bản AVIF của ảnh (tools/make_thumbs.py), nhẹ bằng nửa JPEG. Không có thì trả về chuỗi rỗng.
+    size: "" ảnh thẻ 520px, "lg" ảnh lớn đúng cỡ gốc, "xs" ảnh nhỏ 216px (hàng ảnh nhỏ, hàng cùng dòng)."""
     if src and src.startswith("/static/media/"):
-        return _avif(current_app.static_folder, src)
+        return _avif(current_app.static_folder, src, size)
     return ""
 
 
 @lru_cache(maxsize=8192)
-def _avif(static_folder, src):
-    rel = src[len("/static/media/"):] + ".avif"
+def _avif(static_folder, src, size=""):
+    rel = src[len("/static/media/"):] + (f".{size}.avif" if size else ".avif")
     return "/static/thumbs/" + rel if os.path.exists(os.path.join(static_folder, "thumbs", rel)) else ""
+
+
+CONTENT_IMG = re.compile(r'<img\b[^>]*? src="(/static/media/[^"]+)"[^>]*>')
+
+
+def light_images(text):
+    """Ảnh trong mô tả, bài viết (HTML đã qua richtext.clean): thêm bản AVIF cỡ lớn, <img> giữ nguyên bên trong."""
+    def one(m):
+        light = avif(html.unescape(m.group(1)), "lg")
+        return f'<picture><source type="image/avif" srcset="{html.escape(light)}">{m.group(0)}</picture>' if light else m.group(0)
+    return CONTENT_IMG.sub(one, text)
 
 
 CODE_RE = re.compile(r"\b[A-Z]+[A-Z0-9.\-]*\d[A-Z0-9.\-]*\b")

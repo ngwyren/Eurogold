@@ -150,6 +150,35 @@ class AssetsTest(StoreTest):
             open(os.path.join(static, "thumbs", "x", "co.png.avif"), "w").close()
             self.assertEqual(catalog._avif(static, "/static/media/x/co.png"), "/static/thumbs/x/co.png.avif")
             self.assertEqual(catalog._avif(static, "/static/media/x/khong.png"), "")
+            self.assertEqual(catalog._avif(static, "/static/media/x/co.png", "lg"), "")   # mỗi cỡ một file riêng
+
+    def test_product_page_images_offer_avif(self):
+        """Trang sản phẩm: ảnh lớn dùng bản .lg, hàng ảnh nhỏ và hàng cùng dòng dùng bản .xs (không tải ảnh 520px cho ô 44px).
+        <img> bên trong giữ nguyên src: chọn phân loại tìm ảnh theo src (gallery.js, buy.js)."""
+        fake = lambda static, src, size="": f"/static/thumbs/{size or 'the'}.avif"   # noqa: E731
+        with mock.patch.object(catalog, "_avif", side_effect=fake):
+            html = self.client.get("/sp/may-hut-mui-euh05070wb").get_data(as_text=True)
+        source = '<picture><source type="image/avif" srcset="/static/thumbs/%s.avif"><img '
+        part = lambda a, b: html[html.index(a):html.index(b, html.index(a))]   # noqa: E731
+        track, thumbs, family = part('id="gTrack"', "</figure>"), part('id="gThumbs"', "</div>"), part('class="scroller-list fam-list"', "</nav>")
+        self.assertIn(source % "lg" + 'src="/static/media/', track)
+        self.assertIn('fetchpriority="high"', track)
+        self.assertEqual(thumbs.count(source % "xs"), thumbs.count("<button"))
+        self.assertEqual(family.count(source % "xs"), family.count('class="fam '))
+        for box in (track, thumbs, family):
+            self.assertEqual(box.count("<picture>"), box.count("<img "))
+        with open(os.path.join(self.app.static_folder, "css", "site.css"), encoding="utf-8") as fh:
+            self.assertIn("picture source{display:none}", fh.read())   # <source> không được chiếm ô trong lưới .fam
+
+    def test_description_images_offer_avif(self):
+        """Ảnh trong mô tả: bọc <picture> khi có bản AVIF, giữ nguyên <img>; ảnh ngoài web và ảnh không có bản AVIF thì để yên."""
+        inside, outside = '<img alt="a" src="/static/media/x/a.jpg" loading="lazy">', '<img src="https://vi.du/b.jpg" alt="">'
+        with self.app.app_context():
+            with mock.patch.object(catalog, "_avif", return_value="/static/thumbs/x/a.jpg.lg.avif"):
+                self.assertEqual(catalog.light_images(f"<p>{inside}{outside}</p>"),
+                                 f'<p><picture><source type="image/avif" srcset="/static/thumbs/x/a.jpg.lg.avif">{inside}</picture>{outside}</p>')
+            with mock.patch.object(catalog, "_avif", return_value=""):
+                self.assertEqual(catalog.light_images(inside), inside)
 
     def test_home_images_wait_for_kitchen(self):
         """Trang chủ: ảnh danh mục và hàng bán chạy (dưới màn hình đầu) chờ mã bếp 3D; kitchen3d.js chạy thì báo bằng data-k3."""

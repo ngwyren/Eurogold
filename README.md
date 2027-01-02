@@ -199,7 +199,7 @@ assets/                       MÃ NGUỒN giao diện: sửa ở đây
   js/scene.js                 hình bếp ở trang chủ
 static/                       file trình duyệt tải
   css/*.css, js/*.js          TỰ SINH từ assets/: đừng sửa, sẽ bị ghi đè
-  fonts/ media/ thumbs/       font, ảnh gốc và catalogue PDF, ảnh thu nhỏ 520px (JPEG và AVIF)
+  fonts/ media/ thumbs/       font, ảnh gốc và catalogue PDF, ảnh thu nhỏ 520px (JPEG và AVIF), bản AVIF cỡ lớn (.lg) và nhỏ (.xs)
 data/                         dữ liệu đã chuẩn hóa: catalog.json (eurogold.com.vn), pages.json, posts.json (eurogold.vn)
 tests/                        kiểm thử tự động
 tools/                        script lấy dữ liệu, tải ảnh gốc (fetch_images.py), tạo ảnh thu nhỏ, cập nhật link chính (publish_pages.sh), link tạm (share.sh), gói Three.js cho bếp 3D (vendor_three.sh)

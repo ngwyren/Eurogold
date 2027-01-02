@@ -55,7 +55,7 @@ EG.feature("gallery", function () {
       if (!btn) return;
       var img = EG.$("img", btn);
       opener = btn;
-      big.src = img.src;
+      big.src = img.currentSrc || img.src;   // đúng bản đang hiện (AVIF hoặc JPEG): phóng to là thấy ngay, không tải thêm
       big.alt = img.alt;
       EG.show(zoom, true);
       closeBtn.focus({ preventScroll: true });

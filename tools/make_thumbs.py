@@ -1,5 +1,8 @@
 """Tạo ảnh thu nhỏ 520px cho trang danh sách: static/media/... -> static/thumbs/...
-Mỗi ảnh có thêm bản AVIF (a.jpg -> a.jpg.avif), nhẹ bằng nửa JPEG: trang dùng bản này, trình duyệt cũ dùng JPEG.
+Mỗi ảnh có thêm ba bản AVIF, nhẹ bằng nửa JPEG: trang dùng các bản này, trình duyệt cũ dùng JPEG.
+  a.jpg.avif     520px, thẻ sản phẩm
+  a.jpg.lg.avif  cỡ gốc (tối đa 1200px), ảnh lớn trang sản phẩm và ảnh trong mô tả, bài viết
+  a.jpg.xs.avif  216px, hàng ảnh nhỏ và hàng "Cùng dòng sản phẩm"
 
 macOS: dùng `sips` có sẵn. Máy khác: cài Pillow (pip install pillow) rồi chạy lại.
 Bản AVIF cần lệnh swift của macOS (tools/jpeg.swift); máy không có thì bỏ qua, trang tự dùng JPEG.
@@ -15,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "static", "media")
 DST = os.path.join(ROOT, "static", "thumbs")
 SIZE = 520
+AVIF_SIZES = {".avif": SIZE, ".lg.avif": 1200, ".xs.avif": 216}   # 1200: bằng MAX_SIDE của tools/export_static.py
 AVIF_QUALITY = 0.7   # so 24 ảnh thật: 28 KB thay cho 60 KB, phóng to vẫn giống ảnh gốc; 0.6 thì vân vải bắt đầu bị mịn
 
 try:
@@ -50,20 +54,22 @@ def one(rel):
 
 
 def avif(files):
-    """Bản AVIF cạnh ảnh thu nhỏ, làm từ ảnh gốc. Chỉ giữ khi nhẹ hơn bản JPEG/PNG. Trả về số ảnh có bản AVIF."""
-    jobs = []
-    for rel in files:
-        src, small = os.path.join(SRC, rel), os.path.join(DST, rel)
-        out = small + ".avif"
-        if os.path.exists(small) and not (os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(src)):
-            jobs.append((src, small, out))
-    if jobs and shutil.which("swift"):
-        subprocess.run(["swift", os.path.join(ROOT, "tools", "jpeg.swift"), str(SIZE), str(AVIF_QUALITY)], check=True,
-                       input="\n".join(f"{src}\t{out}" for src, _, out in jobs), text=True, stdout=subprocess.DEVNULL)
-        for _, small, out in jobs:
-            if os.path.exists(out) and os.path.getsize(out) >= os.path.getsize(small):
-                os.remove(out)
-    return sum(os.path.exists(os.path.join(DST, rel) + ".avif") for rel in files)
+    """Các bản AVIF cạnh ảnh thu nhỏ, làm từ ảnh gốc. Chỉ giữ bản nhẹ hơn ảnh mà nó thay (ảnh gốc với bản lớn, ảnh thu nhỏ
+    với hai bản kia). Trả về số ảnh có đủ ba bản."""
+    for ext, side in AVIF_SIZES.items():
+        jobs = []
+        for rel in files:
+            src, small = os.path.join(SRC, rel), os.path.join(DST, rel)
+            out = small + ext
+            if os.path.exists(small) and not (os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(src)):
+                jobs.append((src, src if side > SIZE else small, out))
+        if jobs and shutil.which("swift"):
+            subprocess.run(["swift", os.path.join(ROOT, "tools", "jpeg.swift"), str(side), str(AVIF_QUALITY)], check=True,
+                           input="\n".join(f"{src}\t{out}" for src, _, out in jobs), text=True, stdout=subprocess.DEVNULL)
+            for _, replaced, out in jobs:
+                if os.path.exists(out) and os.path.getsize(out) >= os.path.getsize(replaced):
+                    os.remove(out)
+    return sum(all(os.path.exists(os.path.join(DST, rel) + ext) for ext in AVIF_SIZES) for rel in files)
 
 
 def main():
@@ -73,7 +79,7 @@ def main():
              if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".gif"))]
     with ThreadPoolExecutor(os.cpu_count() or 4) as ex:
         ok = sum(ex.map(one, files))
-    print(f"ảnh thu nhỏ: {ok}/{len(files)}, có bản AVIF: {avif(files)}")
+    print(f"ảnh thu nhỏ: {ok}/{len(files)}, có đủ bản AVIF: {avif(files)}")
 
 
 if __name__ == "__main__":

@@ -149,7 +149,7 @@ class PagesTest(StoreTest):
         wide = self.text(self.client.get("/sp/gia-bat-di-dong-nan-oval"))   # ảnh dọc 3:4
         self.assertEqual(wide.count('class="loose"'), wide.count('class="g-bg"'))
         self.assertGreater(wide.count('class="loose"'), 0)
-        main = re.search(r'<figure class="loose"><button[^>]*><img ([^>]*)>', wide).group(1)
+        main = re.search(r'<figure class="loose"><button[^>]*>(?:<picture><source[^>]*>)?<img ([^>]*)>', wide).group(1)
         self.assertNotIn("g-bg", main)                       # ảnh chính đứng trước: gallery.js lấy ảnh đầu tiên
 
     def test_grids_fill_whole_rows(self):

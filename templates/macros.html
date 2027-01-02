@@ -1,6 +1,7 @@
-{# Ảnh thu nhỏ: trình duyệt đọc được AVIF thì tải bản đó (nhẹ bằng nửa), không thì dùng <img> JPEG bên trong #}
-{% macro pic(src) -%}
-{% set light = avif(src) %}{% if light %}<picture><source type="image/avif" srcset="{{ light }}">{{ caller() }}</picture>{% else %}{{ caller() }}{% endif %}
+{# Trình duyệt đọc được AVIF thì tải bản đó (nhẹ bằng nửa), không thì dùng <img> JPEG bên trong.
+   size: "" ảnh thẻ 520px, "lg" ảnh lớn đúng cỡ gốc, "xs" ảnh nhỏ 216px #}
+{% macro pic(src, size="") -%}
+{% set light = avif(src, size) %}{% if light %}<picture><source type="image/avif" srcset="{{ light }}">{{ caller() }}</picture>{% else %}{{ caller() }}{% endif %}
 {%- endmacro %}
 {% macro card(p, i=0, eager=False) -%}
 <article class="card rv">
