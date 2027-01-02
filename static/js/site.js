@@ -118,8 +118,7 @@
   };
 })();
 
-EG.feature("image-hold", function () {
-  var held = EG.$$(".hold");
+EG.holdImages = function (held) {
   if (!held.length) return;
   var left = 1;
   var release = function () {
@@ -128,11 +127,13 @@ EG.feature("image-hold", function () {
   };
   var done = function () { if (!--left) release(); };
 
-  EG.$$(".hold img:not([loading])").forEach(function (im) {
-    if (im.complete) return;
-    left++;
-    im.addEventListener("load", done, { once: true });
-    im.addEventListener("error", done, { once: true });
+  held.forEach(function (el) {
+    EG.$$("img:not([loading])", el).forEach(function (im) {
+      if (im.complete) return;
+      left++;
+      im.addEventListener("load", done, { once: true });
+      im.addEventListener("error", done, { once: true });
+    });
   });
   var kitchen = EG.$("[data-kitchen]");
   if (kitchen && !kitchen.dataset.k3) {
@@ -141,7 +142,8 @@ EG.feature("image-hold", function () {
   }
   addEventListener("scroll", release, { passive: true });
   done();
-});
+};
+EG.feature("image-hold", function () { EG.holdImages(EG.$$(".hold")); });
 
 EG.feature("menu", function () {
   var btn = EG.$("#megaBtn"), menu = EG.$("#mega");
@@ -215,7 +217,7 @@ EG.feature("drawer", function () {
 });
 
 (function () {
-  var index;   // Promise<[{n tên, u link, i ảnh, f style ảnh, p giá, r giá gốc, d % giảm, v có phân loại, c mã, m số mẫu, s chữ tìm}]>
+  var index;   // Promise<[{n tên, u link, i ảnh, a có bản AVIF (i + ".avif" cỡ thẻ, i + ".xs.avif" ảnh nhỏ), f style ảnh, p giá, r giá gốc, d % giảm, v có phân loại, c mã, m số mẫu, s chữ tìm}]>
   function load() {
     if (!index) {
       index = fetch(EG.root + "/search.json").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
@@ -223,6 +225,7 @@ EG.feature("drawer", function () {
     }
     return index;
   }
+  EG.loadProducts = load;
   function fold(text) {
     return String(text || "").replace(/[đĐ]/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .toLowerCase().replace(/\s+/g, " ").trim();
@@ -260,6 +263,10 @@ EG.feature("drawer", function () {
     });
   };
 })();
+
+EG.pic = function (light, img) {
+  return light ? '<picture><source type="image/avif" srcset="' + EG.esc(light) + '">' + img + "</picture>" : img;
+};
 
 EG.feature("search", function () {
   var input = EG.$("#q"), box = EG.$("#suggest");
@@ -309,7 +316,7 @@ EG.feature("search", function () {
     }).join("");
     html += items.map(function (it, k) {
       return '<a id="sg-' + k + '" role="option" aria-selected="false" href="' + EG.esc(it.url) + '">' +
-        '<img src="' + EG.esc(it.image) + '" alt=""><span class="nm">' + EG.esc(it.name) + "</span>" +
+        EG.pic(it.light, '<img src="' + EG.esc(it.image) + '" alt="">') + '<span class="nm">' + EG.esc(it.name) + "</span>" +
         '<span class="pr">' + EG.esc(it.price) + "</span></a>";
     }).join("");
     if (d.total > d.items.length) {
@@ -323,7 +330,7 @@ EG.feature("search", function () {
       EG.findProducts(q).then(function (list) {
         if (input.value.trim() !== q) return;
         render({ total: list.length, items: list.slice(0, 6).map(function (it) {
-          return { name: it.n, url: it.u, image: it.i, price: it.p || EG.t("Liên hệ") };
+          return { name: it.n, url: it.u, image: it.i, light: it.a ? it.i + ".xs.avif" : "", price: it.p || EG.t("Liên hệ") };
         }) }, q);
       }, hide);
       return;
@@ -336,6 +343,7 @@ EG.feature("search", function () {
       .catch(function (err) { if (err.name !== "AbortError") hide(); });
   }
 
+  if (EG.isStatic) input.addEventListener("focus", function () { EG.loadProducts().catch(function () {}); });
   input.addEventListener("input", function () {
     clearTimeout(timer);
     var q = input.value.trim();
@@ -394,11 +402,12 @@ EG.feature("search-page", function () {
     document.title = title.textContent + " " + EG.t("· Eurogold Việt Nam");
   }
   EG.searchCategories(q);
-  function card(it) {
+  function card(it, k) {
     var plate = '<a class="plate" href="' + esc(it.u) + '" tabindex="-1" aria-hidden="true">' +
       (it.d ? '<span class="off">−' + it.d + "%</span>" : "") +
-      (it.i ? '<img src="' + esc(it.i) + '" alt="" loading="lazy" decoding="async" width="520" height="520"' +
-              (it.f ? ' style="' + esc(it.f) + '"' : "") + ">" : "") + "</a>";
+      (it.i ? EG.pic(it.a && it.i + ".avif", '<img src="' + esc(it.i) + '" alt="" ' +
+              (shown + k >= 4 ? 'loading="lazy" ' : shown + k === 0 ? 'fetchpriority="high" ' : "") +
+              'decoding="async" width="520" height="520"' + (it.f ? ' style="' + esc(it.f) + '"' : "") + ">") : "") + "</a>";
     var code = esc(it.c || "") + (it.c && it.m ? " · " : "") + (it.m ? '<span class="fam-n">' + esc(EG.t("%(n)s mẫu", { n: it.m })) + "</span>" : "");
     var price = it.p ? (it.v ? '<span class="from">' + esc(EG.t("Từ")) + '</span>' : "") + "<b>" + esc(it.p) + "</b>" + (it.r ? "<s>" + esc(it.r) + "</s>" : "")
                      : "<b>" + esc(EG.t("Liên hệ")) + "</b>";
@@ -417,7 +426,9 @@ EG.feature("search-page", function () {
     list = found;
     count.textContent = EG.t("%(n)s sản phẩm", { n: list.length });
     EG.show(empty, !list.length);
+    grid.classList.add("hold");
     next();
+    EG.holdImages([grid]);
   }, function () {
     count.textContent = EG.t("Chưa tải được danh sách sản phẩm. Vui lòng tải lại trang.");
   });
