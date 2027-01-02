@@ -139,6 +139,16 @@ class AssetsTest(StoreTest):
         with open(os.path.join(SRC, "js", "kitchen3d.js"), encoding="utf-8") as fh:
             self.assertIn("root.dataset.k3 =", fh.read())
 
+    def test_kitchen_buttons_keep_size(self):
+        """Điện thoại: nút món được chọn không đổi cỡ (không đẩy các nút sau), và mờ sẵn lúc chờ tải nên không loé lên."""
+        with open(os.path.join(SRC, "css", "pages", "kitchen.css"), encoding="utf-8") as fh:
+            css = re.sub(r"/\*.*?\*/", "", fh.read(), flags=re.S)
+        selected = re.findall(r"\.k3-zones a\.on\{([^}]*)\}", css)
+        self.assertEqual(len(selected), 1)
+        self.assertNotRegex(selected[0], r"grid|padding|width|font|border(?!-)|margin|display")
+        self.assertRegex(css, r"\.k3-zones a\.on::after\{[^}]*position:absolute")
+        self.assertRegex(css, r"\.k3:not\(\.k3-on,\.k3-off\) \.k3-zones\{position:relative[^}]*opacity:0\}")
+
     def test_header_buttons_keep_size(self):
         """Nút đầu trang không bị ô tìm kiếm ép hẹp: ở trang kết quả trên điện thoại, nút menu từng chỉ còn 20px (02/01/2027)."""
         with open(os.path.join(SRC, "css", "components", "header.css"), encoding="utf-8") as fh:

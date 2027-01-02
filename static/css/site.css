@@ -598,16 +598,13 @@ padding:14px max(20px,env(safe-area-inset-right,0px)) 4px max(20px,env(safe-area
 opacity:0;transition:opacity 1.2s var(--ease-out)}
 .k3-in .k3-zones{opacity:1}
 .k3-on .k3-zones li{flex:none}
-.k3-on .k3-zones a{display:grid;grid-template-columns:auto 0fr;grid-template-rows:auto;gap:0;align-items:center;padding:0 20px;border-radius:999px;
+.k3-on .k3-zones a{position:relative;display:block;padding:0 20px;border-radius:999px;
 background:none;box-shadow:inset 0 0 0 1px var(--line-dark);color:var(--ink-on-dark);
 transition:background-color var(--t-hover) ease-out,box-shadow var(--t-hover) ease-out,color var(--t-hover) ease-out}
-.k3-on .k3-zones a.on{grid-template-columns:auto 1fr;background:var(--white);box-shadow:none;color:var(--night)}
-.k3-on .k3-zones .im{display:none}
-.k3-on .k3-zones b{font:500 14px/44px var(--display);letter-spacing:0}
-.k3-on .k3-zones small{min-width:0;overflow:hidden;white-space:nowrap;font:400 13px/44px var(--body);color:inherit;opacity:0}
-.k3-on .k3-zones a.on small{opacity:.62}
-.k3-on .k3-zones small::before{content:"·";margin:0 8px}
-.k3-on .k3-zones small::after{content:" ›"}
+.k3-on .k3-zones a.on{background:var(--white);box-shadow:none;color:var(--night)}
+.k3-on .k3-zones :is(.im,small){display:none}
+.k3-on .k3-zones b{display:block;font:500 14px/44px var(--display);letter-spacing:0}
+.k3-on .k3-zones a.on::after{content:"›";position:absolute;right:9px;top:0;font:400 14px/42px var(--body);opacity:.62}
 .k3-on .k3-zones a:focus-visible{outline:2px solid var(--white);outline-offset:-2px}
 }
 @media (scripting:enabled){
@@ -615,7 +612,7 @@ transition:background-color var(--t-hover) ease-out,box-shadow var(--t-hover) ea
 .k3:not(.k3-on,.k3-off) .k3-canvas{display:block;opacity:0}
 .k3:not(.k3-on,.k3-off) .k3-zones{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
 @media (max-width:809px){
-.k3:not(.k3-on,.k3-off) .k3-zones{position:relative;width:auto;height:62px;clip:auto;visibility:hidden}
+.k3:not(.k3-on,.k3-off) .k3-zones{position:relative;width:auto;height:62px;clip:auto;visibility:hidden;opacity:0}
 }
 }
 

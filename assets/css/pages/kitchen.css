@@ -37,7 +37,7 @@
 
 /* ── Điện thoại, có 3D: bếp hiện trọn chiều ngang nên các món nhỏ, khó chạm trúng. Danh sách món thành một hàng nút
       viên thuốc ngay dưới bếp, kéo ngang được: chạm một nút thì máy quay tiến tới món đó và mở nó ra; nút đang chọn
-      (.on) nở ra thành nhãn món "tên · số sản phẩm ›", chạm lại thì đi tới danh mục (assets/js/kitchen3d.js).
+      (.on) đổi sang nền trắng và hiện dấu ›, chạm lại thì đi tới danh mục (assets/js/kitchen3d.js).
       Nhãn nổi .k3-tip không dùng ở đây: nó sẽ đè lên món đang xem gần. ── */
 @media (max-width:809px){
   .k3-on .k3-tip{display:none}
@@ -46,18 +46,15 @@
     opacity:0;transition:opacity 1.2s var(--ease-out)}
   .k3-in .k3-zones{opacity:1}
   .k3-on .k3-zones li{flex:none}
-  .k3-on .k3-zones a{display:grid;grid-template-columns:auto 0fr;grid-template-rows:auto;gap:0;align-items:center;padding:0 20px;border-radius:999px;
+  .k3-on .k3-zones a{position:relative;display:block;padding:0 20px;border-radius:999px;
     background:none;box-shadow:inset 0 0 0 1px var(--line-dark);color:var(--ink-on-dark);
     transition:background-color var(--t-hover) ease-out,box-shadow var(--t-hover) ease-out,color var(--t-hover) ease-out}
-  /* Chạm nút: nút đổi màu, nhãn số sản phẩm hiện ra ngay, hàng nút cuộn một lần đưa nút ra giữa. Không thu nhỏ khi
-     chạm, không nở rộng dần: nút này nở, nút kia co, cùng lúc hàng cuộn, nhìn như nảy (chủ shop báo 21/12). */
-  .k3-on .k3-zones a.on{grid-template-columns:auto 1fr;background:var(--white);box-shadow:none;color:var(--night)}
-  .k3-on .k3-zones .im{display:none}
-  .k3-on .k3-zones b{font:500 14px/44px var(--display);letter-spacing:0}
-  .k3-on .k3-zones small{min-width:0;overflow:hidden;white-space:nowrap;font:400 13px/44px var(--body);color:inherit;opacity:0}
-  .k3-on .k3-zones a.on small{opacity:.62}
-  .k3-on .k3-zones small::before{content:"·";margin:0 8px}
-  .k3-on .k3-zones small::after{content:" ›"}
+  /* Chạm nút: nút đổi màu, hàng nút cuộn một lần đưa nút ra giữa. Cỡ nút giữ nguyên: trước đây nút đang chọn nở thêm
+     46px cho số sản phẩm nên đẩy cả các nút sau. Dấu › nằm trong lề phải có sẵn của nút, hiện ra không đẩy gì. */
+  .k3-on .k3-zones a.on{background:var(--white);box-shadow:none;color:var(--night)}
+  .k3-on .k3-zones :is(.im,small){display:none}       /* số sản phẩm vẫn có trong aria-label của nút */
+  .k3-on .k3-zones b{display:block;font:500 14px/44px var(--display);letter-spacing:0}
+  .k3-on .k3-zones a.on::after{content:"›";position:absolute;right:9px;top:0;font:400 14px/42px var(--body);opacity:.62}
   .k3-on .k3-zones a:focus-visible{outline:2px solid var(--white);outline-offset:-2px}
 }
 
@@ -69,6 +66,6 @@
   .k3:not(.k3-on,.k3-off) .k3-canvas{display:block;opacity:0}
   .k3:not(.k3-on,.k3-off) .k3-zones{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
   @media (max-width:809px){
-    .k3:not(.k3-on,.k3-off) .k3-zones{position:relative;width:auto;height:62px;clip:auto;visibility:hidden}
+    .k3:not(.k3-on,.k3-off) .k3-zones{position:relative;width:auto;height:62px;clip:auto;visibility:hidden;opacity:0}   /* mờ sẵn: có .k3-on thì hiện dần từ 0, không loé lên rồi mờ đi */
   }
 }

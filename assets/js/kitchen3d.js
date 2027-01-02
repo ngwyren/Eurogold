@@ -2222,7 +2222,7 @@ async function start(root, MODEL) {
     }
     links.forEach(l => l.classList.toggle('on', l.dataset.k === active));
     const on = view.narrow && active && linkOf(active), list = on && on.closest('.k3-zones');
-    // Đưa nút đang chọn ra giữa hàng, một lần (nút đổi cỡ ngay, không nở dần: kitchen.css)
+    // Đưa nút đang chọn ra giữa hàng, một lần (cỡ nút không đổi: kitchen.css)
     const center = () => { if (on.classList.contains('on')) list.scrollTo({ left: on.offsetLeft - (list.clientWidth - on.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); };
     if (list) center();
     canvas.style.cursor = active ? 'pointer' : '';
