@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros.html" import pic %}
 {% block title %}{{ _("Tin tức và mẹo cho căn bếp · Eurogold Việt Nam") }}{% endblock %}
 {% block description %}{{ _("Mẹo sắp xếp bếp gọn gàng, cách chọn phụ kiện tủ bếp, phân biệt inox 201, 304, 430 và xu hướng không gian bếp hiện đại từ Eurogold.") }}{% endblock %}
 {% block main %}
@@ -8,7 +9,7 @@
   </header>
   {% set lead = posts[0] %}
   <a class="post-lead rv" href="{{ url_for('content.post', slug=lead.slug) }}">
-    <span class="post-im"{% if lead.image_ar %} style="--ar:{{ lead.image_ar }}"{% endif %}><img src="{{ lead.image }}" alt="" fetchpriority="high"></span>
+    <span class="post-im"{% if lead.image_ar %} style="--ar:{{ lead.image_ar }}"{% endif %}>{% call pic(lead.image, "lg") %}<img src="{{ lead.image }}" alt="" fetchpriority="high">{% endcall %}</span>
     <span class="post-tx">
       <time datetime="{{ lead.date }}">{{ lead.date|vndate }}</time>
       <h2>{{ lead.title }}</h2>
@@ -16,14 +17,15 @@
       <span class="link">{{ _("Đọc bài") }}</span>
     </span>
   </a>
-  {# Lưới 3 cột phải đủ hàng: phần lẻ (1 hoặc 2 bài) đưa lên hàng đôi bài lớn; lẻ 1 thì hàng đôi lấy 4 bài #}
+  {# Lưới 3 cột phải đủ hàng: phần lẻ (1 hoặc 2 bài) đưa lên hàng đôi bài lớn; lẻ 1 thì hàng đôi lấy 4 bài.
+     Thẻ hàng đôi rộng gần 600px trên máy tính: dùng bản AVIF lớn, bản 520px sẽ bị kéo giãn #}
   {% set rest = posts[1:] %}
   {% set k = [0, 4, 2][rest|length % 3] %}
   {% for group, cls in [(rest[:k], 'posts duo'), (rest[k:], 'posts')] if group %}
   <div class="{{ cls }}">
     {% for p in group %}
     <a class="post-card rv" href="{{ url_for('content.post', slug=p.slug) }}">
-      <span class="post-im"><img src="{{ thumb(p.image) }}" alt="" loading="lazy" decoding="async"></span>
+      <span class="post-im">{% call pic(p.image, "lg" if "duo" in cls else "") %}<img src="{{ thumb(p.image) }}" alt="" loading="lazy" decoding="async">{% endcall %}</span>
       <time datetime="{{ p.date }}">{{ p.date|vndate }}</time>
       <h2>{{ p.title }}</h2>
     </a>

@@ -90,11 +90,26 @@ def _avif(static_folder, src, size=""):
 CONTENT_IMG = re.compile(r'<img\b[^>]*? src="(/static/media/[^"]+)"[^>]*>')
 
 
+@lru_cache(maxsize=8192)
+def _img_size(static_folder, src):
+    """Thuộc tính width, height cho ảnh trong static/ (cạnh dài tối đa 1200 như bản .lg.avif); không đo được thì rỗng."""
+    from .templating import image_size      # templating.py đã import file này
+    size = image_size(os.path.join(static_folder, src[len("/static/"):]))
+    if not size:
+        return ""
+    k = min(1, 1200 / max(size))
+    return f' width="{round(size[0] * k)}" height="{round(size[1] * k)}"'
+
+
 def light_images(text):
-    """Ảnh trong mô tả, bài viết (HTML đã qua richtext.clean): thêm bản AVIF cỡ lớn, <img> giữ nguyên bên trong."""
+    """Ảnh trong mô tả, bài viết (HTML đã qua richtext.clean): thêm bản AVIF cỡ lớn, và cỡ ảnh để trình duyệt chừa sẵn chỗ,
+    chữ bên dưới không bị đẩy xuống lúc ảnh tải xong."""
     def one(m):
-        light = avif(html.unescape(m.group(1)), "lg")
-        return f'<picture><source type="image/avif" srcset="{html.escape(light)}">{m.group(0)}</picture>' if light else m.group(0)
+        img, src = m.group(0), html.unescape(m.group(1))
+        if not re.search(r' (?:width|height)="', img):
+            img = img[:-1].rstrip("/ ") + _img_size(current_app.static_folder, src) + ">"
+        light = avif(src, "lg")
+        return f'<picture><source type="image/avif" srcset="{html.escape(light)}">{img}</picture>' if light else img
     return CONTENT_IMG.sub(one, text)
 
 

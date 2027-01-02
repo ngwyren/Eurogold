@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros.html" import pic %}
 {% block title %}{{ p.title }} {{ _("· Eurogold Việt Nam") }}{% endblock %}
 {% block description %}{{ p.excerpt|truncate(155) }}{% endblock %}
 {% block og_type %}article{% endblock %}
@@ -19,7 +20,7 @@
     <h1>{{ p.title }}</h1>
     {% if p.excerpt %}<p class="lede">{{ p.excerpt|truncate(260) }}</p>{% endif %}
   </header>
-  {% if p.image and p.image not in p.html %}<figure class="post-hero"{% if p.image_ar %} style="--ar:{{ p.image_ar }}"{% endif %}><img src="{{ p.image }}" alt="" fetchpriority="high"></figure>{% endif %}
+  {% if p.image and p.image not in p.html %}<figure class="post-hero"{% if p.image_ar %} style="--ar:{{ p.image_ar }}"{% endif %}>{% call pic(p.image, "lg") %}<img src="{{ p.image }}" alt="" fetchpriority="high">{% endcall %}</figure>{% endif %}
   <div class="prose post-body"{% if lang != "vi" %} lang="vi"{% endif %}>{{ p.html|rich }}</div>
 
   <aside class="post-cta">
@@ -37,7 +38,7 @@
   <div class="sec-head"><h2 class="h2">{{ _("Đọc thêm") }}</h2><a class="link" href="{{ url_for('content.news') }}">{{ _("Tất cả bài viết") }}</a></div>
   <div class="posts">{% for x in more %}
     <a class="post-card rv" href="{{ url_for('content.post', slug=x.slug) }}">
-      <span class="post-im"><img src="{{ thumb(x.image) }}" alt="" loading="lazy" decoding="async"></span>
+      <span class="post-im">{% call pic(x.image) %}<img src="{{ thumb(x.image) }}" alt="" loading="lazy" decoding="async">{% endcall %}</span>
       <time datetime="{{ x.date }}">{{ x.date|vndate }}</time><h2>{{ x.title }}</h2>
     </a>{% endfor %}</div>
 </section>

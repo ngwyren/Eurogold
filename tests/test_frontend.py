@@ -180,6 +180,36 @@ class AssetsTest(StoreTest):
             with mock.patch.object(catalog, "_avif", return_value=""):
                 self.assertEqual(catalog.light_images(inside), inside)
 
+    def test_article_images_reserve_space(self):
+        """Ảnh trong bài có sẵn width, height theo cỡ thật (tối đa 1200) để chữ không bị đẩy; ảnh đã ghi cỡ thì giữ nguyên."""
+        img = '<img src="/static/media/x/a.jpg" alt="">'
+        with self.app.app_context(), mock.patch.object(catalog, "_avif", return_value=""):
+            for size, attrs in (((800, 606), ' width="800" height="606"'), ((2400, 1200), ' width="1200" height="600"'), (None, "")):
+                catalog._img_size.cache_clear()
+                with mock.patch("store.templating.image_size", return_value=size):
+                    self.assertEqual(catalog.light_images(img), f'<img src="/static/media/x/a.jpg" alt=""{attrs}>')
+            sized = '<img width="300" src="/static/media/x/a.jpg" alt="">'
+            self.assertEqual(catalog.light_images(sized), sized)
+        catalog._img_size.cache_clear()
+
+    def test_news_images_offer_avif(self):
+        """Trang tin tức và bài viết: ảnh bài đầu, ảnh bìa dùng bản lớn, thẻ bài dùng bản 520px; JPEG vẫn nằm bên trong."""
+        with mock.patch.object(catalog, "_avif", side_effect=lambda folder, src, size="": f"/static/thumbs/k.{size or 'sm'}.avif"):
+            news = self.client.get("/tin-tuc").get_data(as_text=True)
+            hero = next(p for p in (self.client.get(u).get_data(as_text=True) for u in
+                                    re.findall(r'class="post-card[^"]*" href="(/tin-tuc/[^"]+)"', news)) if "post-hero" in p)
+        pic = r'<picture><source type="image/avif" srcset="/static/thumbs/k\.%s\.avif"><img src="/static/[^"]+" alt="" %s'
+        self.assertRegex(news, r'class="post-lead[^>]*>\s*<span class="post-im"[^>]*>' + pic % ("lg", 'fetchpriority="high"'))
+        self.assertRegex(hero, r'<figure class="post-hero"[^>]*>' + pic % ("lg", 'fetchpriority="high"'))
+        cards = re.compile(r'<span class="post-im">' + pic % ("sm", 'loading="lazy"'))
+        wide = re.compile(cards.pattern.replace(r"k\.sm", r"k\.lg"))        # hàng đôi bài lớn: bản nét hơn
+        duo = re.search(r'<div class="posts duo">(.*?)</div>', news, re.S).group(1)
+        self.assertEqual(len(wide.findall(duo)), duo.count('class="post-card'))
+        self.assertGreater(len(wide.findall(duo)), 0)
+        rest = news.replace(duo, "")
+        for page in (rest, hero):
+            self.assertEqual(len(cards.findall(page)), page.count('class="post-card'))
+
     def test_home_images_wait_for_kitchen(self):
         """Trang chủ: ảnh danh mục và hàng bán chạy (dưới màn hình đầu) chờ mã bếp 3D; kitchen3d.js chạy thì báo bằng data-k3."""
         html = self.client.get("/").get_data(as_text=True)
