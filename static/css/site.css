@@ -349,6 +349,9 @@ opacity:0;translate:0 6px;transition:opacity var(--t-fade) var(--ease-out),trans
 .quick:hover{background:var(--accent)}
 .quick:active{transform:scale(.96)}
 @media (hover:none){.quick{opacity:1;translate:none}}
+.hold{animation:hold 3s}
+.hold img[loading="lazy"]{display:var(--lazy,block)}
+@keyframes hold{from,to{--lazy:none}}
 
 /* ── assets/css/components/scroller.css ── */
 @property --fade-start{syntax:"<length>";inherits:false;initial-value:0px}
@@ -608,6 +611,7 @@ transition:background-color var(--t-hover) ease-out,box-shadow var(--t-hover) ea
 .k3-on .k3-zones a:focus-visible{outline:2px solid var(--white);outline-offset:-2px}
 }
 @media (scripting:enabled){
+.k3:not(.k3-off) .k3-zones img{display:none}
 .k3:not(.k3-on,.k3-off) .k3-canvas{display:block;opacity:0}
 .k3:not(.k3-on,.k3-off) .k3-zones{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
 @media (max-width:809px){
@@ -644,9 +648,6 @@ transition:color var(--t-hover) ease-out}
 }
 @media (max-width:809px){.ward .k3-canvas{height:82vw}}
 .hero + .wrap .tabbar{margin-top:clamp(12px,2vw,24px)}
-.grid.hold{animation:first-row 3s}
-.grid.hold img[loading="lazy"]{display:var(--lazy,block)}
-@keyframes first-row{from,to{--lazy:none}}
 
 /* ── assets/css/pages/product.css ── */
 .pdp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start;padding-top:32px}

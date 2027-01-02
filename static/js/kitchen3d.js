@@ -1,6 +1,6 @@
 
-import * as THREE from '../vendor/three/three.module.js';
-import { RoundedBoxGeometry } from '../vendor/three/addons/RoundedBoxGeometry.js';
+import * as THREE from '../vendor/three/three.min.404ef0df.js';
+import { RoundedBoxGeometry } from '../vendor/three/three.min.404ef0df.js';
 
 const root = document.querySelector('[data-kitchen]');
 if (root) root.dataset.k3 = 'building';     // báo cho features/kitchen-wait.js: đang dựng, máy chậm cũng đừng hiện lưới ô thay thế

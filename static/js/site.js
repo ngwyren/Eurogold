@@ -118,15 +118,29 @@
   };
 })();
 
-EG.feature("first-row", function () {
-  var grid = EG.$(".grid.hold");
-  if (!grid) return;
-  var release = function () { grid.classList.remove("hold"); removeEventListener("scroll", release); };
-  var wait = EG.$$("img:not([loading])", grid).filter(function (im) { return !im.complete; }), left = wait.length;
-  if (!left) return release();
+EG.feature("image-hold", function () {
+  var held = EG.$$(".hold");
+  if (!held.length) return;
+  var left = 1;
+  var release = function () {
+    held.forEach(function (el) { el.classList.remove("hold"); });
+    removeEventListener("scroll", release);
+  };
   var done = function () { if (!--left) release(); };
-  wait.forEach(function (im) { im.addEventListener("load", done, { once: true }); im.addEventListener("error", done, { once: true }); });
+
+  EG.$$(".hold img:not([loading])").forEach(function (im) {
+    if (im.complete) return;
+    left++;
+    im.addEventListener("load", done, { once: true });
+    im.addEventListener("error", done, { once: true });
+  });
+  var kitchen = EG.$("[data-kitchen]");
+  if (kitchen && !kitchen.dataset.k3) {
+    left++;
+    new MutationObserver(function (_, seen) { seen.disconnect(); done(); }).observe(kitchen, { attributes: true, attributeFilter: ["data-k3"] });
+  }
   addEventListener("scroll", release, { passive: true });
+  done();
 });
 
 EG.feature("menu", function () {
