@@ -99,6 +99,23 @@ class SlimJsTest(unittest.TestCase):
         self.assertEqual(JS_IMPORT.findall(src), JS_IMPORT.findall(out))
 
 
+class AvifTest(unittest.TestCase):
+    def test_tiled_avif_has_even_sides(self):
+        """macOS chia ảnh AVIF lớn thành nhiều ô; ảnh chia ô mà cạnh lẻ thì Chrome chỉ vẽ ra ô trắng."""
+        blank = []
+        for folder, _, names in os.walk(os.path.join(ROOT, "static", "thumbs")):
+            for name in names:
+                if not name.endswith(".avif"):
+                    continue
+                with open(os.path.join(folder, name), "rb") as f:
+                    head = f.read(4096)
+                sizes = [(int.from_bytes(head[m.end() + 4:m.end() + 8], "big"), int.from_bytes(head[m.end() + 8:m.end() + 12], "big"))
+                         for m in re.finditer(b"ispe", head)]
+                if b"grid" in head and any(side % 2 for side in max(sizes)):
+                    blank.append(name)
+        self.assertEqual(blank, [])
+
+
 class ExportTest(unittest.TestCase):
     """Chạy tools/export_static.py thật trên một thư mục tạm (mất khoảng 15 giây, cần sips/swift của macOS)."""
 
